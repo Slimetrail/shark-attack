@@ -500,7 +500,7 @@ const EAT={RATIO:1.3,GRACE:1.5};// v9: a creature this much bigger than your bit
 const DRAW={BASE:.2,STEP:1,CAP:1,/* b48 (Jeremy): the shark stays the SAME size on screen; growth is shown only by the world shrinking (wK = 1/true size) */EASE:5,POP_S:.4};const drawK=l=>Math.min(DRAW.CAP,Math.pow(DRAW.STEP,l)),wK=l=>drawK(l)/trueGrow(l);
 const sharkL=l=>Math.min(W,H)*DRAW.BASE*drawK(l)*trait("size");
 const bite=()=>shark.L*.4;
-function setWorldK(k){const r=k/worldK;if(r!==1)for(const f of fish)f.s*=r;worldK=k}
+function setWorldK(k){const r=k/worldK;if(r!==1)for(const f of fish)if(!f.apex)f.s*=r;worldK=k}/* t1855u: an apex keeps its size, so it stays bigger than you as you grow */
 const surfK=()=>Math.max(SURFACE.MINK,Math.min(1.8,worldK));
 /* b53 (Skeptic B9, late game empty): everything still shrinks as the shark grows, but what you can chase stays readable.
    LATE ramps in from size FROM+1 to FULL+1. Sail boats / cargo ships never draw shorter than SAIL_L / CARGO_L x the shark's length (hit box = drawn size);
@@ -623,7 +623,7 @@ function updTiles(force,noSpawn){const cx=Math.floor((camX+W/2)/W),cy=Math.floor
 function inWindow(x,y,m){const cx=camX+W/2,cy=camY+H/2;return Math.abs(x-cx)<W*(1.5+(m||0))&&Math.abs(y-cy)<H*(1.5+(m||0))}
 function pickKind(L,y,T){const tb=SPAWN[L];let tot=0;for(const e of tb)tot+=e[1]+(e[0]==="plankton"&&shark.lvl<2?.25:0);let r=Math.random()*tot;
  for(const e of tb){r-=e[1]+(e[0]==="plankton"&&shark.lvl<2?.25:0);if(r<=0){if(e[0]==="angler"&&depthRaw(y)<ANGLER_D)return "glow";return e[0]}}return tb[0][0]}
-function spawnFish(f,edge,T){const P0=state==="play",C=CREATURES;f.off=false;f.fade=0;f.retry=0;
+function spawnFish(f,edge,T){const P0=state==="play",C=CREATURES;f.apex=false;f.off=false;f.fade=0;f.retry=0;
  if(!T&&P0&&f.tile&&(Math.abs(f.tile.ty*H+H/2-shark.y)>H*2.2||Math.abs(f.tile.tx*W+W/2-shark.x)>W*2.2)){camX=shark.x-W/2;camY=shark.y-H/2;updTiles(true,true)}// teleport (tests/respawn): snap pool to the shark
  if(!T){if(f.tile)T=f.tile;else{const ry=P0?shark.y:camY+H/2;T={tx:Math.floor((camX+W/2)/W)+Math.floor(rnd(-1,2)),ty:Math.floor(ry/H)}}}
  let y0=Math.max(SURF+8,T.ty*H),y1=T.ty*H+H;if(y1<SURF+40){y0=SURF+8;y1=SURF+H*.5}
@@ -658,7 +658,7 @@ function spawnFish(f,edge,T){const P0=state==="play",C=CREATURES;f.off=false;f.f
  else if(kind==="glow"&&Math.random()<.6){const lst=SP_Z[3].filter(i=>SPECIES[i].n!=="Pelican eel"||(sz>bite()*.7&&Math.random()<.3));f.sp=lst[Math.floor(Math.random()*lst.length)]}
  f.L=L;f.band=kind==="star"?[BED-14,BED]:bandOf(L);
  spawnStats.n++;spawnStats.byKind[kind]=(spawnStats.byKind[kind]||0)+1;if(!ALLOWED[kind].includes(layerOf(f.y)))spawnStats.wrong++;
- const dir=Math.random()<.5?1:-1,sp=kind==="star"?rnd(3,7):kind==="plankton"?rnd(8,16):kind==="octo"?rnd(15,25):rnd(25,45);f.vx=dir*sp*(f.s>40?.7:1);f.vy=0;f.tiny=false;if(P0&&goneAt(f.y))makeTiny(f);f.deepFood=deepFood&&!f.tiny}
+ const dir=Math.random()<.5?1:-1,sp=kind==="star"?rnd(3,7):kind==="plankton"?rnd(8,16):kind==="octo"?rnd(15,25):rnd(25,45);f.vx=dir*sp*(f.s>40?.7:1);f.vy=0;f.tiny=false;if(P0&&goneAt(f.y)&&!f.apex)makeTiny(f);f.deepFood=deepFood&&!f.tiny}
 /* b55 (Jeremy t1627u: "way too many larger things that chase ... getting passed level 5 impossible"): from the size where the top band is outgrown
    (VANISH.LVL[0], HUD 5) a new creature that could eat you is turned into food when CHASE.CAP eaters already swim within CHASE.NEAR screens of you. */
 /* b56 (Jeremy t1637u "reduce the number of larger sharks a little more, and the same when maxed out"): CAP 2 -> 1 from HUD MAX_FROM+1 (HUD 9-10 / endless max),
@@ -666,6 +666,24 @@ function spawnFish(f,edge,T){const P0=state==="play",C=CREATURES;f.off=false;f.f
 const CHASE={CAP:2,NEAR:.7,CAP_MAX:1,MAX_FROM:8};const chaseCap=()=>shark.lvl>=CHASE.MAX_FROM?CHASE.CAP_MAX:CHASE.CAP;
 function chaseCapped(f,kind,sz){if(state!=="play"||shark.lvl<VANISH.LVL[0]||kind==="plankton"||kind==="star"||sz/bite()<EAT.RATIO)return false;let n=0;for(const q of fish)if(q!==f&&!q.off&&!q.tiny&&q.kind!=="plankton"&&q.kind!=="star"&&q.s/bite()>=EAT.RATIO&&Math.abs(q.x-shark.x)<W*CHASE.NEAR&&Math.abs(q.y-shark.y)<H*CHASE.NEAR)n++;return n>=chaseCap()}
 function makeTiny(f){f.tiny=true;f.fade=0;f.danger=false;f.chase=0;f.giant=false;f.s=Math.min(f.s,bite()*VANISH.TINY);spawnStats.tiny=(spawnStats.tiny||0)+1}
+
+/* t1855u (Jeremy): "no matter how big the player grows, there must always be sharks and sea monsters bigger than you."
+   APEX: every APEX.EVERY s, if no live shark / octopus / angler of at least MIN x your bite is within NEAR_X x NEAR_Y screens of you,
+   one creature that is OFF SCREEN is turned into one (RATIO_LO..RATIO_HI x your bite, never wider than MAX_W of the screen) and placed
+   at least DIST x the screen width away, drifting in slowly: you see it coming, it is danger (the b56 mouth rule still applies), not instant death.
+   It keeps its size when the world shrinks as you level up, is never made tiny, and is replaced by a normal creature when it leaves the window.
+   Natural spawns, the chase cap and MAX_BIG are unchanged: an apex that is near counts toward the chase cap like any other eater. */
+const APEX={ON:true,MIN:1.35,RATIO_LO:1.45,RATIO_HI:2.2,MAX_W:.42,NEAR_X:1.2,NEAR_Y:1,DIST:.62,EVERY:.5,COOL:1.5,START_S:3,SPEED:[22,38]};let apexT=0;
+const bigKind=k=>k==="shark"||k==="octo"||k==="angler";
+function apexNear(){const b=bite()*APEX.MIN;let n=0;for(const q of fish)if(!q.off&&!q.tiny&&bigKind(q.kind)&&q.s>=b&&Math.abs(q.x-shark.x)<W*APEX.NEAR_X&&Math.abs(q.y-shark.y)<H*APEX.NEAR_Y)n++;return n}
+function makeApex(f){const side=Math.random()<.5?-1:1,x=shark.x+side*W*rnd(APEX.DIST,APEX.DIST+.25),y0=shark.y+rnd(-H*.35,H*.35),y=Math.max(SURF+H*.2,y0),L=layerOf(y),dR=depthRaw(y);
+ let kind="shark";if(L===2){const r=Math.random();if(r<.3)kind="octo";else if(r<.5&&dR>=ANGLER_D)kind="angler"}
+ const ln=kind==="shark"?2.5:1.6;let sz=bite()*rnd(APEX.RATIO_LO,APEX.RATIO_HI);sz=Math.max(bite()*(APEX.MIN+.02),Math.min(sz,W*APEX.MAX_W/ln));
+ setCreature(f,sz,kind);f.apex=true;f.giant=false;f.x=x;f.y=y;f.L=L;f.band=kind==="shark"?[SURF+6,Infinity]:bandOf(L);f.sp=-1;f.pal=kind==="octo"?Math.floor(rnd(0,2)):kind==="shark"?Math.floor(rnd(0,3)):0;
+ f.vx=-side*rnd(APEX.SPEED[0],APEX.SPEED[1]);f.vy=0;f.deepFood=false;spawnStats.apex=(spawnStats.apex||0)+1;return f}
+function apexTick(dt){if(!APEX.ON||state!=="play")return;apexT-=dt;if(apexT>0)return;apexT=APEX.EVERY;if(elapsed<APEX.START_S||apexNear()>0)return;
+ const vx0=camX-80,vx1=camX+W+80,vy0=camY-80,vy1=camY+H+80,c=[];for(const f of fish)if(!f.apex&&(f.off||f.x<vx0||f.x>vx1||f.y<vy0||f.y>vy1)&&(f.off||f.kind!=="shark"||f.s<bite()*APEX.MIN))c.push(f);
+ if(!c.length)return;makeApex(c[Math.floor(Math.random()*c.length)]);apexT=APEX.COOL}
 function pickSurfK(){const l=shark.lvl,r=Math.random(),sf=()=>l>=SURFACE.SAIL_LVL&&surfK()*60<LATE.SURF_GONE_PX?2:Math.random()<.35?1:0;
  if(pastSurf()){const cargo=l>=SURFACE.CARGO_LVL&&!pastCargo();if(r<.40)return 4;if(r<.70)return 2;if(cargo&&r<.88)return 3;return sf()}/* b57: tankers start at the same depth sails shrink to surfer size; tiny sails stay in the mix */
  return l>=SURFACE.CARGO_LVL?(r<.5?3:r<.85?2:sf()):l>=SURFACE.SAIL_LVL?(r<.6?2:sf()):sf()}
@@ -882,9 +900,10 @@ function updPlay(dt){elapsed+=dt;noteDepth();if(mode==="timed")timeLeft-=dt;if(h
  if(depthHintT>0)depthHintT-=dt;
  {const k=Math.min(1,dt*WORLD.CAM_EASE),tc=Math.max(0,shark.y-H*.5);if(Math.abs(tc-camY)>H*1.2||Math.abs(shark.x-W/2-camX)>W*1.2){camY=tc;camX=shark.x-W/2}else{camY+=(tc-camY)*k;camX+=(shark.x-W/2-camX)*k}}updTiles();// big jump (teleport) = snap
  const [mx,my]=mouth(),er=L*.2;
+ apexTick(dt);
  const CR=CREATURES,smax=max,sense=Math.max(H*CR.SENSE,L*CR.SENSE_L);/* v9: notice range also scales with the drawn shark */
  {const c=Math.cos(shark.ang);if(Math.abs(c)>TURN3D.DEAD)shark.yawTgt=c<0?Math.PI:0;const d=(shark.yawTgt||0)-(shark.yaw||0),st=Math.PI/TURN3D.SEC*dt;if(Math.abs(d)>1e-4)shark.yawDir=d>0?1:-1;shark.yaw=(shark.yaw||0)+Math.max(-st,Math.min(st,d));shark.yawT=(shark.yawT||0)+(shark.yaw-(shark.yawT||0))*Math.min(1,dt*TURN3D.TAIL);const H_=window.__saYawHold;if(H_){shark.yaw=H_[0];shark.yawT=H_[1]}}
- for(const f of fish){if(f.off){if(f.retry>0&&(f.retry-=dt)<=0)spawnFish(f,true,f.tile);continue}if(f.fade>0){f.fade-=dt;f.danger=false;if(f.fade<=0){f.off=true;f.retry=rnd(.5,1.1)}continue}if(!f.tiny&&goneAt(f.y))makeTiny(f);/* b55: outgrown band -> fish stay, too small to eat */f.ph+=dt*3;const dx=f.x-shark.x,dy=f.y-shark.y,d2=dx*dx+dy*dy,r=rel(f),dist=Math.sqrt(d2)||1;const eater=!f.tiny&&f.kind!=="plankton"&&f.kind!=="star"&&f.s/bite()>=EAT.RATIO;f.danger=eater;if(f.rest>0)f.rest-=dt;
+ for(const f of fish){if(f.off){if(f.retry>0&&(f.retry-=dt)<=0)spawnFish(f,true,f.tile);continue}if(f.fade>0){f.fade-=dt;f.danger=false;if(f.fade<=0){f.off=true;f.retry=rnd(.5,1.1)}continue}if(!f.tiny&&!f.apex&&goneAt(f.y))makeTiny(f);/* b55: outgrown band -> fish stay, too small to eat */f.ph+=dt*3;const dx=f.x-shark.x,dy=f.y-shark.y,d2=dx*dx+dy*dy,r=rel(f),dist=Math.sqrt(d2)||1;const eater=!f.tiny&&f.kind!=="plankton"&&f.kind!=="star"&&f.s/bite()>=EAT.RATIO;f.danger=eater;if(f.rest>0)f.rest-=dt;
   let tvx=f.vx>=0?Math.max(20,Math.abs(f.vx)):-Math.max(20,Math.abs(f.vx)),tvy=0;f.st="";
   const food=r<0&&!f.tiny;// v9b (Jeremy): a Size 1 shark eats any fish clearly smaller than its bite (before: plankton only, which left tiny fish next to it uneatable)
   if(!shark.air&&dist<sense){if(food&&f.kind!=="star"){if(f.chase===0)f.dn=0;f.chase+=dt;if(f.chase>CR.FLEE_BURST_S+CR.FLEE_TIRED_S)f.chase=0;const sprint=f.chase<CR.FLEE_BURST_S,v=smax*(f.kind==="plankton"?.15:sprint?fleeK(f):CR.FLEE_TIRED);/* sprint, then tire briefly */tvx=dx/dist*v;tvy=dy/dist*v;f.st="flee";
@@ -1119,7 +1138,7 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){const ask=m=>{cons
 window.__saUpd=UPD;
 
 // ---------- test hooks ----------
-window.__sa={get state(){return state},get busy(){return busy},boost,BOOST,doBoost,shark,fish,surf,touch,perf,sfxCount,TYPES,TIERS,LAUNCH,BEAT,STEER,FAST_SFX,SURFERS,ROUND_SECONDS,
+window.__sa={APEX,apexNear,makeApex,apexTick,get state(){return state},get busy(){return busy},boost,BOOST,doBoost,shark,fish,surf,touch,perf,sfxCount,TYPES,TIERS,LAUNCH,BEAT,STEER,FAST_SFX,SURFERS,ROUND_SECONDS,
  get score(){return score},get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get best(){return best},get endReason(){return endReason},get soundOn(){return soundOn},get songsOn(){return songsOn},get fxOn(){return fxOn},get musOn(){return musOn()},get titleMusicPlaying(){return !!(music.title&&!music.title.paused)},get chip(){return !!chip.buf},get chipPlaying(){return !!chip.src},get chipFailed(){return chip.failed},get acState(){return AC?AC.state:"none"},get looping(){return !!raf},MUSIC_VOL,get placeholder(){return !!placeholder},
  get type(){return sType},get camY(){return camY},get WORLD_H(){return WORLD_H},get sizeK(){return sizeK},DIVE,diveK,WORLD,ZONES,GROW,CREATURES,DODGE,depthOf,fleeK,ptsOf,growOf,bite,spawnFish,setCreature,get titleT(){return T.t},get titleShark(){return T.sr},get titleLog(){return T.log},get titleTorn(){return false},get titleArt(){return T.art},get titleArtOK(){return false},get titleBite(){return null},titleInk:()=>title?titleInk():0,get titleFrags(){return T.frags?T.frags.length:0},TITLE:{ENTER:TITLE_ENTER,ACROSS:TITLE_ACROSS,TURN:TITLE_TURN,SNAP:TITLE_SNAP,CALM_IN:TITLE_CALM_IN,GLIDE:TITLE_GLIDE,SWIM:TITLE_SWIM,FADE:TITLE_ART_FADE},get titlePose(){return {pose:T.pose,rel:T.rel,relT:T.relT,sr:T.sr}},get titleRect(){return titleRect()},get titleLayout(){return titleLayout()},get rotPaused(){return fsRot},BUILD,set god(v){godMode=!!v},get SURF(){return SURF},get BED(){return BED},trait,maxSpeed:()=>sharkMax(shark.lvl),power,canLaunch,rel,feed,need,beatNow,beatLen,setRound(s){window.__saRound=s},
  clearFood(){for(const f of fish){f.off=true;f.x=-1e6;f.vx=0;f.vy=0}for(const s of surf)s.zip=999},
