@@ -99,19 +99,19 @@ def run_boost(b,url):
     if pg.evaluate('__sa.state')=='play': pg.evaluate('__sa.setRound(0.1)')
     cx.close()
 def run_vertical(b):
-  old=drag_dy(b,f'http://127.0.0.1:{PORT3}/');new=drag_dy(b,f'http://127.0.0.1:{PORT}/');print('vertical drag b45',old,'b46',new)
+  old=drag_dy(b,f'http://127.0.0.1:{PORT3}/?test=1&home=0');new=drag_dy(b,f'http://127.0.0.1:{PORT}/?test=1&home=0');print('vertical drag b45',old,'b46',new)
   check(new['dy']<=old['dy']*.6 and new['dy']>0,f'vertical response down to {new["dy"]/max(1e-6,old["dy"]):.0%} of b45 ({old["dy"]:.1f}px -> {new["dy"]:.1f}px)')
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(args=['--autoplay-policy=document-user-activation-required'])
     run_vertical(b)
     if os.environ.get('SA_B46_ONLY')=='v': raise SystemExit
-    run_boost(b,f'http://127.0.0.1:{PORT}/')
-    run_intro(b,f'http://127.0.0.1:{PORT}/')
-    run(b,f'http://127.0.0.1:{PORT}/',False,'no-SW')
-    run_mute(b,f'http://127.0.0.1:{PORT}/')
-    run_fresh_start(b,f'http://127.0.0.1:{PORT}/')
-    run(b,f'http://127.0.0.1:{PORT2}/',True,'SW')
+    run_boost(b,f'http://127.0.0.1:{PORT}/?test=1&home=0')
+    run_intro(b,f'http://127.0.0.1:{PORT}/?test=1&home=0')
+    run(b,f'http://127.0.0.1:{PORT}/?test=1&home=0',False,'no-SW')
+    run_mute(b,f'http://127.0.0.1:{PORT}/?test=1&home=0')
+    run_fresh_start(b,f'http://127.0.0.1:{PORT}/?test=1&home=0')
+    run(b,f'http://127.0.0.1:{PORT2}/?test=1&home=0',True,'SW')
     b.close()
 finally:
   srv.kill();srv2.kill();srv3.kill();shutil.rmtree(TMP,ignore_errors=True)

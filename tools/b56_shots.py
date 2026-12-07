@@ -3,7 +3,7 @@
 import os,sys,subprocess,time
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));OUT=sys.argv[1] if len(sys.argv)>1 else '/workspace/shark-b56-runs/shots';os.makedirs(OUT,exist_ok=True)
-PORT=8964;U=f'http://127.0.0.1:{PORT}/'
+PORT=8964;U=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8)
 SET='''([pos])=>{const S=__sa;S.startAs("white","endless");S.god=false;S.setLevel(2);S.sim(2.2);S.clearFood();const s=S.shark,D=S.BED-S.SURF;s.y=S.SURF+D*1.0;s.x=S.camX+innerWidth/2;s.ang=0;s.spd=0;S.touch.on=false;
  for(let k=0;k<90;k++){s.spd=0;S.sim(1/60)}S.clearFood();s.x=S.camX+innerWidth/2;const f=S.fish[0];S.setCreature(f,S.bite()*2,"shark");f.off=false;f.tiny=false;f.fade=0;

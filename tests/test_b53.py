@@ -3,7 +3,7 @@
 # Run: /workspace/.pwvenv/bin/python tests/test_b53.py (port 8953, override SA_PORT53). Pretend phone (Chromium touch emulation), never a real phone.
 import os,sys,subprocess,time,json,re
 from playwright.sync_api import sync_playwright
-ROOT=os.environ.get('SA_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT53','8953'));URL=f'http://127.0.0.1:{PORT}/'
+ROOT=os.environ.get('SA_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT53','8953'));URL=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 ONLY=os.environ.get('SA_ONLY','')
 passes=0;fails=[]
 def check(c,m):

@@ -5,7 +5,7 @@
 # Run: /workspace/.pwvenv/bin/python tests/test_gaps_b54.py (port SA_PORTG54, default 8958). Pretend phone (Chromium touch emulation), never a real phone.
 import subprocess,sys,os,time
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORTG54','8958'));URL=f'http://127.0.0.1:{PORT}/'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORTG54','8958'));URL=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8)
 ok=bad=0
 def check(c,m):

@@ -98,6 +98,37 @@ const SHARK_PALS=[];const TYPES={
   size:1.0,speed:1.0,acc:1.0,turn:1.3,catchR:1.35,leap:.9,grow:1.0,bars:{Size:3,Speed:3,Jump:2}},
  tiger:{name:"Tiger Shark",desc:"Smallest, but quick off the mark, jumps highest and grows fast.",body:"#7a7660",hi:"#b0a988",belly:"#efe9d8",ext:"#3a3626",stripe:"#2c281b",hammer:false,
   size:.9,speed:1.0,acc:1.3,turn:1.05,catchR:1.0,leap:1.2,grow:1.5,bars:{Size:2,Speed:3,Jump:5}}};
+/* b63 (Jeremy: "add a lot more sharks based on the ocean", and every one pickable). 20 real species, each with its home depth zone
+   (0 Sunlit, 1 Sail = open water, 2 Deep, 3 Abyss: the game's own ZONES), real adult length in metres (len), and its look (dr) for renderSharkSp.
+   Old three keep their own art and stats; they only gain zone + len. filter:true = filter feeder (whale shark, megamouth): never eats you,
+   never counts as an "always bigger" hunter, but is still food when you are clearly bigger (eat-smaller rule). */
+TYPES.white.zone=1;TYPES.white.len=5;TYPES.hammer.zone=0;TYPES.hammer.len=3.5;TYPES.tiger.zone=1;TYPES.tiger.len=4.3;
+TYPES.white.desc="Top hunter of open water. Biggest and fastest, turns wide.";TYPES.hammer.desc="Sunlit reefs. Turns tightest, grabs surfers best.";TYPES.tiger.desc="Open water. Quick off the mark, jumps highest, grows fast.";
+{const B=(o)=>Object.assign({stripe:null,hammer:false,catchR:1,leap:1,grow:1,acc:1,turn:1,speed:1},o);
+ const SP={
+ blacktip:B({name:"Blacktip Reef",zone:0,len:1.6,desc:"Sunlit reefs. Small and nimble, black fin tips.",body:"#8b8f84",hi:"#b9bcb0",belly:"#f1f0ea",ext:"#3f433b",speed:1.05,acc:1.25,turn:1.25,leap:1.1,grow:1.3,dr:{bd:.95,snout:"round",d1:[.04,.13,.13],pec:.19,tip:"black",ul:.27,ll:.16}}),
+ reef:B({name:"Grey Reef",zone:0,len:1.9,desc:"Sunlit reefs. Dark edge on the tail, quick turner.",body:"#6e7b85",hi:"#a3aeb6",belly:"#eef0f1",ext:"#2b333a",speed:1.05,acc:1.15,turn:1.2,grow:1.25,dr:{bd:1,snout:"round",d1:[.03,.13,.14],pec:.2,tip:"edge",ul:.28,ll:.16}}),
+ lemon:B({name:"Lemon Shark",zone:0,len:2.8,desc:"Sunlit shallows. Yellow-brown, two big back fins.",body:"#a8925a",hi:"#cdb985",belly:"#f3ecd6",ext:"#5a4c2a",acc:1.05,turn:1.1,dr:{bd:1.05,snout:"blunt",d1:[.01,.12,.14],d2:.85,pec:.21,ul:.27,ll:.15}}),
+ nurse:B({name:"Nurse Shark",zone:0,len:2.8,desc:"Sunlit sea floor. Slow but sturdy, whiskers on the snout.",body:"#8a6a46",hi:"#a98a63",belly:"#d8c7a8",ext:"#4a3622",speed:.85,acc:.95,turn:1.05,leap:.8,dr:{bd:.85,snout:"nurse",d1:[-.12,.11,.14],d2:.8,pec:.17,ul:.36,ll:.03,ua:.25,tm:.25,eye:.6}}),
+ whale:B({name:"Whale Shark",zone:0,len:12,filter:true,desc:"Sunlit open sea. The biggest fish of all. Gentle filter feeder.",body:"#3f566b",hi:"#5f7a90",belly:"#e4e9ec",ext:"#22313f",speed:.85,acc:.75,turn:.75,leap:.7,grow:.9,dr:{bd:1.15,snout:"flat",d1:[-.02,.13,.17],pec:.24,pat:"spots",ul:.33,ll:.2,eye:.55,ridges:true}}),
+ mako:B({name:"Shortfin Mako",zone:1,len:3.2,desc:"Open water. The fastest shark in the sea.",body:"#2e4d8c",hi:"#5f86c4",belly:"#f2f4f8",ext:"#162648",speed:1.2,acc:1.3,turn:.95,leap:1.3,dr:{bd:.95,snout:"cone",d1:[.03,.14,.13],pec:.18,ul:.3,ll:.27,ua:.95,eye:1.35,eyeCol:"#020306"}}),
+ blue:B({name:"Blue Shark",zone:1,len:3.1,desc:"Open water. Slim, bright blue, very long side fins.",body:"#2f6ec4",hi:"#6ea3e6",belly:"#f3f6fb",ext:"#173a6c",speed:1.1,acc:1.05,turn:1.1,dr:{bd:.72,snout:"long",d1:[-.02,.11,.12],pec:.31,ul:.31,ll:.14}}),
+ bull:B({name:"Bull Shark",zone:1,len:2.6,desc:"Open water and rivers. Stocky and tough, short blunt snout.",body:"#7a7f78",hi:"#a7aba3",belly:"#efefe9",ext:"#363a34",acc:1.15,turn:1.05,grow:1.2,dr:{bd:1.25,snout:"blunt",d1:[.05,.14,.15],pec:.22,ul:.27,ll:.15,eye:.75}}),
+ whitetip:B({name:"Oceanic Whitetip",zone:1,len:3,desc:"Open ocean. Huge round fins with white tips.",body:"#6e6a5d",hi:"#9c978a",belly:"#efede6",ext:"#34322a",turn:1.05,catchR:1.15,dr:{bd:1.05,snout:"round",d1:[.04,.17,.17],pec:.27,tip:"white",ul:.3,ll:.17}}),
+ thresher:B({name:"Thresher",zone:2,len:4.5,desc:"Deep water. Whips prey with a giant tail. Big eyes.",body:"#5b5a7c",hi:"#8b8aac",belly:"#eceaf2",ext:"#2b2a45",speed:1.05,turn:1.15,leap:1.15,dr:{bd:.95,snout:"short",d1:[.0,.12,.12],pec:.22,ul:.44,ll:.1,ua:.36,eye:1.5,body:.78}}),
+ sixgill:B({name:"Bluntnose Sixgill",zone:2,len:4.8,desc:"Deep water. Six gill slits, one back fin, green eyes.",body:"#5c5246",hi:"#7d7263",belly:"#a59a8a",ext:"#2e281f",speed:.9,acc:.9,turn:.9,dr:{bd:1,snout:"blunt",d1:[-.2,.1,.13],nod2:true,pec:.18,ul:.34,ll:.08,ua:.32,gills:6,eye:1.1,eyeCol:"#5fbf6a"}}),
+ goblin:B({name:"Goblin Shark",zone:2,len:3.5,desc:"Deep water. Long flat snout and a jaw that shoots out.",body:"#c99090",hi:"#e3b4b2",belly:"#efd2cf",ext:"#8a5a60",speed:.85,acc:1.1,catchR:1.25,dr:{bd:.85,snout:"goblin",d1:[-.06,.08,.13],d2:.9,pec:.13,ul:.36,ll:.03,ua:.22,eye:.65}}),
+ megamouth:B({name:"Megamouth",zone:2,len:5.5,filter:true,desc:"Deep water. Rare giant with a huge glowing mouth. Filter feeder.",body:"#4a4441",hi:"#6c6460",belly:"#bdb4ad",ext:"#262220",speed:.8,acc:.8,turn:.8,leap:.7,dr:{bd:1.2,snout:"mega",d1:[0,.12,.15],pec:.21,ul:.34,ll:.14,ua:.6,eye:.7}}),
+ cookie:B({name:"Cookiecutter",zone:2,len:.45,desc:"Deep water. Tiny, glowing belly, takes round bites.",body:"#6b5948",hi:"#8c7864",belly:"#b8a48c",ext:"#3a2e22",speed:1.05,acc:1.3,turn:1.3,leap:1.2,grow:1.6,dr:{bd:.72,snout:"round",d1:[-.22,.06,.09],d2:.9,pec:.12,ul:.22,ll:.14,eye:1.4,eyeCol:"#7fd0a0",pat:"collar"}}),
+ frilled:B({name:"Frilled Shark",zone:3,len:1.7,desc:"Abyss. Eel-like body and frilly gills. Ancient.",body:"#5a4a3f",hi:"#7a6a5d",belly:"#8f8072",ext:"#2e241d",speed:.9,acc:1.1,turn:1.2,grow:1.3,dr:{bd:.5,snout:"eel",d1:[-.25,.06,.1],nod2:true,pec:.1,ul:.38,ll:.08,ua:.18,gills:6,frill:true,eye:.9,eyeCol:"#7ac0a0",tm:.2,ped:.45}}),
+ lantern:B({name:"Velvet Lantern",zone:3,len:.45,desc:"Abyss. Tiny shark with a glowing blue belly.",body:"#3e3128",hi:"#5d4c3f",belly:"#0d0f14",ext:"#1d1712",speed:1.05,acc:1.3,turn:1.3,leap:1.2,grow:1.6,dr:{bd:.8,snout:"round",d1:[-.04,.08,.1],d2:1,pec:.13,ul:.26,ll:.12,eye:1.5,eyeCol:"#7fe0d0",pat:"glow"}}),
+ greenland:B({name:"Greenland Shark",zone:3,len:5.5,desc:"Abyss. Slow, huge and can live for 400 years.",body:"#5d5f63",hi:"#7f8186",belly:"#9a9ca0",ext:"#2e3034",speed:.8,acc:.85,turn:.85,leap:.75,grow:.9,dr:{bd:1.1,snout:"round",d1:[-.04,.07,.11],d2:.9,pec:.16,ul:.3,ll:.12,ua:.5,eye:.6,eyeCol:"#cfd6d8",pat:"mottle",parasite:true}})};
+ for(const k in SP){const t=SP[k];t.size=Math.max(.8,Math.min(1.3,1+.22*Math.log(t.len/3.2)));const st=v=>Math.max(1,Math.min(5,Math.round(v)));t.bars={Size:st(1+(t.size-.8)*8),Speed:st((t.speed-.75)*10),Jump:st((t.leap-.6)*6)};TYPES[k]=t}}
+const SHK=Object.keys(TYPES);/* enemy shark species list (index = f.pal for kind "shark"); 0..2 = the original three */
+const HOME_D=[.1,2.1,3.2,4.2];/* start depth (depthRaw) per home zone: Sunlit start is unchanged (about .1) */
+function zoneOf(y){const d=depthRaw(y);return d<ZONE.SURF?0:d<2.8?1:d<3.8?2:3}
+let HOME_ON=null;/* ?home=0 (old tests only): every pick starts in the sunlit zone as before b63 */
+function homeZone(){if(HOME_ON===null)HOME_ON=QP("home",1)!==0;return HOME_ON&&TYPES[sType]&&TYPES[sType].zone||0}
 SHARK_PALS.push(TYPES.white,TYPES.hammer,TYPES.tiger);// enemy sharks use the same three real species
 // =======================================================================
 const SHOW_FPS=/[?&]fps/.test(location.search);
@@ -106,7 +137,7 @@ const SHOW_FPS=/[?&]fps/.test(location.search);
 // ADAPTIVE: during play, if the average frame over a 1.5 s window is slower than ADAPT.SLOW_MS, step down one notch
 // (fx 2->1, then render scale x0.85 down to ADAPT.RS_MIN, then fx 0). Steps back up after ADAPT.GOOD_WIN fast windows in a row.
 const QP=(k,d)=>{const m=new RegExp("[?&]"+k+"=([0-9.]+)").exec(location.search);return m?+m[1]:d};
-const DPR_CAP=Math.max(.5,Math.min(4,QP("dprcap",2))),RS0=Math.max(.5,Math.min(2,QP("rs",1))),FX0=Math.max(0,Math.min(3,Math.round(QP("fx",2)))),ADAPT_ON=QP("adapt",1)!==0;
+const DPR_CAP=Math.max(.5,Math.min(4,QP("dprcap",3.5)))/* b63: up to the phone's own DPR (S24 Ultra 3.4), was 2 */,RS0=Math.max(.5,Math.min(2,QP("rs",1))),FX0=Math.max(0,Math.min(3,Math.round(QP("fx",2)))),ADAPT_ON=QP("adapt",1)!==0;
 const ADAPT={WIN_S:.75,SLOW_MS:21,FAST_MS:13,GOOD_WIN:6,RS_STEP:.85,RS_MIN:.6};
 let FX=FX0,RSK=1;const adapt={t:0,n:0,sum:0,good:0,steps:0,log:[]};
 const C=document.getElementById("c"),X=C.getContext("2d",{alpha:false});
@@ -373,7 +404,7 @@ function renderGW(L,open,T){const h=L*.2,pad=L*.12,c=mk(L*1.3+pad*2,h*4.6+pad*2)
   g.fillStyle="rgba(235,230,215,.7)";for(let i=0;i<4;i++){const x=L*(.43-i*.03);g.beginPath();g.moveTo(x,h*(.31+i*.02));g.lineTo(x-L*.005,h*(.36+i*.02));g.lineTo(x-L*.01,h*(.32+i*.02));g.closePath();g.fill()}}
  P();g.lineWidth=Math.max(1,L*.004);g.strokeStyle="rgba(4,10,18,.4)";g.stroke();
  c.L=L;return c}
-function render3DShark(L,open,T){T=T||TYPES.white;if(T.name==="Great White"&&!/[?&]oldgw/.test(location.search))return renderGW(L,open,T);const h=L*.2,pad=L*.12,c=mk(L*1.3+pad*2,h*4.6+pad*2),g=c.getContext("2d");g.translate(c.width/2+L*.05,c.height*.56);g.lineJoin="round";
+function render3DShark(L,open,T){T=T||TYPES.white;if(T.dr)return renderSharkSp(L,open,T);if(T.name==="Great White"&&!/[?&]oldgw/.test(location.search))return renderGW(L,open,T);const h=L*.2,pad=L*.12,c=mk(L*1.3+pad*2,h*4.6+pad*2),g=c.getContext("2d");g.translate(c.width/2+L*.05,c.height*.56);g.lineJoin="round";
  const fin=(pts,c0,c1)=>{g.beginPath();g.moveTo(L*pts[0],h*pts[1]);g.quadraticCurveTo(L*pts[2],h*pts[3],L*pts[4],h*pts[5]);g.quadraticCurveTo(L*pts[6],h*pts[7],L*pts[8],h*pts[9]);g.closePath();const fg=g.createLinearGradient(L*pts[0],h*pts[1],L*pts[4],h*pts[5]);fg.addColorStop(0,c0);fg.addColorStop(1,c1);g.fillStyle=fg;g.fill()};
  fin([.24,.3,.2,.9,.13,1.3,.15,.8,.12,.4],T.ext,"#0c1218");// far pectoral (behind body)
  sideSharkPath(g,L,open,T);const gr=g.createLinearGradient(0,-h*.8,0,h*.68);gr.addColorStop(0,T.ext);gr.addColorStop(.22,T.body);gr.addColorStop(.47,T.hi);gr.addColorStop(.53,T.belly);gr.addColorStop(.8,T.belly);gr.addColorStop(1,"#7f8b96");g.fillStyle=gr;g.fill();
@@ -400,6 +431,60 @@ function render3DShark(L,open,T){T=T||TYPES.white;if(T.name==="Great White"&&!/[
  if(open){g.fillStyle="#1a080a";g.beginPath();g.moveTo(L*.47,h*.14);g.lineTo(L*.27,h*.21);g.lineTo(L*.42,h*.42);g.closePath();g.fill();g.fillStyle="#c9c0a8";for(let i=0;i<6;i++){const u=i/6,x=L*(.45-u*.17),y=h*(.15+u*.06);g.beginPath();g.moveTo(x,y);g.lineTo(x-L*.012,y+h*.13);g.lineTo(x-L*.024,y+u*h*.01);g.closePath();g.fill()}}
  else{g.strokeStyle="rgba(5,12,20,.45)";g.lineWidth=Math.max(1,L*.006);g.beginPath();g.moveTo(L*.45,h*.3);g.quadraticCurveTo(L*.38,h*.4,L*.29,h*.36);g.stroke()}
  sideSharkPath(g,L,open,T);g.lineWidth=Math.max(1,L*.006);g.strokeStyle="rgba(4,12,22,.55)";g.stroke();
+ c.L=L;return c}
+/* b63: one parametric side-view shark for the 17 new species, same canvas size and origin as render3DShark (so bite, collisions, growth unchanged).
+   Each species' real look comes from T.dr: body depth, snout (round/blunt/cone/long/short/flat/nurse/goblin/mega/eel), back fins, side fins,
+   tail lobes, fin tips (black/white/dark edge), markings (whale-shark spots, cookiecutter collar, lantern glow belly, Greenland mottle), gills, eye.
+   Plain canvas paths and gradients only; the 3D light is baked on top by lit3D. */
+function murkSp(c,a){const g=c.getContext("2d");g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation="source-atop";g.fillStyle="rgba(8,22,36,"+a+")";g.fillRect(0,0,c.width,c.height);g.restore();return c}
+function renderSharkSp(L,open,T){const D=T.dr,h0=L*.2,h=h0*(D.bd||1),pad=L*.12,c=mk(L*1.3+pad*2,h0*4.6+pad*2),g=c.getContext("2d");g.translate(c.width/2+L*.05,c.height*.56);g.lineJoin="round";g.lineCap="round";
+ const bl=D.body||1,X0=L*.5,XP=X0-L*.86*bl,sn=D.snout,tm=D.tm||.32,ped=D.ped||.2,lw=Math.max(1,L*.006);
+ const th=t=>{if(t<tm){const u=t/tm,p=sn==="blunt"||sn==="flat"||sn==="mega"||sn==="nurse"?.36:sn==="round"||sn==="short"?.48:sn==="eel"?.42:sn==="long"?.8:.62;return Math.pow(u,p)}const u=(t-tm)/(1-tm);return 1-Math.pow(u,1.2)*(1-ped)};
+ const tOf=x=>Math.max(0,Math.min(1,(X0-x)/(X0-XP))),yT=x=>-h*.8*th(tOf(x))*(sn==="flat"?Math.max(.6,1-.6*Math.max(0,.15-tOf(x))):1),yB=x=>h*.66*th(tOf(x));
+ const body=()=>{g.beginPath();const N=40;g.moveTo(X0,sn==="flat"||sn==="mega"?0:-h*.04);for(let i=1;i<=N;i++){const x=X0+(XP-X0)*i/N;g.lineTo(x,yT(x))}for(let i=N;i>=0;i--){const x=X0+(XP-X0)*i/N;g.lineTo(x,yB(x))}g.closePath()};
+ const grad=(x0,y0,x1,y1,a,b)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+ const tipCol=D.tip==="black"?"#0b0d10":D.tip==="white"?"#f4f6f6":D.tip==="edge"?"#14191e":null;
+ const fin=(xb,yb,base,hgt,sweep,dir,c0,c1,tipOn)=>{const ax=xb-sweep*L,ay=yb+dir*hgt*L,bx=xb-base*L,P=new Path2D();P.moveTo(xb,yb);P.quadraticCurveTo(xb-sweep*L*.25,yb+dir*hgt*L*(D.round?.95:.7),ax,ay);P.quadraticCurveTo(bx+base*L*(D.round?.45:.15),yb+dir*hgt*L*(D.round?.6:.35),bx,yb);P.closePath();g.fillStyle=grad(xb,yb,ax,ay,c0,c1);g.fill(P);
+  if(tipOn&&tipCol){g.save();g.clip(P);g.fillStyle=tipCol;g.globalAlpha=D.tip==="edge"?.75:.95;g.beginPath();g.arc(ax,ay,hgt*L*(D.tip==="white"?.42:.36),0,7);g.fill();g.restore()}g.strokeStyle="rgba(4,10,18,.45)";g.lineWidth=lw;g.stroke(P)};
+ // far side fins (behind the body)
+ fin(X0-L*.3,yB(X0-L*.3)*.5,.08,D.pec*.8,D.pec*.75,1,T.ext,"#0a0e12",true);
+ // tail (behind the body)
+ {const ht=-yT(XP)||h*.12,hb=yB(XP)||h*.1,ul=D.ul,ll=D.ll,ua=D.ua==null?.75:D.ua,ux=XP-ul*L*Math.cos(ua),uy=-ht-ul*L*Math.sin(ua),lx=XP-ll*L*.8,ly=hb+ll*L*.75;
+  g.beginPath();g.moveTo(XP+L*.03,-ht*.9);g.quadraticCurveTo(XP-ul*L*.45*Math.cos(ua),-ht-ul*L*.62*Math.sin(ua),ux,uy);g.quadraticCurveTo(ux+L*.05,uy+ul*L*.3,XP-L*.035,hb*.15);
+  if(ll>.05){g.quadraticCurveTo(lx+L*.03,hb*.6,lx,ly);g.quadraticCurveTo(lx+L*.06,hb+ll*L*.3,XP+L*.03,hb*.9)}else{g.quadraticCurveTo(ux+L*.08,hb*.8,XP+L*.03,hb*.9)}g.closePath();g.fillStyle=grad(0,uy,0,ly,T.ext,T.body);g.fill();g.strokeStyle="rgba(4,10,18,.45)";g.lineWidth=lw;g.stroke();
+  if(D.tip==="edge"){g.save();g.clip();g.strokeStyle="#0d1115";g.lineWidth=L*.02;g.beginPath();g.moveTo(ux,uy);g.quadraticCurveTo(ux+L*.05,uy+ul*L*.3,XP-L*.035,hb*.15);g.lineTo(lx,ly);g.stroke();g.restore()}
+  else if(tipCol){g.save();g.clip();g.fillStyle=tipCol;g.beginPath();g.arc(ux,uy,L*.05,0,7);g.fill();if(ll>.05){g.beginPath();g.arc(lx,ly,L*.04,0,7);g.fill()}g.restore()}}
+ // body with countershading
+ body();{const q=g.createLinearGradient(0,-h*.85,0,h*.7);q.addColorStop(0,T.ext);q.addColorStop(.25,T.body);q.addColorStop(.46,T.hi);q.addColorStop(.56,T.belly);q.addColorStop(1,D.pat==="glow"?"#05070a":"#8a949c");g.fillStyle=q;g.fill()}
+ g.save();body();g.clip();
+ if(D.pat==="spots"){g.fillStyle="rgba(235,242,246,.85)";let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let x=X0-L*.06;x>XP;x-=L*.035)for(let y=-h*.75;y<h*.2;y+=h*.16){const yy=y+(r()-.5)*h*.06;if(yy<yT(x)+h*.04||yy>yB(x)*.4)continue;g.beginPath();g.arc(x+(r()-.5)*L*.01,yy,L*(.006+r()*.004),0,7);g.fill()}
+  g.strokeStyle="rgba(225,235,240,.5)";g.lineWidth=L*.006;for(let x=X0-L*.18;x>XP+L*.04;x-=L*.07){g.beginPath();g.moveTo(x,yT(x));g.lineTo(x-L*.01,h*.1);g.stroke()}}
+ if(D.ridges){g.strokeStyle="rgba(200,215,225,.35)";g.lineWidth=L*.005;for(let k=0;k<3;k++){g.beginPath();g.moveTo(X0-L*.15,-h*(.55-k*.18));g.quadraticCurveTo(X0-L*.5,-h*(.62-k*.18),XP,-h*(.1-k*.04));g.stroke()}}
+ if(D.pat==="collar"){g.fillStyle="rgba(20,12,6,.75)";g.fillRect(X0-L*.3,-h,L*.07,h*2)}
+ if(D.pat==="glow"){g.fillStyle="rgba(120,220,255,.9)";for(let x=X0-L*.12;x>XP;x-=L*.03)for(let k=0;k<2;k++){g.beginPath();g.arc(x+k*L*.012,yB(x)*(.55+k*.2),L*.005,0,7);g.fill()}}
+ if(D.pat==="mottle"){let sd=3;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;g.fillStyle="rgba(30,30,35,.22)";for(let i=0;i<40;i++){const x=X0-r()*L*.85,y=-h*.7+r()*h;g.beginPath();g.ellipse(x,y,L*.012,L*.008,r()*3,0,7);g.fill()}}
+ if(D.pat==="glow"||D.pat==="collar"){/* bioluminescent belly */const q=g.createLinearGradient(0,0,0,h*.7);q.addColorStop(0,"rgba(80,200,255,0)");q.addColorStop(1,"rgba(80,200,255,.35)");g.fillStyle=q;g.fillRect(XP,0,X0-XP,h)}
+ {const q=g.createRadialGradient(X0-L*.3,-h*.5,0,X0-L*.3,-h*.5,L*.4);q.addColorStop(0,"rgba(255,255,255,.16)");q.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=q;g.fillRect(-L,-h*3,L*2,h*6)}
+ g.restore();
+ // goblin blade snout
+ if(sn==="goblin"){g.beginPath();g.moveTo(X0-L*.06,-h*.5);g.quadraticCurveTo(X0+L*.1,-h*.42,X0+L*.17,-h*.22);g.quadraticCurveTo(X0+L*.12,-h*.08,X0-L*.02,-h*.02);g.closePath();g.fillStyle=grad(0,-h*.5,0,0,T.hi,T.belly);g.fill();g.strokeStyle="rgba(80,30,40,.5)";g.lineWidth=lw;g.stroke()}
+ // back fins
+ const d1=D.d1,x1=X0-L*(.5-d1[0])+L*.14*bl;fin(x1,yT(x1)+h*.05,d1[2],d1[1],d1[1]*.85,-1,T.ext,T.body,true);
+ if(!D.nod2){const x2=XP+L*.13,s2=D.d2||.35;fin(x2,yT(x2)+h*.03,d1[2]*s2*.8,d1[1]*s2*.6,d1[1]*s2*.4,-1,T.ext,T.body,false)}
+ {const xa=XP+L*.1;fin(xa,yB(xa)-h*.03,.05,.035,.03,1,T.body,T.ext,false);const xv=XP+L*.24;fin(xv,yB(xv)-h*.04,.06,.045,.04,1,T.body,T.ext,false)}
+ // gills
+ const gn=D.gills||5,gx=X0-L*(sn==="eel"?.12:.2);for(let i=0;i<gn;i++){const x=gx-i*L*.025;if(D.frill){g.strokeStyle="rgba(230,170,170,.75)";g.lineWidth=lw*1.4;g.beginPath();g.moveTo(x,yT(x)*.6);for(let k=0;k<6;k++)g.lineTo(x+(k%2?L*.008:-L*.004),yT(x)*.6+(yB(x)-yT(x)*.6)*(k+1)/6);g.stroke()}else{g.strokeStyle="rgba(5,12,20,.5)";g.lineWidth=lw;g.beginPath();g.moveTo(x,yT(x)*.35);g.quadraticCurveTo(x-L*.01,0,x-L*.004,yB(x)*.55);g.stroke()}}
+ // near side fin
+ {const xp=gx-gn*L*.025+L*.02;fin(xp,yB(xp)*.55,.07,D.pec,D.pec*.9,1,T.body,T.ext,true)}
+ // eye
+ {const es=(D.eye||1)*L*.016,ex=sn==="goblin"?X0-L*.09:sn==="eel"?X0-L*.035:sn==="flat"?X0-L*.06:X0-L*.12,ey=sn==="flat"?-h*.12:-h*.28;g.fillStyle=D.eyeCol||"#05080b";g.beginPath();g.ellipse(ex,ey,es,es*.85,0,0,7);g.fill();if(D.eyeCol&&D.eyeCol!=="#020306"){g.fillStyle="#020304";g.beginPath();g.ellipse(ex,ey,es*.45,es*.7,0,0,7);g.fill()}g.fillStyle="rgba(255,255,255,.85)";g.beginPath();g.arc(ex+es*.3,ey-es*.3,es*.3,0,7);g.fill();
+  if(D.parasite){g.fillStyle="#e8e6d8";g.beginPath();g.ellipse(ex+es*.4,ey+es*1.2,es*.35,es*.9,.3,0,7);g.fill()}}
+ // snout extras + mouth
+ if(sn==="nurse"){g.strokeStyle=T.ext;g.lineWidth=lw*1.5;g.beginPath();g.moveTo(X0-L*.02,h*.12);g.quadraticCurveTo(X0,h*.3,X0-L*.015,h*.36);g.stroke()}
+ if(T.filter){const mx=X0-L*(sn==="flat"?.002:.01),my=sn==="flat"?h*.02:h*.06,mw=L*(sn==="mega"?.12:.09),mh=open?h*(sn==="mega"?.34:.26):h*.05;g.fillStyle="#1a0d0e";g.beginPath();g.moveTo(mx,my-mh*.5);g.quadraticCurveTo(mx-mw,my-mh*.4,mx-mw*1.05,my);g.quadraticCurveTo(mx-mw,my+mh*.6,mx,my+mh*.5);g.closePath();g.fill();if(sn==="mega"){g.strokeStyle="rgba(240,240,250,.75)";g.lineWidth=lw*2;g.stroke()}if(open){g.strokeStyle="rgba(200,190,170,.5)";g.lineWidth=lw;for(let i=1;i<5;i++){g.beginPath();g.moveTo(mx-mw*i/5,my-mh*.35);g.lineTo(mx-mw*i/5,my+mh*.35);g.stroke()}}}
+ else if(open){const jx=sn==="goblin"?X0+L*.06:sn==="eel"?X0+L*.005:X0-L*.04,jy=sn==="eel"?h*.02:h*.16;g.fillStyle="#1a080a";g.beginPath();g.moveTo(jx,jy-h*.04);g.lineTo(jx-L*.18,jy+h*.06);g.lineTo(jx-L*.04,jy+h*.32);g.closePath();g.fill();g.fillStyle="#d8d0b8";for(let i=0;i<6;i++){const u=i/6,x=jx-L*.02-u*L*.15,y=jy+u*h*.08;g.beginPath();g.moveTo(x,y);g.lineTo(x-L*.01,y+h*.12);g.lineTo(x-L*.02,y);g.closePath();g.fill()}}
+ else{g.strokeStyle="rgba(5,12,20,.5)";g.lineWidth=lw;const mx=sn==="eel"?X0:X0-L*.04;g.beginPath();g.moveTo(mx,sn==="eel"?h*.02:h*.25);g.quadraticCurveTo(mx-L*.07,h*.36,mx-L*.16,h*.3);g.stroke()}
+ body();g.strokeStyle="rgba(4,12,22,.55)";g.lineWidth=lw;g.stroke();
  c.L=L;return c}
 function render3DTitle(w){const fs=Math.floor(w*.17),c=mk(w,fs*2.7),g=c.getContext("2d");g.textAlign="center";g.textBaseline="middle";g.font=`900 ${fs}px system-ui,"Arial Black",sans-serif`;g.lineJoin="round";
  const lines=[["SHARK",fs*.85],["ATTACK",fs*1.95]];
@@ -487,7 +572,7 @@ const NEED_SAFE=1400;/* 3*1.25^1400 stays finite (~1e136). Past this the food ba
 const need=l=>GROW.NEED_BASE*Math.pow(GROW.NEED_RATIO,Math.max(0,Math.min(NEED_SAFE,l)));/* b53: bar move per fish = gain / need(lvl). b58: exponent clamped so a huge size stays a real number */
 const ptsOf=f=>f.kind==="plankton"?1:Math.max(1,Math.round(1+3*f.s/bite()))*(f.kind==="fish"?1:f.kind==="angler"?4:2),growOf=f=>GROW.REL*f.s/bite();
 let specSpr=[],camX=0,gradSpr=null,sunSpr=null,decoSpr=null,tiles=[],tileC={x:1e9,y:1e9},plankSpr=[],anglerSpr=null,octoSpr=[],starSpr=[],lureSpr=null,spawnStats={n:0,wrong:0,byKind:{}},depthHintT=0;
-let haloSpr=[],worldK=1/GROW.START,sizeK=1,camY=0,WORLD_H=4000,gradW=null,raysSpr=null,fogSpr=null,skySpr=null,floorSpr=null,ventSpr=null,vigSpr=null,gradeSpr=null,bgSpr=null,busy=false,sharkSpr=[],glowSpr=[],deco=[],snow=[],murk=[],fsRot=false;
+const SHK_RES=2,SHK_L=170;let sharkBakeMs=0,sharkMem=0,haloSpr=[],worldK=1/GROW.START,sizeK=1,camY=0,WORLD_H=4000,gradW=null,raysSpr=null,fogSpr=null,skySpr=null,floorSpr=null,ventSpr=null,vigSpr=null,gradeSpr=null,bgSpr=null,busy=false,sharkSpr=[],glowSpr=[],deco=[],snow=[],murk=[],fsRot=false;
 const depthOf=y=>Math.max(0,Math.min(1,(y-SURF)/(BED-SURF)));
 const depthRaw=y=>(y-SURF)/(BED-SURF);
 function goneAt(y){if(state!=="play")return false;const d=depthRaw(y),V=VANISH;for(let i=0;i<V.EDGES.length;i++)if(d<V.EDGES[i])return shark.lvl>=V.LVL[i];return false}
@@ -496,7 +581,7 @@ function bandOf(L){const y=d=>SURF+d*(BED-SURF);return L===0?[SURF+6,y(LAYERS.TO
 // v9: the DRAWN shark grows ×DRAW.STEP per stage up to DRAW.CAP (start 0.2×screen height, cap 1.75× = 0.35×height, so the screen stays playable
 // without a camera zoom); the world shrinks only by the rest of the true growth (wK), so relative sizes are unchanged.
 const DEEP={GROW:1.2,RAMP:.35,FADE_LVL:6,MAX_W:.45,BIG_W:.35,BIG_N:2,GIANT_P:.07,GIANT_MIN:3.8,GIANT_MAX:5.5,GIANT_MAXW:.6};// v9: deep creatures grow with depth (×1+GROW below the mid layer); rare giants up to ~half the screen for a minnow
-const EAT={RATIO:1.3,GRACE:1.5};// v9: a creature this much bigger than your bite EATS you on contact; .87-1.3 = same size (push); smaller = food
+const EAT={RATIO:1.3,GRACE:1.5,GRACE_DEEP:3,CLEAR_W:.9};/* b63: picks that start below the sunlit zone get 3 s grace, and no hunter starts within 0.9 screen widths of you */// v9: a creature this much bigger than your bite EATS you on contact; .87-1.3 = same size (push); smaller = food
 const DRAW={BASE:.2,STEP:1,CAP:1,/* b48 (Jeremy): the shark stays the SAME size on screen; growth is shown only by the world shrinking (wK = 1/true size) */EASE:5,POP_S:.4};const drawK=l=>Math.min(DRAW.CAP,Math.pow(DRAW.STEP,l)),wK=l=>drawK(l)/trueGrow(l);
 const sharkL=l=>Math.min(W,H)*DRAW.BASE*drawK(l)*trait("size");
 const bite=()=>shark.L*.4;
@@ -567,7 +652,7 @@ function fishSkin(c,a){if(!c||!c.getContext)return;const g=c.getContext("2d"),H2
  g.globalAlpha=.15;g.fillStyle=g.createPattern(texScale(),"repeat");g.fillRect(0,0,c.width,H2);// shared scale tile at 15%
  g.globalAlpha=1;const gr=g.createLinearGradient(0,0,0,H2);gr.addColorStop(0,"rgba(6,14,22,"+(.45*a)+")");gr.addColorStop(.5,"rgba(20,32,42,"+(.15*a)+")");gr.addColorStop(1,"rgba(60,70,80,"+(.05*a)+")");g.fillStyle=gr;g.fillRect(0,0,c.width,H2);// darker back, lighter belly
  g.globalAlpha=.05;g.fillStyle=g.createPattern(texGrain(),"repeat");g.fillRect(0,0,c.width,H2);g.restore()}
-function buildSprites(){
+let bakeMs=0;function buildSprites(){const tb0=performance.now();
  SURF=Math.round(H*WORLD.SKY);WORLD_H=Math.round(H*WORLD.SCREENS);BED=Math.round(WORLD_H-H*WORLD.FLOOR*.62);
  // whole-world water gradient (drawn each frame through the camera transform: 1 fill)
  // COLOR-SHIFT FAKE DEPTH: one baked 1px-wide gradient (light at the surface -> dark cap), drawn each frame as ONE stretched fill
@@ -606,15 +691,17 @@ function buildSprites(){
  anglerSpr=crit(q=>drawAngler(q,FB),22);lureSpr=mk(64,64);{const g=lureSpr.getContext("2d"),gr=g.createRadialGradient(32,32,1,32,32,32);gr.addColorStop(0,"rgba(255,250,190,1)");gr.addColorStop(.3,"rgba(255,230,120,.55)");gr.addColorStop(1,"rgba(255,220,90,0)");g.fillStyle=gr;g.fillRect(0,0,64,64)}
  octoSpr=["#5A2F36","#4a3040"].map(col=>crit(q=>drawOcto(q,FB,col),8));
  starSpr=["#ff8a3d","#ff5f8f","#ffc23d"].map(col=>crit(q=>drawStar(q,FB,col),6));
- sharkSpr=SHARK_PALS.map(T=>{const L=170,c=rivalDark(sharkSkin(render3DShark(L*DPR,false,T),L*DPR),L*DPR);c.L=L;c.o=rivalDark(sharkSkin(render3DShark(L*DPR,true,T),L*DPR),L*DPR);return c});
+ {/* b63: one sprite (plus an open-mouth one for hunters) per species. Baked at min(DPR,SHK_RES) then cropped, so 20 species stay light on phone memory */const t0=performance.now(),R=Math.min(DPR,SHK_RES),Lc=SHK_L;sharkMem=0;
+  const bake=(T,open)=>{const r=render3DShark(Lc*R,open,T),c=lit3D(T.dr?murkSp(r,.3):T.name==="Great White"?rivalDark(sharkSkin(r,Lc*R),Lc*R):rivalDark(r,Lc*R),LIT.SHARK_K),t=trim(c),p={width:c.width,height:c.height,L:Lc,R,_t:t};sharkMem+=t.width*t.height*4;return p};
+  sharkSpr=SHK.map(k=>{const T=TYPES[k],p=bake(T,false);p.o=T.filter?p:bake(T,true);return p});sharkBakeMs=performance.now()-t0}
  surfSpr=[0,1].map(k=>{const s=60,c=mk(s*1.5*DPR,s*1.1*DPR),q=c.getContext("2d");q.scale(DPR,DPR);q.translate(s*.75,s*.98);drawSurfer(q,s,k);c.wl=.89;return c});
  {const c=mk(240*DPR,290*DPR),q=c.getContext("2d");q.scale(DPR,DPR);q.translate(120,262);drawSailBoat(q);c.wl=262/290;surfSpr[2]=c}
  {const c=mk(700*DPR,160*DPR),q=c.getContext("2d");q.scale(DPR,DPR);q.translate(350,134);drawCargoShip(q);c.wl=134/160;surfSpr[3]=c}
  {const c=mk(780*DPR,200*DPR),q=c.getContext("2d");q.scale(DPR,DPR);q.translate(390,160);drawOilTanker(q);c.wl=160/200;surfSpr[4]=c}/* b57: one baked tanker, drawn with the same surface loop */
  {/* v10 gfx step 3: darker, natural painted look baked into creature + surfer sprites */const nat=(c,a,col)=>{if(!c||!c.getContext)return;const g=c.getContext("2d");g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation="source-atop";g.globalAlpha=a;g.fillStyle=col||"#0a1a2a";g.fillRect(0,0,c.width,c.height);g.restore()};
   fishSpr.forEach(r=>r.forEach(c=>nat(c,.34)));specSpr.forEach(c=>nat(c,.3));plankSpr.forEach(c=>nat(c,.25));fishSpr.forEach(r=>r.forEach(c=>fishSkin(c,1)));specSpr.forEach(c=>fishSkin(c,.9));plankSpr.forEach(c=>fishSkin(c,.6));/* v10 item 12 step 2 */glowSpr.forEach(c=>fishSkin(c,.8));fishSkin(anglerSpr,1.6);octoSpr.forEach(c=>fishSkin(c,1.2));/* step 3: dark textured deep bodies (lure/halo stay separate small sprites) */nat(anglerSpr,.3);octoSpr.forEach(c=>nat(c,.42));starSpr.forEach(c=>nat(c,.5,"#141a22"));glowSpr.forEach(c=>nat(c,.32,"#06121e"));surfSpr.forEach(c=>nat(c,.14,"#20303a"))}
- {/* t1855u: bake the 3D light into every creature sprite (once) */const L3=c=>lit3D(c);fishSpr.forEach(r=>r.forEach(L3));glowSpr.forEach(L3);specSpr.forEach(L3);plankSpr.forEach(c=>lit3D(c,.5));L3(anglerSpr);octoSpr.forEach(L3);starSpr.forEach(L3);sharkSpr.forEach(c=>{lit3D(c,LIT.SHARK_K);lit3D(c.o,LIT.SHARK_K)})}
- const tw=titleW();title=render3DTitle(tw*DPR);title.dw=tw;const L=Math.min(H*.9,420);buildTitleShark();warmSprites()}
+ {/* t1855u: bake the 3D light into every creature sprite (once) */const L3=c=>lit3D(c);fishSpr.forEach(r=>r.forEach(L3));glowSpr.forEach(L3);specSpr.forEach(L3);plankSpr.forEach(c=>lit3D(c,.5));L3(anglerSpr);octoSpr.forEach(L3);starSpr.forEach(L3)}
+ const tw=titleW();title=render3DTitle(tw*DPR);title.dw=tw;const L=Math.min(H*.9,420);buildTitleShark();warmSprites();bakeMs=performance.now()-tb0}
 // v9: crop + mip every creature sprite up front (the bigger drawn world hit lazy getImageData crops mid-play = first-encounter stutter)
 function warmSprites(){const all=[].concat(...fishSpr,glowSpr,specSpr,plankSpr,octoSpr,starSpr,[anglerSpr],sharkSpr,sharkSpr.map(c=>c.o));for(const c of all)if(c&&c.width)mip(trim(c),.02)}
 function titleW(){return Math.min(W*.56,H*1.15,560)}
@@ -627,7 +714,7 @@ function spSprite(p,s){const L=p.lng||1,pad=8,w=(s*(.5*L+.85)+pad)*2,c=mk(w*DPR,
  if(p.z===3&&!lp){q.fillStyle="rgba(120,220,255,.9)";for(let i=0;i<5;i++){q.beginPath();q.arc(s*(.3-i*.15),s*p.h*.75,s*.018,0,7);q.fill()}}// photophore dots
  c.base=s;c.sp=p.n;return c}
 function rnd(a,b){return a+Math.random()*(b-a)}
-function setCreature(f,sz,kind){f.off=false;f.fade=0;f.tiny=false;/* b55 */f.deepFood=false;f.retry=0;f.fu=Math.random();f.fk=CREATURES.FLEE_MIN+f.fu*(CREATURES.FLEE_MAX-CREATURES.FLEE_MIN);if(!f.band)f.band=[SURF+6,Infinity];f.s=sz;f.kind=kind;f.tier=tierOf(sz);f.chase=0;f.rest=0;f.bump=0;f.st="";f.dg=0;f.dt=0;f.dcd=0;f.dn=0;f.pal=kind==="shark"?Math.min(2,Math.floor(rnd(0,3))):kind==="glow"?Math.floor(rnd(0,GLOW_PAL.length)):0;if(kind==="fish"||kind==="shark"||kind==="glow")f.band=[SURF+6,Infinity]}
+function setCreature(f,sz,kind){f.off=false;f.fade=0;f.tiny=false;/* b55 */f.deepFood=false;f.retry=0;f.fu=Math.random();f.fk=CREATURES.FLEE_MIN+f.fu*(CREATURES.FLEE_MAX-CREATURES.FLEE_MIN);if(!f.band)f.band=[SURF+6,Infinity];f.s=sz;f.kind=kind;f.tier=tierOf(sz);f.chase=0;f.rest=0;f.bump=0;f.harmless=false;f.spc=kind==="shark"?Math.min(2,Math.floor(rnd(0,3))):-1;f.st="";f.dg=0;f.dt=0;f.dcd=0;f.dn=0;f.pal=kind==="shark"?Math.min(2,Math.floor(rnd(0,3))):kind==="glow"?Math.floor(rnd(0,GLOW_PAL.length)):0;if(kind==="fish"||kind==="shark"||kind==="glow")f.band=[SURF+6,Infinity]}
 // ---- SLIDING TILE POOL: 9 tiles (3x3, one screen each) around the camera. When the camera crosses a tile edge, tiles that fall
 // out of the window are recycled to the new edge with fresh scenery, and the creatures they own get fresh spawns. Only these
 // tiles' creatures exist (update + draw); anything that leaves the window is respawned into its home tile.
@@ -656,15 +743,15 @@ function spawnFish(f,edge,T){const P0=state==="play",C=CREATURES;f.apex=false;f.
  const L=layerOf(f.y),d=depthOf(f.y);let kind=pickKind(L,f.y,T);
  // starfish: only on the seabed strip (deep layer), when this tile contains it
  /* b48: no seabed, so no starfish strip */
- let sz;
+ let sz,smallKeep=false;
  if(kind==="plankton")sz=bite()*rnd(.3,.55)*GROW.START*worldK;
  else if(kind==="star")sz=rnd(14,28)*sizeK*worldK;
  else if(kind==="octo")sz=rnd(30,70)*sizeK*worldK;
  else if(kind==="angler")sz=rnd(55,90)*sizeK*worldK;
  else{const mn=L===0?C.SIZE_MIN:L===1?24:30,mx=L===0?C.SIZE_SHALLOW:L===1?62:C.SIZE_DEEP;sz=(mn+(mx-mn)*Math.pow(Math.random(),1.5))*sizeK;if(kind==="shark")sz=Math.max(sz,22+30*d)*rnd(1,1.25);sz*=worldK}
  // food share: keep enough edible prey; capped prey stays inside its own layer's table
- if(P0&&kind!=="plankton"&&kind!=="star"&&kind!=="angler"&&!(kind==="shark"&&d>.3&&shark.lvl>=GROW.FOOD_LVL)&&Math.random()<C.FOOD_SHARE+Math.max(0,GROW.FOOD_LVL-shark.lvl)*.03){sz=Math.min(sz,bite()*rnd(.4,.84));if(kind==="shark"&&(sz<20*worldK||d>.3))kind=L===2?"glow":"fish"}
- if(kind==="shark"&&P0){let n=0;for(const q of fish)if(q!==f&&!q.off&&q.kind==="shark"&&Math.abs(q.y-f.y)<H*.8&&Math.abs(q.x-f.x)<W*1.6)n++;if(n<C.MAX_BIG&&Math.abs(f.y-shark.y)<H*.8){n=0;for(const q of fish)if(q!==f&&!q.off&&q.kind==="shark"&&Math.abs(q.y-shark.y)<H*.8)n++}if(n>=C.MAX_BIG)kind=L===2?"glow":"fish"}// cap near the spawn AND near you
+ if(P0&&kind!=="plankton"&&kind!=="star"&&kind!=="angler"&&!(kind==="shark"&&d>.3&&shark.lvl>=GROW.FOOD_LVL)&&Math.random()<C.FOOD_SHARE+Math.max(0,GROW.FOOD_LVL-shark.lvl)*.03){sz=Math.min(sz,bite()*rnd(.4,.84));if(kind==="shark"&&(sz<20*worldK||d>.3)){if(L===2&&Math.random()<SMALL_SHK.P&&SHK.some(k=>TYPES[k].zone===zoneOf(f.y)&&TYPES[k].len<=SMALL_SHK.LEN))smallKeep=true;else kind=L===2?"glow":"fish"}}
+ if(kind==="shark"&&P0&&!smallKeep){let n=0;for(const q of fish)if(q!==f&&!q.off&&q.kind==="shark"&&!q.harmless&&q.s>=bite()*.87&&Math.abs(q.y-f.y)<H*.8&&Math.abs(q.x-f.x)<W*1.6)n++;if(n<C.MAX_BIG&&Math.abs(f.y-shark.y)<H*.8){n=0;for(const q of fish)if(q!==f&&!q.off&&q.kind==="shark"&&!q.harmless&&q.s>=bite()*.87&&Math.abs(q.y-shark.y)<H*.8)n++}if(n>=C.MAX_BIG)kind=L===2?"glow":"fish"}// cap near the spawn AND near you
  if(kind==="glow"&&P0)sz=Math.min(sz,bite()*C.GLOW_MAX);
  if(P0&&L===2&&kind!=="glow"&&kind!=="star"&&kind!=="plankton"){const g=Math.min(1,Math.max(0,(d-LAYERS.MID)/DEEP.RAMP));if(sz>bite()*.9)sz*=1+DEEP.GROW*g*Math.max(0,1-shark.lvl/DEEP.FADE_LVL);{const ln=kind==="shark"?2.5:1.6;sz=Math.min(sz,W*DEEP.MAX_W/ln);/* v9c: deep width caps stay on true size (deep > mid in the same proportion); giants keep their old drawn size */if(sz*ln>W*DEEP.BIG_W&&fish.filter(q=>q!==f&&!q.off&&!q.giant&&q.s*(q.kind==="shark"?2.5:1.6)>W*DEEP.BIG_W).length>=DEEP.BIG_N)sz=W*DEEP.BIG_W/ln}/* at most BIG_N very big ones around (perf, and so giants stay special) *//* deeper = bigger for a small player (fades out as you grow: perf + you are the big one by then) *//* deeper = bigger (not the prey share) */
   if((kind==="shark"||kind==="octo")&&Math.random()<DEEP.GIANT_P*(.4+g)*Math.max(0,1-shark.lvl/DEEP.FADE_LVL)&&!fish.some(q=>q!==f&&!q.off&&q.giant)){/* one giant at a time */const vl=Math.min(W*DEEP.GIANT_MAXW,shark.L*rnd(DEEP.GIANT_MIN,DEEP.GIANT_MAX));sz=vl/(kind==="shark"?2.5:1.6)/LOOK.K;f.giant=true}else f.giant=false}else f.giant=false
@@ -673,10 +760,10 @@ function spawnFish(f,edge,T){const P0=state==="play",C=CREATURES;f.apex=false;f.
  let deepFood=false;
  if(P0&&shark.lvl>=SURFACE.DEEP_LVL&&depthRaw(f.y)>=ZONE.CARGO-1e-6&&kind!=="star"&&Math.random()<DEEP_FOOD.P){kind="glow";sz=bite()*(DEEP_FOOD.LO+Math.random()*(DEEP_FOOD.HI-DEEP_FOOD.LO));f.giant=false;deepFood=true}/* b58: black zone, HUD 12+. Sized to the shark so food is still there after sails and cargo are too small. Chase cap and MAX_BIG still apply to whatever this roll leaves behind. */
  setCreature(f,Math.max(kind==="plankton"?2:Math.max(C.SIZE_MIN*worldK,P0?bite()*lookMin():0),sz),kind);
- f.pal=kind==="fish"?Math.floor(rnd(0,L===1?FISH_PAL.length+3:FISH_PAL.length)):kind==="plankton"?Math.floor(rnd(0,2)):kind==="octo"?Math.floor(rnd(0,2)):kind==="star"?Math.floor(rnd(0,3)):f.pal;
+ if(kind==="shark")setSharkSp(f,pickSharkSp(f.y,f.s,false,smallKeep&&f.s<bite()*.87));f.pal=kind==="fish"?Math.floor(rnd(0,L===1?FISH_PAL.length+3:FISH_PAL.length)):kind==="plankton"?Math.floor(rnd(0,2)):kind==="octo"?Math.floor(rnd(0,2)):kind==="star"?Math.floor(rnd(0,3)):f.pal;
  f.sp=-1;if(kind==="fish"){const z=L===0?0:(sz>bite()*.9||depthOf(f.y)>(LAYERS.TOP+LAYERS.MID)/2)?2:1,lst=SP_Z[z];f.sp=lst[Math.floor(Math.random()*lst.length)]}
  else if(kind==="glow"&&Math.random()<.6){const lst=SP_Z[3].filter(i=>SPECIES[i].n!=="Pelican eel"||(sz>bite()*.7&&Math.random()<.3));f.sp=lst[Math.floor(Math.random()*lst.length)]}
- f.L=L;f.band=kind==="star"?[BED-14,BED]:bandOf(L);
+ f.L=L;f.band=kind==="star"?[BED-14,BED]:bandOf(L);if(kind==="shark")f.pal=f.spc;
  spawnStats.n++;spawnStats.byKind[kind]=(spawnStats.byKind[kind]||0)+1;if(!ALLOWED[kind].includes(layerOf(f.y)))spawnStats.wrong++;
  const dir=Math.random()<.5?1:-1,sp=kind==="star"?rnd(3,7):kind==="plankton"?rnd(8,16):kind==="octo"?rnd(15,25):rnd(25,45);f.vx=dir*sp*(f.s>40?.7:1);f.vy=0;f.tiny=false;if(P0&&goneAt(f.y)&&!f.apex)makeTiny(f);f.deepFood=deepFood&&!f.tiny}
 /* b55 (Jeremy t1627u: "way too many larger things that chase ... getting passed level 5 impossible"): from the size where the top band is outgrown
@@ -684,7 +771,18 @@ function spawnFish(f,edge,T){const P0=state==="play",C=CREATURES;f.apex=false;f.
 /* b56 (Jeremy t1637u "reduce the number of larger sharks a little more, and the same when maxed out"): CAP 2 -> 1 from HUD MAX_FROM+1 (HUD 9-10 / endless max),
    and fewer deep sharks overall (CREATURES.SHARK_P_DEEP .45 -> .38, MAX_BIG 3 -> 2). */
 const CHASE={CAP:2,NEAR:.7,CAP_MAX:1,MAX_FROM:8};const chaseCap=()=>shark.lvl>=CHASE.MAX_FROM?CHASE.CAP_MAX:CHASE.CAP;
-function chaseCapped(f,kind,sz){if(state!=="play"||shark.lvl<VANISH.LVL[0]||kind==="plankton"||kind==="star"||sz/bite()<EAT.RATIO)return false;let n=0;for(const q of fish)if(q!==f&&!q.off&&!q.tiny&&q.kind!=="plankton"&&q.kind!=="star"&&q.s/bite()>=EAT.RATIO&&Math.abs(q.x-shark.x)<W*CHASE.NEAR&&Math.abs(q.y-shark.y)<H*CHASE.NEAR)n++;return n>=chaseCap()}
+function chaseCapped(f,kind,sz){if(state!=="play"||(shark.lvl<VANISH.LVL[0]&&homeZone()===0)||kind==="plankton"||kind==="star"||sz/bite()<EAT.RATIO)return false;let n=0;for(const q of fish)if(q!==f&&!q.off&&!q.tiny&&q.kind!=="plankton"&&q.kind!=="star"&&!q.harmless&&q.s/bite()>=EAT.RATIO&&Math.abs(q.x-shark.x)<W*CHASE.NEAR&&Math.abs(q.y-shark.y)<H*CHASE.NEAR)n++;return n>=chaseCap()}
+/* b63 species pick: a shark takes a species that lives in THIS depth zone, sized like the real animals compared with each other.
+   Where its size sits against your bite (0.4x .. 3.5x, log scale) picks a spot in the zone's real length range (smallest .. biggest species),
+   and the species whose real length is closest wins (log scale, a little random). So the small ones on screen are the small species and the
+   big ones are the big species. An apex (always-bigger rule) picks hunters only, never a filter feeder. Gameplay size is unchanged. */
+const SMALL_SHK={P:.25,LEN:2};/* deep small sharks: a quarter of the small deep sharks that used to become glow fish stay small sharks (lantern, cookiecutter, frilled) */
+const SP_PICK={LO:.4,HI:3.5,SIG:.45,FILTER_P:.12};/* FILTER_P: share of big (bigger-than-you) sharks in a zone with a filter feeder that are the gentle giant (whale shark, megamouth) */
+function pickSharkSp(y,sz,apex,small){const z=zoneOf(y);if(!apex&&!small&&sz>bite()*EAT.RATIO&&Math.random()<SP_PICK.FILTER_P){const fl=[];SHK.forEach((k,i)=>{if(TYPES[k].zone===z&&TYPES[k].filter)fl.push(i)});if(fl.length)return fl[Math.floor(Math.random()*fl.length)]}
+ const ok=T=>T.zone===z&&!T.filter&&!(small&&T.len>SMALL_SHK.LEN);let lo=1e9,hi=0;for(const k of SHK){const T=TYPES[k];if(!ok(T))continue;lo=Math.min(lo,T.len);hi=Math.max(hi,T.len)}if(!hi)return 0;
+ const dg=1+CREATURES.DEPTH_K*Math.max(0,depthRaw(y)-LAYERS.MID)/* deep creatures already grow with depth (b57), so compare against that */,r=Math.max(0,Math.min(1,Math.log(Math.max(1e-6,sz/(bite()*dg))/SP_PICK.LO)/Math.log(SP_PICK.HI/SP_PICK.LO))),m=Math.exp(Math.log(lo)+r*Math.log(hi/lo));let best=0,bw=-1;
+ for(let i=0;i<SHK.length;i++){const T=TYPES[SHK[i]];if(!ok(T))continue;const e=Math.log(T.len/m),w=Math.exp(-e*e/(2*SP_PICK.SIG*SP_PICK.SIG))*(.6+Math.random()*.8);if(w>bw){bw=w;best=i}}return best}
+function setSharkSp(f,i){f.spc=i;f.pal=i;f.harmless=!!TYPES[SHK[i]].filter}
 function makeTiny(f){f.tiny=true;f.fade=0;f.danger=false;f.chase=0;f.giant=false;f.s=Math.min(f.s,bite()*VANISH.TINY);spawnStats.tiny=(spawnStats.tiny||0)+1}
 
 /* t1855u (Jeremy): "no matter how big the player grows, there must always be sharks and sea monsters bigger than you."
@@ -695,14 +793,14 @@ function makeTiny(f){f.tiny=true;f.fade=0;f.danger=false;f.chase=0;f.giant=false
    Natural spawns, the chase cap and MAX_BIG are unchanged: an apex that is near counts toward the chase cap like any other eater. */
 const APEX={ON:true,MIN:1.35,RATIO_LO:1.45,RATIO_HI:2.2,MAX_W:.42,NEAR_X:1.2,NEAR_Y:1,DIST:.62,EVERY:.5,COOL:1.5,START_S:3,SPEED:[22,38]};let apexT=0;
 const bigKind=k=>k==="shark"||k==="octo"||k==="angler";
-function apexNear(){const b=bite()*APEX.MIN;let n=0;for(const q of fish)if(!q.off&&!q.tiny&&bigKind(q.kind)&&q.s>=b&&Math.abs(q.x-shark.x)<W*APEX.NEAR_X&&Math.abs(q.y-shark.y)<H*APEX.NEAR_Y)n++;return n}
+function apexNear(){const b=bite()*APEX.MIN;let n=0;for(const q of fish)if(!q.off&&!q.tiny&&!q.harmless&&bigKind(q.kind)&&q.s>=b&&Math.abs(q.x-shark.x)<W*APEX.NEAR_X&&Math.abs(q.y-shark.y)<H*APEX.NEAR_Y)n++;return n}
 function makeApex(f){const side=Math.random()<.5?-1:1,x=shark.x+side*W*rnd(APEX.DIST,APEX.DIST+.25),y0=shark.y+rnd(-H*.35,H*.35),y=Math.max(SURF+H*.2,y0),L=layerOf(y),dR=depthRaw(y);
  let kind="shark";if(L===2){const r=Math.random();if(r<.3)kind="octo";else if(r<.5&&dR>=ANGLER_D)kind="angler"}
  const ln=kind==="shark"?2.5:1.6;let sz=bite()*rnd(APEX.RATIO_LO,APEX.RATIO_HI);sz=Math.max(bite()*(APEX.MIN+.02),Math.min(sz,W*APEX.MAX_W/ln));
- setCreature(f,sz,kind);f.apex=true;f.giant=false;f.x=x;f.y=y;f.L=L;f.band=kind==="shark"?[SURF+6,Infinity]:bandOf(L);f.sp=-1;f.pal=kind==="octo"?Math.floor(rnd(0,2)):kind==="shark"?Math.floor(rnd(0,3)):0;
+ setCreature(f,sz,kind);if(kind==="shark")setSharkSp(f,pickSharkSp(y,sz,true,false));f.apex=true;f.giant=false;f.x=x;f.y=y;f.L=L;f.band=kind==="shark"?[SURF+6,Infinity]:bandOf(L);f.sp=-1;f.pal=kind==="octo"?Math.floor(rnd(0,2)):kind==="shark"?f.spc:0;
  f.vx=-side*rnd(APEX.SPEED[0],APEX.SPEED[1]);f.vy=0;f.deepFood=false;spawnStats.apex=(spawnStats.apex||0)+1;return f}
 function apexTick(dt){if(!APEX.ON||state!=="play")return;apexT-=dt;if(apexT>0)return;apexT=APEX.EVERY;if(elapsed<APEX.START_S||apexNear()>0)return;
- const vx0=camX-80,vx1=camX+W+80,vy0=camY-80,vy1=camY+H+80,c=[];for(const f of fish)if(!f.apex&&(f.off||f.x<vx0||f.x>vx1||f.y<vy0||f.y>vy1)&&(f.off||f.kind!=="shark"||f.s<bite()*APEX.MIN))c.push(f);
+ const vx0=camX-80,vx1=camX+W+80,vy0=camY-80,vy1=camY+H+80,c=[];for(const f of fish)if(!f.apex&&(f.off||f.x<vx0||f.x>vx1||f.y<vy0||f.y>vy1)&&(f.off||f.kind!=="shark"||f.harmless||f.s<bite()*APEX.MIN))c.push(f);
  if(!c.length)return;makeApex(c[Math.floor(Math.random()*c.length)]);apexT=APEX.COOL}
 function pickSurfK(){const l=shark.lvl,r=Math.random(),sf=()=>l>=SURFACE.SAIL_LVL&&surfK()*60<LATE.SURF_GONE_PX?2:Math.random()<.35?1:0;
  if(pastSurf()){const cargo=l>=SURFACE.CARGO_LVL&&!pastCargo();if(r<.40)return 4;if(r<.70)return 2;if(cargo&&r<.88)return 3;return sf()}/* b57: tankers start at the same depth sails shrink to surfer size; tiny sails stay in the mix */
@@ -833,8 +931,8 @@ function drawTitle(t){const r=titleRect(),bob=(T.rel==null||calm)?0:Math.sin(t*1
 // ---------- play ----------
 let lastBub=-9,wasFast=false;
 function startGame(){hideAll();state="play";$("boost").classList.remove("hide");score=0;elapsed=0;endReason="";roundLen=window.__saRound||ROUND_SECONDS;timeLeft=roundLen;
- shark.lvl=0;shark.meter=0;shark.dead=false;dead.t=0;worldK=wK(0);shark.pop=0;buildShark();shark.Lt=shark.L;shark.x=W/2;shark.y=SURF+H*.45;camX=0;depthMark=0;sizeK=Math.min(1.25,Math.max(.75,bite()/CREATURES.REF_BITE));camY=Math.max(0,shark.y-H*.5);shark.ang=0;shark.spd=sharkMax(0)*.25;shark.run=0;shark.air=false;shark.h=0;shark.cool=0;shark.sq=0;
- touch.on=false;touch.drive=0;boost.t=0;boost.cd=0;boost.n=0;shake=0;shark.stun=0;shark.safe=0;surfersCaught=0;surfEaten.fill(0);shark.yaw=shark.yawT=shark.yawTgt=0;shark.yawDir=1;wasFast=false;lastBub=-9;for(const p of parts)p.t=0;for(const p of pops)p.t=0;placeAll();playMusic("game");
+ shark.lvl=0;shark.meter=0;shark.dead=false;dead.t=0;worldK=wK(0);shark.pop=0;buildShark();shark.Lt=shark.L;shark.x=W/2;shark.y=SURF+H*.45;{const z=homeZone();if(z>0)shark.y=SURF+(BED-SURF)*HOME_D[z]}camX=0;depthMark=0;sizeK=Math.min(1.25,Math.max(.75,bite()/CREATURES.REF_BITE));camY=Math.max(0,shark.y-H*.5);shark.ang=0;shark.spd=sharkMax(0)*.25;shark.run=0;shark.air=false;shark.h=0;shark.cool=0;shark.sq=0;
+ touch.on=false;touch.drive=0;boost.t=0;boost.cd=0;boost.n=0;shake=0;shark.stun=0;shark.safe=0;surfersCaught=0;surfEaten.fill(0);shark.yaw=shark.yawT=shark.yawTgt=0;shark.yawDir=1;wasFast=false;lastBub=-9;for(const p of parts)p.t=0;for(const p of pops)p.t=0;placeAll();for(const f of fish)if(!f.off&&!f.harmless&&f.s/bite()>=EAT.RATIO&&Math.abs(f.x-shark.x)<W*EAT.CLEAR_W&&Math.abs(f.y-shark.y)<H){const sd=f.x<shark.x?-1:1;f.x=shark.x+sd*W*rnd(EAT.CLEAR_W,EAT.CLEAR_W+.3)}/* b63: start clear of hunters */playMusic("game");
  hintT=LS.getItem(HINT_KEY)?0:6;LS.setItem(HINT_KEY,"1")}
 function spark(x,y,big){for(const p of parts)if(p.t<=0){const a=Math.random()*6.28,v=rnd(40,140)*(big?1.4:1);p.x=x;p.y=y;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v-(big?60:0);p.t=.5;return}}
 function addPop(x,y,txt,big){let o=pops[0];for(const p of pops)if(p.t<o.t)o=p;o.x=Math.max(camX+(big?110:50),Math.min(camX+W-(big?110:50),x));o.y=big?Math.max(y,camY+safeTop()+130):y;o.t=big?1.4:1;/* b52: big pop clear of the HUD */o.txt=txt;o.big=!!big;popFit(o)}
@@ -923,7 +1021,7 @@ function updPlay(dt){elapsed+=dt;noteDepth();if(mode==="timed")timeLeft-=dt;if(h
  apexTick(dt);
  const CR=CREATURES,smax=max,sense=Math.max(H*CR.SENSE,L*CR.SENSE_L);/* v9: notice range also scales with the drawn shark */
  {const c=Math.cos(shark.ang);if(Math.abs(c)>TURN3D.DEAD)shark.yawTgt=c<0?Math.PI:0;const d=(shark.yawTgt||0)-(shark.yaw||0),st=Math.PI/TURN3D.SEC*dt;if(Math.abs(d)>1e-4)shark.yawDir=d>0?1:-1;shark.yaw=(shark.yaw||0)+Math.max(-st,Math.min(st,d));shark.yawT=(shark.yawT||0)+(shark.yaw-(shark.yawT||0))*Math.min(1,dt*TURN3D.TAIL);const H_=window.__saYawHold;if(H_){shark.yaw=H_[0];shark.yawT=H_[1]}}
- for(const f of fish){if(f.off){if(f.retry>0&&(f.retry-=dt)<=0)spawnFish(f,true,f.tile);continue}if(f.fade>0){f.fade-=dt;f.danger=false;if(f.fade<=0){f.off=true;f.retry=rnd(.5,1.1)}continue}if(!f.tiny&&!f.apex&&goneAt(f.y))makeTiny(f);/* b55: outgrown band -> fish stay, too small to eat */f.ph+=dt*3;const dx=f.x-shark.x,dy=f.y-shark.y,d2=dx*dx+dy*dy,r=rel(f),dist=Math.sqrt(d2)||1;const eater=!f.tiny&&f.kind!=="plankton"&&f.kind!=="star"&&f.s/bite()>=EAT.RATIO;f.danger=eater;if(f.rest>0)f.rest-=dt;
+ for(const f of fish){if(f.off){if(f.retry>0&&(f.retry-=dt)<=0)spawnFish(f,true,f.tile);continue}if(f.fade>0){f.fade-=dt;f.danger=false;if(f.fade<=0){f.off=true;f.retry=rnd(.5,1.1)}continue}if(!f.tiny&&!f.apex&&goneAt(f.y))makeTiny(f);/* b55: outgrown band -> fish stay, too small to eat */f.ph+=dt*3;const dx=f.x-shark.x,dy=f.y-shark.y,d2=dx*dx+dy*dy,r=rel(f),dist=Math.sqrt(d2)||1;const eater=!f.tiny&&!f.harmless&&f.kind!=="plankton"&&f.kind!=="star"&&f.s/bite()>=EAT.RATIO;f.danger=eater;if(f.rest>0)f.rest-=dt;
   let tvx=f.vx>=0?Math.max(20,Math.abs(f.vx)):-Math.max(20,Math.abs(f.vx)),tvy=0;f.st="";
   const food=r<0&&!f.tiny;// v9b (Jeremy): a Size 1 shark eats any fish clearly smaller than its bite (before: plankton only, which left tiny fish next to it uneatable)
   if(!shark.air&&dist<sense){if(food&&f.kind!=="star"){if(f.chase===0)f.dn=0;f.chase+=dt;if(f.chase>CR.FLEE_BURST_S+CR.FLEE_TIRED_S)f.chase=0;const sprint=f.chase<CR.FLEE_BURST_S,v=smax*(f.kind==="plankton"?.15:sprint?fleeK(f):CR.FLEE_TIRED);/* sprint, then tire briefly */tvx=dx/dist*v;tvy=dy/dist*v;f.st="flee";
@@ -935,7 +1033,7 @@ function updPlay(dt){elapsed+=dt;noteDepth();if(mode==="timed")timeLeft-=dt;if(h
   if(!inWindow(f.x,f.y)){spawnFish(f,true,f.tile);continue}if(f.bump>0)f.bump-=dt;
   if(shark.air||f.tiny)continue;/* b55: tiny fish are harmless and cannot be eaten */
   if(food){const ex=f.x-mx,ey=f.y-my,rr=er+fpx(f)*.4;if(ex*ex+ey*ey<rr*rr||onBody(f)){const pts=ptsOf(f);addScore(pts);feed(growOf(f));SFX.chomp();shark.chomp=.2;addPop(f.x,f.y,"+"+pts);if(RINGS)for(let i=0;i<4;i++)spark(f.x,f.y,0);/* v9c: no bubble circles around the shark */spawnFish(f,true,f.tile)}}
-  else{const rr=L*.32+f.s*(f.kind==="shark"?.9:.4);/* v9c: danger/bump contact stays on true size (drawn 1.25x bigger would mean unfair early deaths) */if(d2<rr*rr){if(eater&&!godMode&&elapsed>EAT.GRACE&&mouthHit(f)){gameOver("eaten");return}/* b56 (Jeremy t1637u): in contact, only its MOUTH eats you (kill reach never longer than the b55 contact); its top/body/tail = harmless bump (shove) */
+  else{const rr=L*.32+f.s*(f.kind==="shark"?.9:.4);/* v9c: danger/bump contact stays on true size (drawn 1.25x bigger would mean unfair early deaths) */if(d2<rr*rr){if(eater&&!godMode&&elapsed>(homeZone()?EAT.GRACE_DEEP:EAT.GRACE)&&mouthHit(f)){gameOver("eaten");return}/* b56 (Jeremy t1637u): in contact, only its MOUTH eats you (kill reach never longer than the b55 contact); its top/body/tail = harmless bump (shove) */
     f.vy+=dy/dist*80;shark.x-=dx/dist*6;shark.y-=dy/dist*6;if(f.bump<=0){SFX.bump();f.bump=.4}}}}
  for(const s of surf){s.ph+=dt*2;if(shark.lvl<SURFACE.SAIL_LVL&&surf.indexOf(s)>=LATE.N_EARLY){s.zip=Math.max(s.zip,.4);continue}if(s.zip>0){s.zip-=dt;if(s.zip<=0)spawnSurf(s,true);continue}
   s.x+=s.vx*dt;const sk=surfDrawK(s),SD=SURFERS[s.k],hw=(SD.hw||18)*sk,mg=60+hw;if(s.x<camX-mg){s.x+=W+2*mg;rollSurf(s)}else if(s.x>camX+W+mg){s.x-=W+2*mg;rollSurf(s)}/* b52: re-rolled off screen, so boats replace surfers as you grow */const boat=s.k>=2,hy=SURFERS[s.k].hy*sk,cx=s.x,cy=SURF-hy;
@@ -971,7 +1069,7 @@ function drawPlay(t){
  X.font="900 22px system-ui,sans-serif";X.textAlign="center";X.textBaseline="middle";X.lineWidth=5;X.strokeStyle=P.ink;const top=camY-120,bot=camY+H+120;
  X.imageSmoothingEnabled=false;/* t1855u: sprites are shown sharp, never smoothed */
  let onScr=0;for(const f of fish){if(f.off||f.y<top||f.y>bot||f.x<camX-f.s*3||f.x>camX+W+f.s*3)continue;onScr++;let s,sc;const flip=f.vx<0?-1:1;X.globalAlpha=dimAt(f.x,f.y)*farFog(f.x,f.y)*(f.fade>0?f.fade/VANISH.FADE:1);
-  if(f.kind==="shark"){const sp=sharkSpr[f.pal];s=f.st==="chase"&&Math.sin(t*8+f.ph)>0?sp.o:sp;sc=(fpx(f)*2.5)/sp.L;X.setTransform(DPR*flip*sc,0,0,DPR*sc,(f.x-camX)*DPR,(f.y-camY)*DPR);X.rotate(Math.max(-.5,Math.min(.5,f.vy/(Math.abs(f.vx)+40)))*flip);const dw=s.width/DPR,dh=s.height/DPR,T=trim(s);X.drawImage(mip(T,sc),-dw/2-sp.L*.05+T.ox/DPR,-dh/2+T.oy/DPR,T.width/DPR,T.height/DPR)}
+  if(f.kind==="shark"){const sp=sharkSpr[f.pal];s=f.st==="chase"&&Math.sin(t*8+f.ph)>0?sp.o:sp;sc=(fpx(f)*2.5)/sp.L;X.setTransform(DPR*flip*sc,0,0,DPR*sc,(f.x-camX)*DPR,(f.y-camY)*DPR);X.rotate(Math.max(-.5,Math.min(.5,f.vy/(Math.abs(f.vx)+40)))*flip);const R=s.R||DPR,dw=s.width/R,dh=s.height/R,T=trim(s);X.drawImage(mip(T,sc*DPR/R),-dw/2-sp.L*.05+T.ox/R,-dh/2+T.oy/R,T.width/R,T.height/R)}
   else{s=f.sp>=0&&(f.kind==="fish"||f.kind==="glow")?specSpr[f.sp]:f.kind==="glow"?glowSpr[f.pal]:f.kind==="plankton"?plankSpr[f.pal]:f.kind==="angler"?anglerSpr:f.kind==="octo"?octoSpr[f.pal]:f.kind==="star"?starSpr[f.pal]:fishSpr[f.tier][f.pal];sc=fpx(f)/s.base;
    const wob=f.kind==="octo"?1+Math.sin(t*3+f.ph)*.06:1;X.setTransform(DPR*flip*sc,0,0,DPR*sc*wob,(f.x-camX)*DPR,(f.y-camY)*DPR);if(f.dg===1)X.rotate(Math.sin(f.dt*70)*.22);/* v10: readable dodge wiggle */if(f.kind==="star")X.rotate(f.ph*.05);const dw=s.width/DPR,dh=s.height/DPR,T=trim(s);X.drawImage(mip(T,sc),-dw/2+T.ox/DPR,-dh/2+T.oy/DPR,T.width/DPR,T.height/DPR);{const lz=lateK();if(lz>0&&f.kind!=="plankton"&&rel(f)<0){/* b53: late game, food fish lit a little so they read against the deep water */const ga=X.globalAlpha;X.globalCompositeOperation="lighter";X.globalAlpha=ga*.45*lz;X.drawImage(mip(T,sc),-dw/2+T.ox/DPR,-dh/2+T.oy/DPR,T.width/DPR,T.height/DPR);X.globalCompositeOperation="source-over";X.globalAlpha=ga}}}}
  X.globalAlpha=1;busy=onScr>14||SURF>camY&&SURF<camY+H;/* b53 (QA S52-6): with the waterline on screen the full-screen fog and colour-grade passes are skipped (2 full-screen upscaled draws; ~2.5x cost at 4x CPU). b51 was fast there only because divers set busy at the surface; b52 removed divers and so drew both every surface frame. */
@@ -1040,7 +1138,7 @@ function drawWater(t){darkSetup();X.setTransform(1,0,0,1,0,0);const top=camY,bot
   if(bot>BLACK){const y=Math.max(BLACK,top);X.fillStyle=CAP_COL;X.fillRect(0,Math.floor((y-top)*DPR),cw,Math.ceil((bot-y)*DPR)+1)}}
  if(FX>=1&&top<SURF+H*.9&&bot>SURF){const o=Math.round((((camX*.6+t*6)%W)+W)%W*DPR),y=Math.round((SURF-top)*DPR);X.drawImage(sunSpr,-o,y);X.drawImage(sunSpr,sunSpr.width-o,y)}
  // scenery from the tile pool (only nearby tiles exist)
- if(!lightProbe)for(const T of tiles)for(const o of T.deco){const sp=decoSpr[o.k],x=o.x-camX,y=o.y-top;if(x+sp.w*o.s<0||x-sp.w*o.s>W||y+sp.h*o.s<0||y-sp.h*o.s>H)continue;const sc=o.s,d=Math.max(0,depthRaw(o.y));let a=dimAt(o.x,o.y);if(o.k==="spire"){const t=Math.max(0,Math.min(1,(d-ZONE.SURF)/(ZONE.CARGO-ZONE.SURF)));a*=.2+.35*t}/* b57: spires fade in from the sail edge to the black edge, so one silhouette cannot drop the water by a whole lighting step */X.setTransform(sc,0,0,sc,x*DPR,y*DPR);X.globalAlpha=a;const Td=trim(sp);X.drawImage(Td,-sp.ox*DPR+Td.ox,-sp.oy*DPR+Td.oy)}X.globalAlpha=1;
+ X.imageSmoothingEnabled=false;/* b63: seabed decor drawn sharp too */if(!lightProbe)for(const T of tiles)for(const o of T.deco){const sp=decoSpr[o.k],x=o.x-camX,y=o.y-top;if(x+sp.w*o.s<0||x-sp.w*o.s>W||y+sp.h*o.s<0||y-sp.h*o.s>H)continue;const sc=o.s,d=Math.max(0,depthRaw(o.y));let a=dimAt(o.x,o.y);if(o.k==="spire"){const t=Math.max(0,Math.min(1,(d-ZONE.SURF)/(ZONE.CARGO-ZONE.SURF)));a*=.2+.35*t}/* b57: spires fade in from the sail edge to the black edge, so one silhouette cannot drop the water by a whole lighting step */X.setTransform(sc,0,0,sc,x*DPR,y*DPR);X.globalAlpha=a;const Td=trim(sp);X.drawImage(Td,-sp.ox*DPR+Td.ox,-sp.oy*DPR+Td.oy)}X.globalAlpha=1;
  X.setTransform(1,0,0,1,0,0);if(FX>=1&&!busy&&fogSpr&&bot>SURF){X.imageSmoothingEnabled=false;const w0=Math.max(SURF,top),k=512/(BLACK-SURF),h0=Math.max(.01,Math.min(512,(Math.min(bot,BLACK)-w0)*k));if(h0>.01)X.drawImage(fogSpr,0,Math.min(511,(w0-SURF)*k),1,h0,0,Math.floor((w0-top)*DPR),C.width,Math.ceil(h0/k*DPR)+1);X.imageSmoothingEnabled=true}// v10 gfx step 2 (skipped on a busy screen to stay in the perf budget): depth fog. b57: stretched to the cargo edge, not the old bed
  {const lk2=lateK();if(lk2>0&&bot>SURF){const top=camY,cw=C.width,y0=Math.max(SURF,top);X.globalCompositeOperation="lighter";X.globalAlpha=lk2;X.fillStyle=LATE.LIFT;X.fillRect(0,Math.floor((y0-top)*DPR),cw,Math.ceil((bot-y0)*DPR)+1);X.globalAlpha=1;X.globalCompositeOperation="source-over"}}/* b53: late-game deep-water lift *//* drawn after the depth fog so the whole deep screen is lifted evenly */
  /* b48: no seabed strip, vents or lava sparks: the water just keeps getting darker, down forever. */
@@ -1083,17 +1181,17 @@ C.addEventListener("pointermove",e=>{if(!touch.on)return;const mx=e.clientX-touc
   }// v10 item 7: the start point stays FIXED (no leash); dragging back toward it lowers the drive below
  touch.drive=Math.min(1,Math.hypot(e.clientX-touch.x0,e.clientY-touch.y0)/(W*STEER.FULL));touch.lastMove=performance.now()});
 const up=()=>{touch.on=false};C.addEventListener("pointerup",up);C.addEventListener("pointercancel",up);
-document.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("contextmenu",e=>e.preventDefault());// no long-press menu
+document.addEventListener("touchmove",e=>{/* b63: the shark list on the pick screen swipes sideways */if(!(e.target&&e.target.closest&&e.target.closest("#pickList")))e.preventDefault()},{passive:false});document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("contextmenu",e=>e.preventDefault());// no long-press menu
 document.addEventListener("pointerdown",()=>{if(AC&&AC.state==="suspended")AC.resume().catch(()=>{})},true);
 /* b46 boost button (bottom-left, play only). Its own pointer events never reach the canvas, so it never steers; another finger can keep steering. */
 let boostP=-1;function boostUi(){const b=$("boost");if(!b)return;const p=boost.t>0?1:boost.cd>0?1-boost.cd/(BOOST.DUR+BOOST.CD):1,q=Math.round(p*50)/50;if(q!==boostP){boostP=q;b.style.setProperty("--p",q*100+"%")}b.classList.toggle("on",boost.t>0);b.classList.toggle("cd",boost.t<=0&&boost.cd>0)}
 function doBoost(){if(state!=="play"||boost.t>0||boost.cd>0||shark.stun>0||shark.air)return false;boost.t=BOOST.DUR;boost.cd=BOOST.DUR+BOOST.CD;boost.n++;SFX.bubbles();boostUi();return true}
 {const b=$("boost");for(const ev of["pointerdown","pointermove","pointerup","touchstart","touchmove","touchend"])b.addEventListener(ev,e=>{e.stopPropagation();if(ev==="pointerdown"){e.preventDefault();doBoost()}},{passive:false});b.addEventListener("click",e=>{e.stopPropagation();e.preventDefault()})}
 document.addEventListener("keydown",e=>{if(state==="play"&&!e.repeat&&(e.key==="Shift"||e.key==="b"||e.key==="B"))doBoost()});
-function buildPick(){const box=$("pickList");box.innerHTML="";for(const k of Object.keys(TYPES)){const t=TYPES[k],b=document.createElement("button");b.className="pick"+(k===sType?" sel":"");b.dataset.type=k;
-  const cv=render3DShark(110*2,false,t);cv.style.width="110px";cv.className="pv";b.appendChild(cv);
-  const info=document.createElement("div");info.className="pinfo";info.innerHTML=`<b>${t.name}</b><span class="pdesc">${t.desc}</span>`+Object.entries(t.bars).map(([n,v])=>`<span class="bar" data-stat="${n}" data-v="${v}"><i>${n}</i><em style="width:${v*20}%"></em></span>`).join("");b.appendChild(info);
-  b.onclick=()=>{sType=k;LS.setItem(TYPE_KEY,k);buildSprites();startGame()};box.appendChild(b)}}
+function buildPick(){const box=$("pickList");box.innerHTML="";const ZN=["Sunlit","Open water","Deep","Abyss"];let selB=null;for(const k of Object.keys(TYPES)){const t=TYPES[k],b=document.createElement("button");b.className="pick"+(k===sType?" sel":"");b.dataset.type=k;if(k===sType)selB=b;
+  /* b63: 20 species. Small lit, cropped preview, in a sideways swipe list */const cv=trim(lit3D(render3DShark(96*2,false,t),LIT.SHARK_K));cv.style.width=Math.round(cv.width/2)+"px";cv.className="pv";b.appendChild(cv);
+  const info=document.createElement("div");info.className="pinfo";info.innerHTML=`<b>${t.name}</b><span class="pzone">${ZN[t.zone||0]}${t.filter?" · gentle":""}</span><span class="pdesc">${t.desc}</span>`+Object.entries(t.bars).map(([n,v])=>`<span class="bar" data-stat="${n}" data-v="${v}"><i>${n}</i><em style="width:${v*20}%"></em></span>`).join("");b.appendChild(info);
+  b.onclick=()=>{sType=k;LS.setItem(TYPE_KEY,k);buildSprites();startGame()};box.appendChild(b)}if(selB)requestAnimationFrame(()=>{try{selB.scrollIntoView({inline:"center",block:"nearest"})}catch(e){}})}
 /* b45 ghost-click guard: on a phone the Tap-to-start finger-up "click" landed on Start (title UI appears under the finger on pointerdown) and skipped the intro.
    Title-screen clicks count only if their own press started on the title screen after the tap, and never within 600 ms of the tap. Keyboard clicks (detail 0) still work. */
 let tapAt=-1e9,titleDown=false;
@@ -1159,7 +1257,8 @@ if("serviceWorker" in navigator&&location.protocol!=="file:"){const ask=m=>{cons
 window.__saUpd=UPD;
 
 // ---------- test hooks ----------
-window.__sa={get spriteSets(){return {fishSpr,glowSpr,specSpr,octoSpr,starSpr,anglerSpr,sharkSpr,sprC,sprO}},LIT,lit3D,APEX,apexNear,makeApex,apexTick,get state(){return state},get busy(){return busy},boost,BOOST,doBoost,shark,fish,surf,touch,perf,sfxCount,TYPES,TIERS,LAUNCH,BEAT,STEER,FAST_SFX,SURFERS,ROUND_SECONDS,
+const TEST_HOOK=/[?&]test=1(&|$)/.test(location.search);/* b63: test hook + god mode only with ?test=1, never in normal play */
+if(TEST_HOOK)window.__sa={SHK,HOME_D,zoneOf,homeZone,pickSharkSp,SP_PICK,SMALL_SHK,get sharkBakeMs(){return sharkBakeMs},get sharkMem(){return sharkMem},get bakeMs(){return bakeMs},get spriteSets(){return {fishSpr,glowSpr,specSpr,octoSpr,starSpr,anglerSpr,sharkSpr,sprC,sprO}},LIT,lit3D,APEX,apexNear,makeApex,apexTick,get state(){return state},get busy(){return busy},boost,BOOST,doBoost,shark,fish,surf,touch,perf,sfxCount,TYPES,TIERS,LAUNCH,BEAT,STEER,FAST_SFX,SURFERS,ROUND_SECONDS,
  get score(){return score},get timeLeft(){return timeLeft},set timeLeft(v){timeLeft=v},get best(){return best},get endReason(){return endReason},get soundOn(){return soundOn},get songsOn(){return songsOn},get fxOn(){return fxOn},get musOn(){return musOn()},get titleMusicPlaying(){return !!(music.title&&!music.title.paused)},get chip(){return !!chip.buf},get chipPlaying(){return !!chip.src},get chipFailed(){return chip.failed},get acState(){return AC?AC.state:"none"},get looping(){return !!raf},MUSIC_VOL,get placeholder(){return !!placeholder},
  get type(){return sType},get camY(){return camY},get WORLD_H(){return WORLD_H},get sizeK(){return sizeK},DIVE,diveK,WORLD,ZONES,GROW,CREATURES,DODGE,depthOf,fleeK,ptsOf,growOf,bite,spawnFish,setCreature,get titleT(){return T.t},get titleShark(){return T.sr},get titleLog(){return T.log},get titleTorn(){return false},get titleArt(){return T.art},get titleArtOK(){return false},get titleBite(){return null},titleInk:()=>title?titleInk():0,get titleFrags(){return T.frags?T.frags.length:0},TITLE:{ENTER:TITLE_ENTER,ACROSS:TITLE_ACROSS,TURN:TITLE_TURN,SNAP:TITLE_SNAP,CALM_IN:TITLE_CALM_IN,GLIDE:TITLE_GLIDE,SWIM:TITLE_SWIM,FADE:TITLE_ART_FADE},get titlePose(){return {pose:T.pose,rel:T.rel,relT:T.relT,sr:T.sr}},get titleRect(){return titleRect()},get titleLayout(){return titleLayout()},get rotPaused(){return fsRot},BUILD,set god(v){godMode=!!v},get SURF(){return SURF},get BED(){return BED},trait,maxSpeed:()=>sharkMax(shark.lvl),power,canLaunch,rel,feed,need,beatNow,beatLen,setRound(s){window.__saRound=s},
  clearFood(){for(const f of fish){f.off=true;f.x=-1e6;f.vx=0;f.vy=0}for(const s of surf)s.zip=999},

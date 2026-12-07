@@ -7,7 +7,7 @@
 import subprocess,sys,os,time,json
 from playwright.sync_api import sync_playwright
 ROOT=os.environ.get('SA_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PORT=int(os.environ.get('SA_PORT57','8963'));URL=f'http://127.0.0.1:{PORT}/'
+PORT=int(os.environ.get('SA_PORT57','8963'));URL=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8)
 ok=bad=0
 def check(c,m):

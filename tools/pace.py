@@ -12,7 +12,7 @@ src=open(os.path.join(HERE,'tests','balance_endless.py')).read();BOT=re.search(r
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch();cx=b.new_context(viewport={'width':844,'height':390},is_mobile=True,has_touch=True,bypass_csp=True,service_workers='block');pg=cx.new_page();pg.goto(f'http://127.0.0.1:{PORT}/');pg.wait_for_timeout(500)
+  b=p.chromium.launch();cx=b.new_context(viewport={'width':844,'height':390},is_mobile=True,has_touch=True,bypass_csp=True,service_workers='block');pg=cx.new_page();pg.goto(f'http://127.0.0.1:{PORT}/?test=1&home=0');pg.wait_for_timeout(500)
   out=pg.evaluate("""([N,BOT])=>{const mk=eval(BOT),out=[];for(let i=0;i<N;i++){__sa.startAs("white","endless");localStorage.setItem("sharkAttack_diverTip","1");const B=mk(4);let t=0,n=0,sc=__sa.score,r={},capT=-1,capS=0,p20=-1;
    const fn=dt=>{t+=dt;if(__sa.score>sc){n++;sc=__sa.score}for(const L of [3,4,6,9])if(r[L]===undefined&&__sa.shark.lvl>=L)r[L]={t:+t.toFixed(1),n};if(__sa.shark.lvl>=9&&capT<0){capT=t;capS=__sa.score}if(capT>=0&&p20<0&&t-capT>=20)p20=__sa.score-capS;B.fn(dt)};
    const el=__sa.sim(900,fn,1/30);out.push({r,p20,el,end:__sa.endReason||"alive"})}return out}""",[N,BOT])

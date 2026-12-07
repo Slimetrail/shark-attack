@@ -4,7 +4,7 @@ import subprocess,time,sys,os,math
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORTS','8896'))
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8)
-URL=f'http://127.0.0.1:{PORT}/';fails=[];passes=0
+URL=f'http://127.0.0.1:{PORT}/?test=1&home=0';fails=[];passes=0
 def check(c,m):
   global passes
   print(('PASS ' if c else 'FAIL ')+m,flush=True)
@@ -14,7 +14,7 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch();cx=b.new_context(viewport={'width':915,'height':412},device_scale_factor=2,has_touch=True,is_mobile=True,bypass_csp=True,service_workers='block');pg=cx.new_page();ev=pg.evaluate;errs=[]
   pg.on('pageerror',lambda e:errs.append(str(e)))
-  pg.goto(URL+'?round=300');pg.wait_for_timeout(300);ev('()=>{__sa.startAs("white","endless");__sa.god=true}');pg.wait_for_timeout(200)
+  pg.goto(URL+'&round=300');pg.wait_for_timeout(300);ev('()=>{__sa.startAs("white","endless");__sa.god=true}');pg.wait_for_timeout(200)
   W=915;FULL=ev('__sa.STEER.FULL');check(ev('__sa.STEER.TURN')>=10 and 0.15<=FULL<=0.4,f'STEER: TURN {ev("__sa.STEER.TURN")}, full speed at {FULL} screen widths ({FULL*W:.0f}px)')
   def stage(): ev('()=>{__sa.clearFood();const s=__sa.shark;s.x=__sa.camX+innerWidth/2;s.y=__sa.SURF+(__sa.BED-__sa.SURF)*.5;__sa.camY=s.y-innerHeight/2;s.ang=0;s.spd=0;s.stun=0;__sa.touch.on=false;__sa.touch.drive=0;__sa.timeLeft=999}')
   res={}

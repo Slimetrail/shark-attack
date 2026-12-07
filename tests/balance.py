@@ -32,7 +32,7 @@ try:
  else:
   with sync_playwright() as p:
    b=p.chromium.launch();cx=b.new_context(viewport={'width':915,'height':412},bypass_csp=True,service_workers='block');pg=cx.new_page()
-   pg.goto(f'http://127.0.0.1:{PORT}/');pg.wait_for_timeout(300)
+   pg.goto(f'http://127.0.0.1:{PORT}/?test=1&home=0');pg.wait_for_timeout(300)
    for wig,label,pre in [(4,'wiggles',0),(0,'no-wiggle',0)]:
     for t in ['white','hammer','tiger']:
      rows=pg.evaluate('''([N,t,wig,BOT,pre])=>{const mk=eval(BOT),out=[];for(let i=0;i<N;i++){__sa.startAs(t);localStorage.setItem("sharkAttack_diverTip","1");const B=mk(wig);for(let k=0;k<pre;k++)__sa.surferCaught();let _ft=-1,_lt=-1,_tt=0;const _fn=dt=>{_tt+=dt;if(_ft<0&&__sa.surfersCaught>0)_ft=_tt;if(_lt<0&&__sa.shark.lvl>=6)_lt=_tt;B.fn(dt)};const el=__sa.sim(80,_fn);

@@ -17,7 +17,7 @@ try:
    for scn,(lvl,yy) in SCN.items():
     for i,(n,_) in enumerate(B):
      cx=b.new_context(viewport={'width':915,'height':412},device_scale_factor=2.625,has_touch=True,is_mobile=True,bypass_csp=True,service_workers='block');pg=cx.new_page();ev=pg.evaluate;cdp=cx.new_cdp_session(pg)
-     pg.goto(f'http://127.0.0.1:{8981+i}/?adapt=0'+__import__('os').environ.get('SA_Q',''));pg.wait_for_timeout(300);pg.click('#tap');pg.wait_for_timeout(700);pg.click('#start');pg.wait_for_timeout(150);pg.click('.pick[data-type=tiger]');pg.wait_for_timeout(250)
+     pg.goto(f'http://127.0.0.1:{8981+i}/?test=1&home=0&adapt=0'+__import__('os').environ.get('SA_Q',''));pg.wait_for_timeout(300);pg.click('#tap');pg.wait_for_timeout(700);pg.click('#start');pg.wait_for_timeout(150);pg.click('.pick[data-type=tiger]');pg.wait_for_timeout(250)
      ev('__sa.god=true;__sa.timeLeft=999')
      ev(f'()=>{{__sa.setLevel({lvl});const s=__sa.shark;s.y={yy};s.x=__sa.camX+innerWidth/2;__sa.camX=s.x-innerWidth/2;__sa.camY=s.y-innerHeight/2;__sa.respawnAll()}}')
      cdp.send('Emulation.setCPUThrottlingRate',{'rate':CPU});pg.wait_for_timeout(600)

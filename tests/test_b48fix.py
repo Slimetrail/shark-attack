@@ -3,7 +3,7 @@
 # Run: python3 tests/test_b48fix.py  (port 8901). Pretend phone (Chromium touch emulation), never a real phone.
 import os,sys,subprocess,time
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT48F','8901'));URL=f'http://127.0.0.1:{PORT}/';passes=0;fails=[]
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT48F','8901'));URL=f'http://127.0.0.1:{PORT}/?test=1&home=0';passes=0;fails=[]
 def check(c,m):
   global passes
   if c: passes+=1;print('PASS',m)

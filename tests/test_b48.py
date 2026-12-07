@@ -3,7 +3,7 @@
 # Run: /workspace/.pwvenv/bin/python tests/test_b48.py  (port 8900). Screenshots -> art-shots-b48/ (not committed).
 import os,sys,subprocess,time
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT48','8900'));URL=f'http://127.0.0.1:{PORT}/'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT48','8900'));URL=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 SHOTS=os.path.join(ROOT,'art-shots-b48');os.makedirs(SHOTS,exist_ok=True);passes=0;fails=[]
 def check(c,m):
   global passes

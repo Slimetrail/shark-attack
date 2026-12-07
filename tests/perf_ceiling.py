@@ -2,7 +2,7 @@
 # Run: python3 tests/perf_ceiling.py CPU [adapt]   e.g. 1 / 4 / 6 ; port 8896 (SA_PORTG). Prints one JSON line per config.
 import os,sys,json,subprocess,time
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORTG','8896'));URL=f'http://127.0.0.1:{PORT}/'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORTG','8896'));URL=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 CPU=float(sys.argv[1]);ADAPT=int(sys.argv[2]) if len(sys.argv)>2 else 0
 RS=[float(x) for x in os.environ.get('SA_RS','0.5,0.75,1,1.5,2').split(',')];FXS=[int(x) for x in os.environ.get('SA_FX','0,1,2,3').split(',')]
 SCN={'deep':('8','__sa.SURF+(__sa.BED-__sa.SURF)*.8'),'surface':('9','__sa.SURF+innerHeight*.3')}
@@ -17,7 +17,7 @@ try:
    for rs in RS:
     for fx in FXS:
      cdp.send('Emulation.setCPUThrottlingRate',{'rate':1})
-     pg.goto(f'{URL}?rs={rs}&fx={fx}&adapt={ADAPT}&dprcap=2.625');pg.wait_for_timeout(250);pg.click('#tap');pg.wait_for_timeout(700);pg.click('#start');pg.wait_for_timeout(150);pg.click('.pick[data-type=tiger]');pg.wait_for_timeout(250)
+     pg.goto(f'{URL}&rs={rs}&fx={fx}&adapt={ADAPT}&dprcap=2.625');pg.wait_for_timeout(250);pg.click('#tap');pg.wait_for_timeout(700);pg.click('#start');pg.wait_for_timeout(150);pg.click('.pick[data-type=tiger]');pg.wait_for_timeout(250)
      ev('__sa.god=true;__sa.timeLeft=999')
      ev(f'()=>{{__sa.setLevel({lvl});const s=__sa.shark;s.y={yy};s.x=__sa.camX+innerWidth/2;__sa.camX=s.x-innerWidth/2;__sa.camY=s.y-innerHeight/2;__sa.respawnAll();for(const f of __sa.fish){{if(f.kind!=="star")f.y=s.y+(Math.random()-.5)*innerHeight*.8;f.x=__sa.camX+Math.random()*innerWidth}}}}')
      cdp.send('Emulation.setCPUThrottlingRate',{'rate':CPU});pg.wait_for_timeout(400);ev('__sa.perf.reset()')

@@ -4,7 +4,7 @@ import os,sys,subprocess,time,json
 from playwright.sync_api import sync_playwright
 from PIL import Image
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));OUT='/workspace/shark-shots/v10-gfx';os.makedirs(OUT,exist_ok=True)
-LBL=sys.argv[1];PORT=int(os.environ.get('GFX_PORT','8941'));U=f'http://127.0.0.1:{PORT}/';POSTER=os.environ.get('GFX_POSTER','/workspace/shark-feedback/jeremy-screenshot-t747.jpg')
+LBL=sys.argv[1];PORT=int(os.environ.get('GFX_PORT','8941'));U=f'http://127.0.0.1:{PORT}/?test=1&home=0';POSTER=os.environ.get('GFX_POSTER','/workspace/shark-feedback/jeremy-screenshot-t747.jpg')
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8)
 def game(b,w,h,dpr,typ='white'):
   cx=b.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,has_touch=True,is_mobile=True,bypass_csp=True,service_workers='block');pg=cx.new_page()

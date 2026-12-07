@@ -4,7 +4,7 @@
 # Run: /workspace/.pwvenv/bin/python tests/test_b50title.py (port 8903). Pretend phone (Chromium touch emulation), never a real phone. Screenshots -> art-shots-b50/ (not committed).
 import os,sys,subprocess,time
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT50T','8903'));URL=f'http://127.0.0.1:{PORT}/'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT50T','8903'));URL=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 SHOTS=os.path.join(ROOT,'art-shots-b50');os.makedirs(SHOTS,exist_ok=True);passes=0;fails=[]
 def check(c,m):
   global passes
@@ -16,7 +16,7 @@ def ctx(b,w,h,rm=None):
   if rm: kw['reduced_motion']=rm
   return b.new_context(**kw)
 def tap_start(pg,w,h):
-  pg.goto(URL+'?portrait' if h>w else URL);pg.wait_for_timeout(500)
+  pg.goto(URL+'&portrait' if h>w else URL);pg.wait_for_timeout(500)
   if h>w:  # the game is landscape-only: portrait shows the "Turn your phone sideways" cover. Record that, then hide the cover so the title layout is still checked on a tall screen.
     pg.evaluate('window.__rotShown=getComputedStyle(document.getElementById("rot")).display!=="none";document.getElementById("rot").style.display="none"')
   pg.evaluate('window.__saTitleLog=1');pg.touchscreen.tap(w/2,h/2);pg.wait_for_timeout(100)

@@ -5,7 +5,7 @@
 # Run: python3 tests/test_b48update.py   (port 8902; NEW_REF env var = commit to test, default HEAD; LIVE_REF default 040bcbb)
 import os,sys,subprocess,tempfile,threading,http.server,functools,json,time,tarfile,io
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT48U','8902'));URL=f'http://127.0.0.1:{PORT}/'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT48U','8902'));URL=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 NEW_REF=os.environ.get('NEW_REF','HEAD');LIVE_REF=os.environ.get('LIVE_REF','040bcbb')
 passes=0;fails=[]
 def check(c,m):

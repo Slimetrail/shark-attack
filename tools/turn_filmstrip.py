@@ -8,7 +8,7 @@ srv=subprocess.Popen([sys.executable,'-m','http.server',port,'--bind','127.0.0.1
 try:
  with sync_playwright() as p:
   b=p.chromium.launch();cx=b.new_context(viewport={'width':844,'height':390},device_scale_factor=2,has_touch=True,is_mobile=True,service_workers='block',bypass_csp=True);pg=cx.new_page()
-  pg.goto(f'http://127.0.0.1:{port}/');pg.wait_for_timeout(600);pg.touchscreen.tap(422,195);pg.wait_for_timeout(300)
+  pg.goto(f'http://127.0.0.1:{port}/?test=1&home=0');pg.wait_for_timeout(600);pg.touchscreen.tap(422,195);pg.wait_for_timeout(300)
   pg.evaluate('__sa.startAs("white","endless");__sa.god=true;__sa.setLevel(3);__sa.clearFood();const s=__sa.shark;s.air=false;s.y=__sa.SURF+(__sa.BED-__sa.SURF)*.3;s.ang=0;s.spd=0')
   pg.wait_for_timeout(400);T=pg.evaluate('__sa.TURN3D');sec=T['SEC'];tail=T['TAIL']
   yaw=0;yt=0;dt=1/240;seq=[];t=0

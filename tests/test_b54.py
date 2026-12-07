@@ -2,7 +2,7 @@
 # Run: python3 tests/test_b54.py  (port SA_PORT54, default 8954)
 import subprocess,sys,os,time
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT54','8954'));URL=f'http://127.0.0.1:{PORT}/'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT54','8954'));URL=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8)
 ok=bad=0
 def check(c,m):

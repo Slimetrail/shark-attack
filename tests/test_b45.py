@@ -3,7 +3,7 @@
 import os,sys,subprocess,time,json,shutil,tempfile,re
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=8895;PORT2=8896
-URL=f'http://127.0.0.1:{PORT}/';URL2=f'http://127.0.0.1:{PORT2}/';SHOTS=os.environ.get('SA_B45_SHOTS','/workspace/intro-shots/shark-b45');os.makedirs(SHOTS,exist_ok=True);passes=0;fails=[]
+URL=f'http://127.0.0.1:{PORT}/?test=1&home=0';URL2=f'http://127.0.0.1:{PORT2}/?test=1&home=0';SHOTS=os.environ.get('SA_B45_SHOTS','/workspace/intro-shots/shark-b45');os.makedirs(SHOTS,exist_ok=True);passes=0;fails=[]
 def check(c,m):
   global passes
   if c: passes+=1;print('PASS',m)

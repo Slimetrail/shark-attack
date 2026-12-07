@@ -3,7 +3,7 @@
 # Run: /workspace/.pwvenv/bin/python tests/test_b51.py (port 8904). Pretend phone (Chromium touch emulation), never a real phone.
 import os,sys,subprocess,time,json
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT51','8904'));URL=f'http://127.0.0.1:{PORT}/'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT51','8904'));URL=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 passes=0;fails=[]
 def check(c,m):
   global passes

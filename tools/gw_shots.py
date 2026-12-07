@@ -1,7 +1,7 @@
 # v10 step 1 screenshots: great white sprite alone, in game at size 1 and 6, side by side with poster crop. Phone portrait 412x915 (desktop Chromium, not a phone).
 import os,sys,subprocess,time
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));OUT='/workspace/shark-shots/v10-gw';PORT=8931;U=f'http://127.0.0.1:{PORT}/'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));OUT='/workspace/shark-shots/v10-gw';PORT=8931;U=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8)
 POSTER='file:///workspace/shark-attack-v10/title-art-crop-preview.png'
 try:

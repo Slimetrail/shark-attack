@@ -3,7 +3,7 @@
 import os,sys,subprocess,time
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT8','8887'))
-URL=f'http://127.0.0.1:{PORT}/';SHOTS=os.environ.get('SA_SHOTS','/workspace/shark-shots');os.makedirs(SHOTS,exist_ok=True);passes=0;fails=[]
+URL=f'http://127.0.0.1:{PORT}/?test=1&home=0';SHOTS=os.environ.get('SA_SHOTS','/workspace/shark-shots');os.makedirs(SHOTS,exist_ok=True);passes=0;fails=[]
 def check(c,m):
   global passes
   if c: passes+=1;print('PASS',m)

@@ -5,7 +5,7 @@
 import os,sys,subprocess,time
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORTW','8897'))
-URL=f'http://127.0.0.1:{PORT}/';passes=0;fails=[]
+URL=f'http://127.0.0.1:{PORT}/?test=1&home=0';passes=0;fails=[]
 def check(c,m):
   global passes
   if c: passes+=1;print('PASS',m)

@@ -5,7 +5,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.env
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch();pg=b.new_page();pg.goto(f'http://localhost:{PORT}/');pg.wait_for_timeout(300)
+  b=p.chromium.launch();pg=b.new_page();pg.goto(f'http://localhost:{PORT}/?test=1&home=0');pg.wait_for_timeout(300)
   for name,size,mask in [('icon-192',192,0),('icon-512',512,0),('maskable-512',512,1)]:
    d=pg.evaluate('''([S,mask])=>{const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
     if(mask){g.fillStyle='#1aa0d6';g.fillRect(0,0,S,S)}else{g.fillStyle='#1aa0d6';g.beginPath();g.roundRect(S*.04,S*.04,S*.92,S*.92,S*.2);g.fill();g.lineWidth=S*.03;g.strokeStyle='#082a3d';g.stroke()}

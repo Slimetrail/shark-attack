@@ -17,7 +17,7 @@ res={}
 try:
  with sync_playwright() as p:
   b=p.chromium.launch();cx=b.new_context(viewport={'width':915,'height':412},bypass_csp=True,service_workers='block');pg=cx.new_page()
-  pg.goto(f'http://127.0.0.1:{PORT}/');pg.wait_for_timeout(300)
+  pg.goto(f'http://127.0.0.1:{PORT}/?test=1&home=0');pg.wait_for_timeout(300)
   for mode,secs in [('timed',80),('endless',CAP)]:
    for band in ['deep','shallow']:
     for t in ['white','hammer','tiger']:

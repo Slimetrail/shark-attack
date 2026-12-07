@@ -3,7 +3,7 @@ import subprocess,time,sys,os,math,json
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT4','8877'))
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
-URL=f'http://127.0.0.1:{PORT}/';fails=[];passes=0
+URL=f'http://127.0.0.1:{PORT}/?test=1&home=0';fails=[];passes=0
 def check(c,m):
     global passes
     print(('PASS ' if c else 'FAIL ')+m,flush=True)
@@ -15,7 +15,7 @@ try:
   b=p.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
   cx=b.new_context(viewport={'width':915,'height':412},device_scale_factor=2,has_touch=True,is_mobile=True,bypass_csp=True);pg=cx.new_page();errs=[]
   pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:m.type=='error' and errs.append(m.text))
-  pg.goto(URL+'?round=300');pg.wait_for_timeout(300);pg.click('#tap');pg.wait_for_function('window.__saTitleDone===true',timeout=15000);pg.click('#start');pg.wait_for_timeout(150);pg.click('.pick[data-type=white]');pg.wait_for_timeout(300)
+  pg.goto(URL+'&round=300');pg.wait_for_timeout(300);pg.click('#tap');pg.wait_for_function('window.__saTitleDone===true',timeout=15000);pg.click('#start');pg.wait_for_timeout(150);pg.click('.pick[data-type=white]');pg.wait_for_timeout(300)
   def stage(): ev(pg,'()=>{__sa.clearFood();const s=__sa.shark;s.x=innerWidth/2;s.y=__sa.SURF+innerHeight*.45;s.ang=0;s.spd=__sa.maxSpeed()*.2;__sa.touch.on=false;__sa.touch.drive=0}')
   # tuning constants are exposed and sane
   src=open(os.path.join(ROOT,'game.js')).read();check('return m?+m[1]:60' in src and ev(pg,'__sa.DIV')==None,'defaults: 60 s round; b52: no net/ambush constants (divers removed)')

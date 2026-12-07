@@ -4,7 +4,7 @@
 # Run: /workspace/.pwvenv/bin/python tests/test_b55.py (port SA_PORT55, default 8959). Pretend phone (Chromium touch emulation), never a real phone.
 import subprocess,sys,os,time,json
 from playwright.sync_api import sync_playwright
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT55','8959'));URL=f'http://127.0.0.1:{PORT}/'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));PORT=int(os.environ.get('SA_PORT55','8959'));URL=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8)
 ok=bad=0
 def check(c,m):
@@ -54,7 +54,7 @@ try:
   check(len(res)>cap+2 and res[cap+2] is False,'food is never capped')
   r=J('''(()=>{__sa.setLevel(5);const s=__sa.shark,S=__sa.SURF,D=__sa.BED-S,C=__sa.CHASE,B=()=>__sa.bite();s.y=S+D*1.2;let mx=0,over=0;
     for(let k=0;k<400;k++){const f=__sa.fish[k%__sa.fish.length];__sa.spawnFish(f,false);f.x=s.x+(Math.random()-.5)*innerWidth*C.NEAR;f.y=s.y+(Math.random()-.5)*innerHeight*C.NEAR;
-      const n=__sa.fish.filter(q=>!q.off&&!q.tiny&&q.kind!=="plankton"&&q.kind!=="star"&&q.s/B()>=__sa.EAT.RATIO&&Math.abs(q.x-s.x)<innerWidth*C.NEAR&&Math.abs(q.y-s.y)<innerHeight*C.NEAR).length;mx=Math.max(mx,n)}
+      const n=__sa.fish.filter(q=>!q.off&&!q.tiny&&!q.harmless&&q.kind!=="plankton"&&q.kind!=="star"&&q.s/B()>=__sa.EAT.RATIO&&Math.abs(q.x-s.x)<innerWidth*C.NEAR&&Math.abs(q.y-s.y)<innerHeight*C.NEAR).length;mx=Math.max(mx,n)}
     return {mx,cap:C.CAP}})()''')
   check(r['cap']<=3 and r['mx']<=r['cap']+1,f'400 spawns placed around a HUD 6 shark: never more than CAP+1 eaters near (max {r["mx"]}, cap {r["cap"]})')
   check(not errs,f'no page errors {errs[:2]}')

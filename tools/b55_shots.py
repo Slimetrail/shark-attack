@@ -3,7 +3,7 @@
 import os,sys,subprocess,time
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));OUT=sys.argv[1] if len(sys.argv)>1 else '/workspace/shark-b55-runs/shots';os.makedirs(OUT,exist_ok=True)
-PORT=8990;U=f'http://127.0.0.1:{PORT}/'
+PORT=8990;U=f'http://127.0.0.1:{PORT}/?test=1&home=0'
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8)
 try:
  with sync_playwright() as p:

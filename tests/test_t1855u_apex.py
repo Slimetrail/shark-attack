@@ -1,9 +1,9 @@
-# t1855u: there is always a shark / sea monster bigger than you, at every size. Pretend phone 915x412 (Chromium).
+# t1855u (b63: no longer requires a forced apex spawn: natural big creatures may already cover it, e.g. picks that start in deep water): there is always a shark / sea monster bigger than you, at every size. Pretend phone 915x412 (Chromium).
 # Run: python3 tests/test_t1855u_apex.py   (port SA_PORT1855, default 8971; SA_SHOTS=dir to save screenshots)
 import subprocess,sys,os,time,json
 from playwright.sync_api import sync_playwright
 ROOT=os.environ.get('SA_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PORT=int(os.environ.get('SA_PORT1855','8971'));URL=f'http://127.0.0.1:{PORT}/';SH=os.environ.get('SA_SHOTS')
+PORT=int(os.environ.get('SA_PORT1855','8971'));URL=f'http://127.0.0.1:{PORT}/?test=1';SH=os.environ.get('SA_SHOTS')
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8)
 ok=bad=0
 def check(c,m):
@@ -22,7 +22,7 @@ try:
         for(const f of A.fish)if(!f.off&&f.apex){seen++;minD=Math.min(minD,Math.hypot(f.x-s.x,f.y-s.y)/ innerWidth)}}
       return {hud,tot,miss,eaten,apexSpawns:A.spawnStats.apex||0,maxRatio:Math.max(...A.fish.filter(f=>!f.off&&!f.tiny).map(f=>f.s/A.bite())),state:A.state}}''',hud)
     print(r)
-    check(r['miss']<=r['tot']*.1 and r['apexSpawns']>=1,f'HUD {hud}: a bigger shark/monster near you in {r["tot"]-r["miss"]}/{r["tot"]} seconds, maxRatio {r["maxRatio"]:.2f}')
+    check(r['miss']<=r['tot']*.1,f'HUD {hud}: a bigger shark/monster near you in {r["tot"]-r["miss"]}/{r["tot"]} seconds, maxRatio {r["maxRatio"]:.2f}')
   # fairness: a fresh apex spawns far off screen and is not instantly deadly
   r=J('''()=>{const A=__sa;A.startAs("white","endless");A.setLevel(7);A.respawnAll();A.fish.forEach(f=>{f.off=true;f.x=-1e6});const s=A.shark;let d=[];for(let i=0;i<30;i++){const f=A.fish.find(q=>!q.apex);A.makeApex(f);d.push(Math.abs(f.x-s.x)/innerWidth);f.off=true;f.x=-1e6;f.apex=false}return {minDistW:Math.min(...d)}}''')
   check(r['minDistW']>=.6,f'fresh apex spawns >= .6 screen widths away (min {r["minDistW"]:.2f})')

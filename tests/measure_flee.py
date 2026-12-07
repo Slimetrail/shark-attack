@@ -15,7 +15,7 @@ def run(dg=None,bots=None,sizes=(1,3,6)):
   srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.8);out={}
   try:
    with sync_playwright() as p:
-    b=p.chromium.launch();cx=b.new_context(viewport={'width':915,'height':412},device_scale_factor=1,bypass_csp=True,service_workers='block');pg=cx.new_page();pg.goto(f'http://127.0.0.1:{PORT}/');pg.wait_for_timeout(400)
+    b=p.chromium.launch();cx=b.new_context(viewport={'width':915,'height':412},device_scale_factor=1,bypass_csp=True,service_workers='block');pg=cx.new_page();pg.goto(f'http://127.0.0.1:{PORT}/?test=1&home=0');pg.wait_for_timeout(400)
     for size in sizes:
       for name,frac in (('shallow',.15),('deep',.8)):
         for bn,lag,drv in (bots or (('perfect',.15,1),('human',.3,.8))):

@@ -9,7 +9,7 @@ BOT=re.search(r"BOT=r'''(.*?)'''",open(os.path.join(HERE,'tests','balance_endles
 srv=subprocess.Popen([sys.executable,'-m','http.server',str(PORT),'--bind','127.0.0.1'],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch();cx=b.new_context(viewport={'width':844,'height':390},is_mobile=True,has_touch=True,bypass_csp=True,service_workers='block');pg=cx.new_page();pg.goto(f'http://127.0.0.1:{PORT}/');pg.wait_for_timeout(500)
+  b=p.chromium.launch();cx=b.new_context(viewport={'width':844,'height':390},is_mobile=True,has_touch=True,bypass_csp=True,service_workers='block');pg=cx.new_page();pg.goto(f'http://127.0.0.1:{PORT}/?test=1&home=0');pg.wait_for_timeout(500)
   out=[]
   for i in range(N):
    out.append(pg.evaluate("""([BOT,SEC])=>{const S=__sa,mk=eval(BOT);S.startAs("white","endless");localStorage.setItem("sharkAttack_diverTip","1");const B=mk(4);let t=0,r={},ch={},nf={};
