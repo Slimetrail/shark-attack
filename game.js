@@ -102,27 +102,39 @@ const SHARK_PALS=[];const TYPES={
    (0 Sunlit, 1 Sail = open water, 2 Deep, 3 Abyss: the game's own ZONES), real adult length in metres (len), and its look (dr) for renderSharkSp.
    Old three keep their own art and stats; they only gain zone + len. filter:true = filter feeder (whale shark, megamouth): never eats you,
    never counts as an "always bigger" hunter, but is still food when you are clearly bigger (eat-smaller rule). */
+/* b63 look pass: how each real shark looks (so its outline reads on its own)
+   Hammerhead: head flattened into a wide T (cephalofoil) with an eye at each end; tall sickle dorsal; slim body; small mouth under the hammer.
+   Tiger: blunt, square snout; thick body; dark vertical bars down the back and flanks; big first dorsal, long upper tail lobe.
+   Oceanic whitetip: long rounded paddle-like side fins and a rounded dorsal, all with white tips (tail too); short rounded snout; stout body.
+   Great white: heavy torpedo body, pointed conical snout, big triangular dorsal; sharp line between dark back and white belly; crescent tail.
+   Bull: stocky; very short, blunt snout; small eyes; plain grey, no marks. Grey reef: slim, rounded snout, plain grey, broad black trailing edge on the tail.
+   Blacktip: slim, pointed snout; black tips on dorsal, side fins and both tail lobes. Megamouth: huge rounded head, huge mouth with a pale lip, soft tapering body, small fins.
+   Sixgill: long slim body, ONE dorsal set far back by the tail, six gill slits, broad head, green eyes. Greenland: thick, cylinder-like, slow; tiny low fins, small eye, short rounded snout.
+   Cookiecutter: small cigar, pale body, DARK COLLAR BAND right behind the head, glowing belly, big green eyes. */
 TYPES.white.zone=1;TYPES.white.len=5;TYPES.hammer.zone=0;TYPES.hammer.len=3.5;TYPES.tiger.zone=1;TYPES.tiger.len=4.3;
+TYPES.white.belly="#fafcfc";TYPES.white.body="#26313c";TYPES.white.ext="#10161c";TYPES.white.hi="#5d6e7e";TYPES.white.look={bd:1.32,snout:"cone",cs:true,d1:[.05,.21,.2],pec:.24,ul:.34,ll:.27,ua:.8,eye:.9,mouth:[.44,.06,.06]};
+TYPES.hammer.look={bd:.95,snout:"round",hammer:true,d1:[.03,.25,.15],pec:.21,ul:.32,ll:.2,ua:.75,mouth:[.45,.07,.07]};
+TYPES.tiger.look={bd:1.16,snout:"square",nose:.55,pat:"bars",d1:[.04,.17,.17],pec:.23,ul:.36,ll:.15,ua:.55,eye:.9,mouth:[.44,.06,.06]};
 TYPES.white.desc="Top hunter of open water. Biggest and fastest, turns wide.";TYPES.hammer.desc="Sunlit reefs. Turns tightest, grabs surfers best.";TYPES.tiger.desc="Open water. Quick off the mark, jumps highest, grows fast.";
 {const B=(o)=>Object.assign({stripe:null,hammer:false,catchR:1,leap:1,grow:1,acc:1,turn:1,speed:1},o);
  const SP={
- blacktip:B({name:"Blacktip Reef",zone:0,len:1.6,desc:"Sunlit reefs. Small and nimble, black fin tips.",body:"#8b8f84",hi:"#b9bcb0",belly:"#f1f0ea",ext:"#3f433b",speed:1.05,acc:1.25,turn:1.25,leap:1.1,grow:1.3,dr:{bd:.95,snout:"round",d1:[.04,.13,.13],pec:.19,tip:"black",ul:.27,ll:.16}}),
- reef:B({name:"Grey Reef",zone:0,len:1.9,desc:"Sunlit reefs. Dark edge on the tail, quick turner.",body:"#6e7b85",hi:"#a3aeb6",belly:"#eef0f1",ext:"#2b333a",speed:1.05,acc:1.15,turn:1.2,grow:1.25,dr:{bd:1,snout:"round",d1:[.03,.13,.14],pec:.2,tip:"edge",ul:.28,ll:.16}}),
+ blacktip:B({name:"Blacktip Reef",zone:0,len:1.6,desc:"Sunlit reefs. Small and nimble, black tips on every fin.",body:"#a69c84",hi:"#cbc2a8",belly:"#f6f4ee",ext:"#4a4636",speed:1.05,acc:1.25,turn:1.25,leap:1.1,grow:1.3,dr:{bd:.8,snout:"cone",d1:[.04,.14,.13],pec:.19,tip:"black",tipS:1.5,ul:.27,ll:.16}}),
+ reef:B({name:"Grey Reef",zone:0,len:1.9,desc:"Sunlit reefs. Plain grey, broad black edge on the tail.",body:"#66788c",hi:"#9fb0c0",belly:"#eef1f3",ext:"#27323d",speed:1.05,acc:1.15,turn:1.2,grow:1.25,dr:{bd:.88,snout:"round",d1:[.03,.13,.14],pec:.2,tip:"edge",ul:.28,ll:.17}}),
  lemon:B({name:"Lemon Shark",zone:0,len:2.8,desc:"Sunlit shallows. Yellow-brown, two big back fins.",body:"#a8925a",hi:"#cdb985",belly:"#f3ecd6",ext:"#5a4c2a",acc:1.05,turn:1.1,dr:{bd:1.05,snout:"blunt",d1:[.01,.12,.14],d2:.85,pec:.21,ul:.27,ll:.15}}),
  nurse:B({name:"Nurse Shark",zone:0,len:2.8,desc:"Sunlit sea floor. Slow but sturdy, whiskers on the snout.",body:"#8a6a46",hi:"#a98a63",belly:"#d8c7a8",ext:"#4a3622",speed:.85,acc:.95,turn:1.05,leap:.8,dr:{bd:.85,snout:"nurse",d1:[-.12,.11,.14],d2:.8,pec:.17,ul:.36,ll:.03,ua:.25,tm:.25,eye:.6}}),
  whale:B({name:"Whale Shark",zone:0,len:12,filter:true,desc:"Sunlit open sea. The biggest fish of all. Gentle filter feeder.",body:"#3f566b",hi:"#5f7a90",belly:"#e4e9ec",ext:"#22313f",speed:.85,acc:.75,turn:.75,leap:.7,grow:.9,dr:{bd:1.15,snout:"flat",d1:[-.02,.13,.17],pec:.24,pat:"spots",ul:.33,ll:.2,eye:.55,ridges:true}}),
  mako:B({name:"Shortfin Mako",zone:1,len:3.2,desc:"Open water. The fastest shark in the sea.",body:"#2e4d8c",hi:"#5f86c4",belly:"#f2f4f8",ext:"#162648",speed:1.2,acc:1.3,turn:.95,leap:1.3,dr:{bd:.95,snout:"cone",d1:[.03,.14,.13],pec:.18,ul:.3,ll:.27,ua:.95,eye:1.35,eyeCol:"#020306"}}),
  blue:B({name:"Blue Shark",zone:1,len:3.1,desc:"Open water. Slim, bright blue, very long side fins.",body:"#2f6ec4",hi:"#6ea3e6",belly:"#f3f6fb",ext:"#173a6c",speed:1.1,acc:1.05,turn:1.1,dr:{bd:.72,snout:"long",d1:[-.02,.11,.12],pec:.31,ul:.31,ll:.14}}),
- bull:B({name:"Bull Shark",zone:1,len:2.6,desc:"Open water and rivers. Stocky and tough, short blunt snout.",body:"#7a7f78",hi:"#a7aba3",belly:"#efefe9",ext:"#363a34",acc:1.15,turn:1.05,grow:1.2,dr:{bd:1.25,snout:"blunt",d1:[.05,.14,.15],pec:.22,ul:.27,ll:.15,eye:.75}}),
- whitetip:B({name:"Oceanic Whitetip",zone:1,len:3,desc:"Open ocean. Huge round fins with white tips.",body:"#6e6a5d",hi:"#9c978a",belly:"#efede6",ext:"#34322a",turn:1.05,catchR:1.15,dr:{bd:1.05,snout:"round",d1:[.04,.17,.17],pec:.27,tip:"white",ul:.3,ll:.17}}),
+ bull:B({name:"Bull Shark",zone:1,len:2.6,desc:"Open water and rivers. Stocky, short blunt snout.",body:"#85887f",hi:"#adb0a6",belly:"#efefe9",ext:"#363a34",acc:1.15,turn:1.05,grow:1.2,dr:{bd:1.34,snout:"blunt",nose:.42,d1:[.05,.13,.17],pec:.2,ul:.26,ll:.15,eye:.6,body:.8}}),
+ whitetip:B({name:"Oceanic Whitetip",zone:1,len:3,desc:"Open ocean. Long paddle fins with white tips.",body:"#77705f",hi:"#a8a291",belly:"#f0eee6",ext:"#38352c",turn:1.05,catchR:1.15,dr:{bd:1.02,snout:"round",nose:.24,d1:[.03,.2,.17],pec:.31,tip:"white",tipS:1.2,round:true,ul:.3,ll:.17,eye:.85}}),
  thresher:B({name:"Thresher",zone:2,len:4.5,desc:"Deep water. Whips prey with a giant tail. Big eyes.",body:"#5b5a7c",hi:"#8b8aac",belly:"#eceaf2",ext:"#2b2a45",speed:1.05,turn:1.15,leap:1.15,dr:{bd:.95,snout:"short",d1:[.0,.12,.12],pec:.22,ul:.44,ll:.1,ua:.36,eye:1.5,body:.78}}),
- sixgill:B({name:"Bluntnose Sixgill",zone:2,len:4.8,desc:"Deep water. Six gill slits, one back fin, green eyes.",body:"#5c5246",hi:"#7d7263",belly:"#a59a8a",ext:"#2e281f",speed:.9,acc:.9,turn:.9,dr:{bd:1,snout:"blunt",d1:[-.2,.1,.13],nod2:true,pec:.18,ul:.34,ll:.08,ua:.32,gills:6,eye:1.1,eyeCol:"#5fbf6a"}}),
- goblin:B({name:"Goblin Shark",zone:2,len:3.5,desc:"Deep water. Long flat snout and a jaw that shoots out.",body:"#c99090",hi:"#e3b4b2",belly:"#efd2cf",ext:"#8a5a60",speed:.85,acc:1.1,catchR:1.25,dr:{bd:.85,snout:"goblin",d1:[-.06,.08,.13],d2:.9,pec:.13,ul:.36,ll:.03,ua:.22,eye:.65}}),
- megamouth:B({name:"Megamouth",zone:2,len:5.5,filter:true,desc:"Deep water. Rare giant with a huge glowing mouth. Filter feeder.",body:"#4a4441",hi:"#6c6460",belly:"#bdb4ad",ext:"#262220",speed:.8,acc:.8,turn:.8,leap:.7,dr:{bd:1.2,snout:"mega",d1:[0,.12,.15],pec:.21,ul:.34,ll:.14,ua:.6,eye:.7}}),
- cookie:B({name:"Cookiecutter",zone:2,len:.45,desc:"Deep water. Tiny, glowing belly, takes round bites.",body:"#6b5948",hi:"#8c7864",belly:"#b8a48c",ext:"#3a2e22",speed:1.05,acc:1.3,turn:1.3,leap:1.2,grow:1.6,dr:{bd:.72,snout:"round",d1:[-.22,.06,.09],d2:.9,pec:.12,ul:.22,ll:.14,eye:1.4,eyeCol:"#7fd0a0",pat:"collar"}}),
+ sixgill:B({name:"Bluntnose Sixgill",zone:2,len:4.8,desc:"Deep water. One back fin far back, six gill slits.",body:"#5c5246",hi:"#7d7263",belly:"#a59a8a",ext:"#2e281f",speed:.9,acc:.9,turn:.9,dr:{bd:.86,snout:"blunt",nose:.3,d1:[-.4,.1,.13],nod2:true,pec:.2,ul:.34,ll:.08,ua:.32,gills:6,eye:1.2,eyeCol:"#5fbf6a",body:1.05}}),
+ goblin:B({name:"Goblin Shark",zone:2,len:3.5,desc:"Deep water. Long flat snout and a jaw that shoots out.",body:"#c99090",hi:"#e3b4b2",belly:"#efd2cf",ext:"#8a5a60",speed:.85,acc:1.1,catchR:1.25,mouth:[.34,.08,.06],dr:{bd:.85,snout:"goblin",d1:[-.06,.08,.13],d2:.9,pec:.13,ul:.36,ll:.03,ua:.22,eye:.65}}),
+ megamouth:B({name:"Megamouth",zone:2,len:5.5,filter:true,desc:"Deep water. Huge round head and giant mouth. Filter feeder.",body:"#4a4441",hi:"#6c6460",belly:"#bdb4ad",ext:"#262220",speed:.8,acc:.8,turn:.8,leap:.7,mouth:[.47,.07,.09],dr:{bd:1.18,snout:"mega",nose:.62,hb:.3,tm:.4,d1:[0,.1,.14],pec:.17,ul:.32,ll:.14,ua:.6,eye:.6,ped:.15}}),
+ cookie:B({name:"Cookiecutter",zone:2,len:.45,desc:"Deep water. Tiny, dark collar behind the head, glowing belly.",body:"#9a8068",hi:"#bfa688",belly:"#d6c3a8",ext:"#5a4636",speed:1.05,acc:1.3,turn:1.3,leap:1.2,grow:1.6,dr:{bd:.72,snout:"round",d1:[-.22,.06,.09],d2:.9,pec:.12,ul:.22,ll:.14,eye:1.5,eyeCol:"#7fd0a0",pat:"collar"}}),
  frilled:B({name:"Frilled Shark",zone:3,len:1.7,desc:"Abyss. Eel-like body and frilly gills. Ancient.",body:"#5a4a3f",hi:"#7a6a5d",belly:"#8f8072",ext:"#2e241d",speed:.9,acc:1.1,turn:1.2,grow:1.3,dr:{bd:.5,snout:"eel",d1:[-.25,.06,.1],nod2:true,pec:.1,ul:.38,ll:.08,ua:.18,gills:6,frill:true,eye:.9,eyeCol:"#7ac0a0",tm:.2,ped:.45}}),
  lantern:B({name:"Velvet Lantern",zone:3,len:.45,desc:"Abyss. Tiny shark with a glowing blue belly.",body:"#3e3128",hi:"#5d4c3f",belly:"#0d0f14",ext:"#1d1712",speed:1.05,acc:1.3,turn:1.3,leap:1.2,grow:1.6,dr:{bd:.8,snout:"round",d1:[-.04,.08,.1],d2:1,pec:.13,ul:.26,ll:.12,eye:1.5,eyeCol:"#7fe0d0",pat:"glow"}}),
- greenland:B({name:"Greenland Shark",zone:3,len:5.5,desc:"Abyss. Slow, huge and can live for 400 years.",body:"#5d5f63",hi:"#7f8186",belly:"#9a9ca0",ext:"#2e3034",speed:.8,acc:.85,turn:.85,leap:.75,grow:.9,dr:{bd:1.1,snout:"round",d1:[-.04,.07,.11],d2:.9,pec:.16,ul:.3,ll:.12,ua:.5,eye:.6,eyeCol:"#cfd6d8",pat:"mottle",parasite:true}})};
+ greenland:B({name:"Greenland Shark",zone:3,len:5.5,desc:"Abyss. Thick, slow, tiny fins. Lives for 400 years.",body:"#5d5f63",hi:"#7f8186",belly:"#9a9ca0",ext:"#2e3034",speed:.8,acc:.85,turn:.85,leap:.75,grow:.9,dr:{bd:1.22,snout:"round",nose:.2,tm:.34,ped:.38,body:.82,d1:[-.02,.055,.1],d2:.7,pec:.1,ul:.24,ll:.1,ua:.5,eye:.5,eyeCol:"#cfd6d8",pat:"mottle",parasite:true}})};
  for(const k in SP){const t=SP[k];t.size=Math.max(.8,Math.min(1.3,1+.22*Math.log(t.len/3.2)));const st=v=>Math.max(1,Math.min(5,Math.round(v)));t.bars={Size:st(1+(t.size-.8)*8),Speed:st((t.speed-.75)*10),Jump:st((t.leap-.6)*6)};TYPES[k]=t}}
 const SHK=Object.keys(TYPES);/* enemy shark species list (index = f.pal for kind "shark"); 0..2 = the original three */
 const HOME_D=[.1,2.1,3.2,4.2];/* start depth (depthRaw) per home zone: Sunlit start is unchanged (about .1) */
@@ -404,7 +416,7 @@ function renderGW(L,open,T){const h=L*.2,pad=L*.12,c=mk(L*1.3+pad*2,h*4.6+pad*2)
   g.fillStyle="rgba(235,230,215,.7)";for(let i=0;i<4;i++){const x=L*(.43-i*.03);g.beginPath();g.moveTo(x,h*(.31+i*.02));g.lineTo(x-L*.005,h*(.36+i*.02));g.lineTo(x-L*.01,h*(.32+i*.02));g.closePath();g.fill()}}
  P();g.lineWidth=Math.max(1,L*.004);g.strokeStyle="rgba(4,10,18,.4)";g.stroke();
  c.L=L;return c}
-function render3DShark(L,open,T){T=T||TYPES.white;if(T.dr)return renderSharkSp(L,open,T);if(T.name==="Great White"&&!/[?&]oldgw/.test(location.search))return renderGW(L,open,T);const h=L*.2,pad=L*.12,c=mk(L*1.3+pad*2,h*4.6+pad*2),g=c.getContext("2d");g.translate(c.width/2+L*.05,c.height*.56);g.lineJoin="round";
+let OLD_ART=false;function render3DShark(L,open,T){T=T||TYPES.white;if(T.dr||(T.look&&!OLD_ART))return renderSharkSp(L,open,T);if(T.name==="Great White"&&!/[?&]oldgw/.test(location.search))return renderGW(L,open,T);const h=L*.2,pad=L*.12,c=mk(L*1.3+pad*2,h*4.6+pad*2),g=c.getContext("2d");g.translate(c.width/2+L*.05,c.height*.56);g.lineJoin="round";
  const fin=(pts,c0,c1)=>{g.beginPath();g.moveTo(L*pts[0],h*pts[1]);g.quadraticCurveTo(L*pts[2],h*pts[3],L*pts[4],h*pts[5]);g.quadraticCurveTo(L*pts[6],h*pts[7],L*pts[8],h*pts[9]);g.closePath();const fg=g.createLinearGradient(L*pts[0],h*pts[1],L*pts[4],h*pts[5]);fg.addColorStop(0,c0);fg.addColorStop(1,c1);g.fillStyle=fg;g.fill()};
  fin([.24,.3,.2,.9,.13,1.3,.15,.8,.12,.4],T.ext,"#0c1218");// far pectoral (behind body)
  sideSharkPath(g,L,open,T);const gr=g.createLinearGradient(0,-h*.8,0,h*.68);gr.addColorStop(0,T.ext);gr.addColorStop(.22,T.body);gr.addColorStop(.47,T.hi);gr.addColorStop(.53,T.belly);gr.addColorStop(.8,T.belly);gr.addColorStop(1,"#7f8b96");g.fillStyle=gr;g.fill();
@@ -437,33 +449,41 @@ function render3DShark(L,open,T){T=T||TYPES.white;if(T.dr)return renderSharkSp(L
    tail lobes, fin tips (black/white/dark edge), markings (whale-shark spots, cookiecutter collar, lantern glow belly, Greenland mottle), gills, eye.
    Plain canvas paths and gradients only; the 3D light is baked on top by lit3D. */
 function murkSp(c,a){const g=c.getContext("2d");g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation="source-atop";g.fillStyle="rgba(8,22,36,"+a+")";g.fillRect(0,0,c.width,c.height);g.restore();return c}
-function renderSharkSp(L,open,T){const D=T.dr,h0=L*.2,h=h0*(D.bd||1),pad=L*.12,c=mk(L*1.3+pad*2,h0*4.6+pad*2),g=c.getContext("2d");g.translate(c.width/2+L*.05,c.height*.56);g.lineJoin="round";g.lineCap="round";
- const bl=D.body||1,X0=L*.5,XP=X0-L*.86*bl,sn=D.snout,tm=D.tm||.32,ped=D.ped||.2,lw=Math.max(1,L*.006);
- const th=t=>{if(t<tm){const u=t/tm,p=sn==="blunt"||sn==="flat"||sn==="mega"||sn==="nurse"?.36:sn==="round"||sn==="short"?.48:sn==="eel"?.42:sn==="long"?.8:.62;return Math.pow(u,p)}const u=(t-tm)/(1-tm);return 1-Math.pow(u,1.2)*(1-ped)};
+function renderSharkSp(L,open,T){const D=T.dr||T.look,h0=L*.2,h=h0*(D.bd||1),pad=L*.12,c=mk(L*1.3+pad*2,h0*4.6+pad*2),g=c.getContext("2d");g.translate(c.width/2+L*.05,c.height*.56);g.lineJoin="round";g.lineCap="round";
+ const bl=D.body||1,X0=L*.5,XP=X0-L*.86*bl,sn=D.snout,tm=D.tm||.32,ped=D.ped||.2,nose=D.nose||0,hb=D.hb||0,lw=Math.max(1,L*.006),tS=D.tipS||1;
+ const th=t=>{let v;if(t<tm){const u=t/tm,p=sn==="blunt"||sn==="flat"||sn==="mega"||sn==="nurse"||sn==="square"?.36:sn==="round"||sn==="short"?.48:sn==="eel"?.42:sn==="long"?.8:.62;v=nose+(1-nose)*Math.pow(u,p)}else{const u=(t-tm)/(1-tm);v=1-Math.pow(u,1.2)*(1-ped)}return v*(1+hb*Math.max(0,1-t/.5))};
  const tOf=x=>Math.max(0,Math.min(1,(X0-x)/(X0-XP))),yT=x=>-h*.8*th(tOf(x))*(sn==="flat"?Math.max(.6,1-.6*Math.max(0,.15-tOf(x))):1),yB=x=>h*.66*th(tOf(x));
- const body=()=>{g.beginPath();const N=40;g.moveTo(X0,sn==="flat"||sn==="mega"?0:-h*.04);for(let i=1;i<=N;i++){const x=X0+(XP-X0)*i/N;g.lineTo(x,yT(x))}for(let i=N;i>=0;i--){const x=X0+(XP-X0)*i/N;g.lineTo(x,yB(x))}g.closePath()};
+ const body=()=>{g.beginPath();const N=40;g.moveTo(X0,yT(X0));for(let i=1;i<=N;i++){const x=X0+(XP-X0)*i/N;g.lineTo(x,yT(x))}for(let i=N;i>=0;i--){const x=X0+(XP-X0)*i/N;g.lineTo(x,yB(x))}g.closePath()};
  const grad=(x0,y0,x1,y1,a,b)=>{const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,a);q.addColorStop(1,b);return q};
- const tipCol=D.tip==="black"?"#0b0d10":D.tip==="white"?"#f4f6f6":D.tip==="edge"?"#14191e":null;
- const fin=(xb,yb,base,hgt,sweep,dir,c0,c1,tipOn)=>{const ax=xb-sweep*L,ay=yb+dir*hgt*L,bx=xb-base*L,P=new Path2D();P.moveTo(xb,yb);P.quadraticCurveTo(xb-sweep*L*.25,yb+dir*hgt*L*(D.round?.95:.7),ax,ay);P.quadraticCurveTo(bx+base*L*(D.round?.45:.15),yb+dir*hgt*L*(D.round?.6:.35),bx,yb);P.closePath();g.fillStyle=grad(xb,yb,ax,ay,c0,c1);g.fill(P);
-  if(tipOn&&tipCol){g.save();g.clip(P);g.fillStyle=tipCol;g.globalAlpha=D.tip==="edge"?.75:.95;g.beginPath();g.arc(ax,ay,hgt*L*(D.tip==="white"?.42:.36),0,7);g.fill();g.restore()}g.strokeStyle="rgba(4,10,18,.45)";g.lineWidth=lw;g.stroke(P)};
- // far side fins (behind the body)
+ const tipCol=D.tip==="black"?"#07090b":D.tip==="white"?"#fbfcfc":D.tip==="edge"?"#0b0e11":null;
+ const fin=(xb,yb,base,hgt,sweep,dir,c0,c1,tipOn)=>{const ax=xb-sweep*L,ay=yb+dir*hgt*L,bx=xb-base*L,P=new Path2D();
+  if(D.round){/* paddle: a long rounded oval */const len=Math.hypot(ax-xb,ay-yb),cx=(xb+ax)/2,cy=(yb+ay)/2;P.ellipse(cx,cy,len*.58,Math.max(base*L*.3,len*.19),Math.atan2(ay-yb,ax-xb),0,7)}
+  else{P.moveTo(xb,yb);P.quadraticCurveTo(xb-sweep*L*.25,yb+dir*hgt*L*.7,ax,ay);P.quadraticCurveTo(bx+base*L*.15,yb+dir*hgt*L*.35,bx,yb);P.closePath()}
+  g.fillStyle=grad(xb,yb,ax,ay,c0,c1);g.fill(P);
+  if(tipOn&&tipCol&&D.tip!=="edge"){g.save();g.clip(P);g.fillStyle=tipCol;g.beginPath();g.arc(ax,ay,hgt*L*(D.tip==="white"?.5:.42)*tS,0,7);g.fill();g.restore()}g.strokeStyle="rgba(4,10,18,.5)";g.lineWidth=lw;g.stroke(P)};
+ // far side fin (behind the body)
  fin(X0-L*.3,yB(X0-L*.3)*.5,.08,D.pec*.8,D.pec*.75,1,T.ext,"#0a0e12",true);
  // tail (behind the body)
- {const ht=-yT(XP)||h*.12,hb=yB(XP)||h*.1,ul=D.ul,ll=D.ll,ua=D.ua==null?.75:D.ua,ux=XP-ul*L*Math.cos(ua),uy=-ht-ul*L*Math.sin(ua),lx=XP-ll*L*.8,ly=hb+ll*L*.75;
-  g.beginPath();g.moveTo(XP+L*.03,-ht*.9);g.quadraticCurveTo(XP-ul*L*.45*Math.cos(ua),-ht-ul*L*.62*Math.sin(ua),ux,uy);g.quadraticCurveTo(ux+L*.05,uy+ul*L*.3,XP-L*.035,hb*.15);
-  if(ll>.05){g.quadraticCurveTo(lx+L*.03,hb*.6,lx,ly);g.quadraticCurveTo(lx+L*.06,hb+ll*L*.3,XP+L*.03,hb*.9)}else{g.quadraticCurveTo(ux+L*.08,hb*.8,XP+L*.03,hb*.9)}g.closePath();g.fillStyle=grad(0,uy,0,ly,T.ext,T.body);g.fill();g.strokeStyle="rgba(4,10,18,.45)";g.lineWidth=lw;g.stroke();
-  if(D.tip==="edge"){g.save();g.clip();g.strokeStyle="#0d1115";g.lineWidth=L*.02;g.beginPath();g.moveTo(ux,uy);g.quadraticCurveTo(ux+L*.05,uy+ul*L*.3,XP-L*.035,hb*.15);g.lineTo(lx,ly);g.stroke();g.restore()}
-  else if(tipCol){g.save();g.clip();g.fillStyle=tipCol;g.beginPath();g.arc(ux,uy,L*.05,0,7);g.fill();if(ll>.05){g.beginPath();g.arc(lx,ly,L*.04,0,7);g.fill()}g.restore()}}
- // body with countershading
- body();{const q=g.createLinearGradient(0,-h*.85,0,h*.7);q.addColorStop(0,T.ext);q.addColorStop(.25,T.body);q.addColorStop(.46,T.hi);q.addColorStop(.56,T.belly);q.addColorStop(1,D.pat==="glow"?"#05070a":"#8a949c");g.fillStyle=q;g.fill()}
+ {const ht=-yT(XP)||h*.12,hb2=yB(XP)||h*.1,ul=D.ul,ll=D.ll,ua=D.ua==null?.75:D.ua,ux=XP-ul*L*Math.cos(ua),uy=-ht-ul*L*Math.sin(ua),lx=XP-ll*L*.8,ly=hb2+ll*L*.75;const TP=new Path2D();
+  TP.moveTo(XP+L*.03,-ht*.9);TP.quadraticCurveTo(XP-ul*L*.45*Math.cos(ua),-ht-ul*L*.62*Math.sin(ua),ux,uy);TP.quadraticCurveTo(ux+L*.05,uy+ul*L*.3,XP-L*.035,hb2*.15);
+  if(ll>.05){TP.quadraticCurveTo(lx+L*.03,hb2*.6,lx,ly);TP.quadraticCurveTo(lx+L*.06,hb2+ll*L*.3,XP+L*.03,hb2*.9)}else{TP.quadraticCurveTo(ux+L*.08,hb2*.8,XP+L*.03,hb2*.9)}TP.closePath();
+  g.fillStyle=grad(0,uy,0,ly,T.ext,T.body);g.fill(TP);
+  if(D.tip==="edge"){/* grey reef: broad black trailing edge */g.save();g.clip(TP);g.strokeStyle=tipCol;g.lineWidth=L*.065;g.lineCap="butt";g.beginPath();g.moveTo(ux+L*.01,uy-L*.01);g.quadraticCurveTo(ux+L*.05,uy+ul*L*.3,XP-L*.035,hb2*.15);g.lineTo(lx,ly);g.stroke();g.restore()}
+  else if(tipCol){g.save();g.clip(TP);g.fillStyle=tipCol;g.beginPath();g.arc(ux,uy,L*(D.tip==="white"?.075:.085)*tS,0,7);g.fill();if(ll>.05){g.beginPath();g.arc(lx,ly,L*(D.tip==="white"?.06:.07)*tS,0,7);g.fill()}g.restore()}
+  g.strokeStyle="rgba(4,10,18,.5)";g.lineWidth=lw;g.stroke(TP)}
+ // body with countershading (cs = a hard white-belly line like the great white's)
+ body();{const q=g.createLinearGradient(0,-h*.85,0,h*.7);q.addColorStop(0,T.ext);q.addColorStop(.25,T.body);if(D.cs){q.addColorStop(.5,T.body);q.addColorStop(.585,T.body);q.addColorStop(.59,T.belly);q.addColorStop(1,T.belly)}else{q.addColorStop(.46,T.hi);q.addColorStop(.56,T.belly);q.addColorStop(1,D.pat==="glow"?"#05070a":"#8a949c")}g.fillStyle=q;g.fill()}
  g.save();body();g.clip();
+ if(D.cs){g.fillStyle=T.belly;g.beginPath();g.moveTo(X0+L*.03,h*.14);for(let x=.5;x>=-.7;x-=.02)g.lineTo(L*x,h*(.14+(x<-.2?(-.2-x)*.5:0)+Math.sin(x*55)*.03+Math.sin(x*17)*.025));g.lineTo(-L*.75,h*2);g.lineTo(L*.6,h*2);g.closePath();g.fill()}
+ if(D.pat==="bars"){g.fillStyle="rgba(18,20,12,.88)";for(let i=0;i<11;i++){const x=X0-L*.14-i*L*.058,u=i/10,y0=yT(x)-2,hh=h*(.62+.22*Math.sin(i*1.9))*(1.1-.4*u),w0=L*(.017-.004*u);g.beginPath();g.moveTo(x-w0,y0);g.lineTo(x+w0,y0);g.lineTo(x+w0*.5-L*.012,y0+hh);g.lineTo(x-w0*.5-L*.016,y0+hh*.95);g.closePath();g.fill()}
+  g.globalAlpha=.55;for(let i=0;i<10;i++){const x=X0-L*.17-i*L*.058,y0=yT(x)+h*.55;g.beginPath();g.ellipse(x-L*.012,y0+h*(.12+.08*Math.sin(i)),L*.007,h*.13,.2,0,7);g.fill()}g.globalAlpha=1}
  if(D.pat==="spots"){g.fillStyle="rgba(235,242,246,.85)";let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let x=X0-L*.06;x>XP;x-=L*.035)for(let y=-h*.75;y<h*.2;y+=h*.16){const yy=y+(r()-.5)*h*.06;if(yy<yT(x)+h*.04||yy>yB(x)*.4)continue;g.beginPath();g.arc(x+(r()-.5)*L*.01,yy,L*(.006+r()*.004),0,7);g.fill()}
   g.strokeStyle="rgba(225,235,240,.5)";g.lineWidth=L*.006;for(let x=X0-L*.18;x>XP+L*.04;x-=L*.07){g.beginPath();g.moveTo(x,yT(x));g.lineTo(x-L*.01,h*.1);g.stroke()}}
  if(D.ridges){g.strokeStyle="rgba(200,215,225,.35)";g.lineWidth=L*.005;for(let k=0;k<3;k++){g.beginPath();g.moveTo(X0-L*.15,-h*(.55-k*.18));g.quadraticCurveTo(X0-L*.5,-h*(.62-k*.18),XP,-h*(.1-k*.04));g.stroke()}}
- if(D.pat==="collar"){g.fillStyle="rgba(20,12,6,.75)";g.fillRect(X0-L*.3,-h,L*.07,h*2)}
+ if(D.pat==="collar"){g.fillStyle="rgba(16,9,4,.96)";g.fillRect(X0-L*.27,-h,L*.095,h*2)}
  if(D.pat==="glow"){g.fillStyle="rgba(120,220,255,.9)";for(let x=X0-L*.12;x>XP;x-=L*.03)for(let k=0;k<2;k++){g.beginPath();g.arc(x+k*L*.012,yB(x)*(.55+k*.2),L*.005,0,7);g.fill()}}
  if(D.pat==="mottle"){let sd=3;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;g.fillStyle="rgba(30,30,35,.22)";for(let i=0;i<40;i++){const x=X0-r()*L*.85,y=-h*.7+r()*h;g.beginPath();g.ellipse(x,y,L*.012,L*.008,r()*3,0,7);g.fill()}}
- if(D.pat==="glow"||D.pat==="collar"){/* bioluminescent belly */const q=g.createLinearGradient(0,0,0,h*.7);q.addColorStop(0,"rgba(80,200,255,0)");q.addColorStop(1,"rgba(80,200,255,.35)");g.fillStyle=q;g.fillRect(XP,0,X0-XP,h)}
+ if(D.pat==="glow"||D.pat==="collar"){const q=g.createLinearGradient(0,0,0,h*.7);q.addColorStop(0,"rgba(80,200,255,0)");q.addColorStop(1,"rgba(80,200,255,.35)");g.fillStyle=q;g.fillRect(XP,0,X0-XP,h)}
  {const q=g.createRadialGradient(X0-L*.3,-h*.5,0,X0-L*.3,-h*.5,L*.4);q.addColorStop(0,"rgba(255,255,255,.16)");q.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=q;g.fillRect(-L,-h*3,L*2,h*6)}
  g.restore();
  // goblin blade snout
@@ -473,15 +493,19 @@ function renderSharkSp(L,open,T){const D=T.dr,h0=L*.2,h=h0*(D.bd||1),pad=L*.12,c
  if(!D.nod2){const x2=XP+L*.13,s2=D.d2||.35;fin(x2,yT(x2)+h*.03,d1[2]*s2*.8,d1[1]*s2*.6,d1[1]*s2*.4,-1,T.ext,T.body,false)}
  {const xa=XP+L*.1;fin(xa,yB(xa)-h*.03,.05,.035,.03,1,T.body,T.ext,false);const xv=XP+L*.24;fin(xv,yB(xv)-h*.04,.06,.045,.04,1,T.body,T.ext,false)}
  // gills
- const gn=D.gills||5,gx=X0-L*(sn==="eel"?.12:.2);for(let i=0;i<gn;i++){const x=gx-i*L*.025;if(D.frill){g.strokeStyle="rgba(230,170,170,.75)";g.lineWidth=lw*1.4;g.beginPath();g.moveTo(x,yT(x)*.6);for(let k=0;k<6;k++)g.lineTo(x+(k%2?L*.008:-L*.004),yT(x)*.6+(yB(x)-yT(x)*.6)*(k+1)/6);g.stroke()}else{g.strokeStyle="rgba(5,12,20,.5)";g.lineWidth=lw;g.beginPath();g.moveTo(x,yT(x)*.35);g.quadraticCurveTo(x-L*.01,0,x-L*.004,yB(x)*.55);g.stroke()}}
+ const gn=D.gills||5,gx=X0-L*(sn==="eel"?.12:D.hammer?.2:.2);for(let i=0;i<gn;i++){const x=gx-i*L*.025;if(D.frill){g.strokeStyle="rgba(230,170,170,.75)";g.lineWidth=lw*1.4;g.beginPath();g.moveTo(x,yT(x)*.6);for(let k=0;k<6;k++)g.lineTo(x+(k%2?L*.008:-L*.004),yT(x)*.6+(yB(x)-yT(x)*.6)*(k+1)/6);g.stroke()}else{g.strokeStyle="rgba(5,12,20,.5)";g.lineWidth=lw;g.beginPath();g.moveTo(x,yT(x)*.35);g.quadraticCurveTo(x-L*.01,0,x-L*.004,yB(x)*.55);g.stroke()}}
  // near side fin
  {const xp=gx-gn*L*.025+L*.02;fin(xp,yB(xp)*.55,.07,D.pec,D.pec*.9,1,T.body,T.ext,true)}
+ // hammerhead: the wide T head (cephalofoil) seen from a little above, an eye at each end
+ if(D.hammer){const bx=X0-L*.02,HP=new Path2D();HP.moveTo(bx+L*.04,-h*1.55);HP.quadraticCurveTo(bx+L*.16,-h*.4,bx+L*.09,h*.95);HP.lineTo(bx-L*.07,h*.9);HP.quadraticCurveTo(bx-L*.06,-h*.4,bx-L*.08,-h*1.48);HP.closePath();
+  const hg=g.createLinearGradient(bx-L*.06,0,bx+L*.1,0);hg.addColorStop(0,T.body);hg.addColorStop(.5,T.hi);hg.addColorStop(1,T.belly);g.fillStyle=hg;g.fill(HP);g.strokeStyle="rgba(4,12,22,.6)";g.lineWidth=lw;g.stroke(HP);
+  for(const [ex,ey] of [[bx-L*.02,-h*1.4],[bx+L*.045,h*.8]]){g.fillStyle="#05080b";g.beginPath();g.arc(ex,ey,L*.026,0,7);g.fill();g.fillStyle="rgba(255,255,255,.85)";g.beginPath();g.arc(ex+L*.005,ey-L*.005,L*.006,0,7);g.fill()}}
  // eye
- {const es=(D.eye||1)*L*.016,ex=sn==="goblin"?X0-L*.09:sn==="eel"?X0-L*.035:sn==="flat"?X0-L*.06:X0-L*.12,ey=sn==="flat"?-h*.12:-h*.28;g.fillStyle=D.eyeCol||"#05080b";g.beginPath();g.ellipse(ex,ey,es,es*.85,0,0,7);g.fill();if(D.eyeCol&&D.eyeCol!=="#020306"){g.fillStyle="#020304";g.beginPath();g.ellipse(ex,ey,es*.45,es*.7,0,0,7);g.fill()}g.fillStyle="rgba(255,255,255,.85)";g.beginPath();g.arc(ex+es*.3,ey-es*.3,es*.3,0,7);g.fill();
+ else{const es=(D.eye||1)*L*.016,ex=sn==="goblin"?X0-L*.09:sn==="eel"?X0-L*.035:sn==="flat"?X0-L*.06:X0-L*.12,ey=sn==="flat"?-h*.12:-h*.28;g.fillStyle=D.eyeCol||"#05080b";g.beginPath();g.ellipse(ex,ey,es,es*.85,0,0,7);g.fill();if(D.eyeCol&&D.eyeCol!=="#020306"){g.fillStyle="#020304";g.beginPath();g.ellipse(ex,ey,es*.45,es*.7,0,0,7);g.fill()}g.fillStyle="rgba(255,255,255,.85)";g.beginPath();g.arc(ex+es*.3,ey-es*.3,es*.3,0,7);g.fill();
   if(D.parasite){g.fillStyle="#e8e6d8";g.beginPath();g.ellipse(ex+es*.4,ey+es*1.2,es*.35,es*.9,.3,0,7);g.fill()}}
  // snout extras + mouth
  if(sn==="nurse"){g.strokeStyle=T.ext;g.lineWidth=lw*1.5;g.beginPath();g.moveTo(X0-L*.02,h*.12);g.quadraticCurveTo(X0,h*.3,X0-L*.015,h*.36);g.stroke()}
- if(T.filter){const mx=X0-L*(sn==="flat"?.002:.01),my=sn==="flat"?h*.02:h*.06,mw=L*(sn==="mega"?.12:.09),mh=open?h*(sn==="mega"?.34:.26):h*.05;g.fillStyle="#1a0d0e";g.beginPath();g.moveTo(mx,my-mh*.5);g.quadraticCurveTo(mx-mw,my-mh*.4,mx-mw*1.05,my);g.quadraticCurveTo(mx-mw,my+mh*.6,mx,my+mh*.5);g.closePath();g.fill();if(sn==="mega"){g.strokeStyle="rgba(240,240,250,.75)";g.lineWidth=lw*2;g.stroke()}if(open){g.strokeStyle="rgba(200,190,170,.5)";g.lineWidth=lw;for(let i=1;i<5;i++){g.beginPath();g.moveTo(mx-mw*i/5,my-mh*.35);g.lineTo(mx-mw*i/5,my+mh*.35);g.stroke()}}}
+ if(T.filter){const mg=sn==="mega",mx=X0-L*(sn==="flat"?.002:mg?.0:.01),my=sn==="flat"?h*.02:mg?h*.06:h*.06,mw=L*(mg?.19:.09),mh=open?h*(mg?.75:.26):h*(mg?.5:.05);g.fillStyle="#1a0d0e";g.beginPath();g.moveTo(mx,my-mh*.5);g.quadraticCurveTo(mx-mw,my-mh*.45,mx-mw*1.05,my);g.quadraticCurveTo(mx-mw,my+mh*.6,mx,my+mh*.5);g.closePath();g.fill();if(mg){g.strokeStyle="rgba(245,245,252,.85)";g.lineWidth=lw*2.4;g.stroke()}if(open||mg){g.strokeStyle="rgba(200,190,170,.5)";g.lineWidth=lw;for(let i=1;i<5;i++){g.beginPath();g.moveTo(mx-mw*i/5,my-mh*.32);g.lineTo(mx-mw*i/5,my+mh*.32);g.stroke()}}}
  else if(open){const jx=sn==="goblin"?X0+L*.06:sn==="eel"?X0+L*.005:X0-L*.04,jy=sn==="eel"?h*.02:h*.16;g.fillStyle="#1a080a";g.beginPath();g.moveTo(jx,jy-h*.04);g.lineTo(jx-L*.18,jy+h*.06);g.lineTo(jx-L*.04,jy+h*.32);g.closePath();g.fill();g.fillStyle="#d8d0b8";for(let i=0;i<6;i++){const u=i/6,x=jx-L*.02-u*L*.15,y=jy+u*h*.08;g.beginPath();g.moveTo(x,y);g.lineTo(x-L*.01,y+h*.12);g.lineTo(x-L*.02,y);g.closePath();g.fill()}}
  else{g.strokeStyle="rgba(5,12,20,.5)";g.lineWidth=lw;const mx=sn==="eel"?X0:X0-L*.04;g.beginPath();g.moveTo(mx,sn==="eel"?h*.02:h*.25);g.quadraticCurveTo(mx-L*.07,h*.36,mx-L*.16,h*.3);g.stroke()}
  body();g.strokeStyle="rgba(4,12,22,.55)";g.lineWidth=lw;g.stroke();
@@ -692,7 +716,7 @@ let bakeMs=0;function buildSprites(){const tb0=performance.now();
  octoSpr=["#5A2F36","#4a3040"].map(col=>crit(q=>drawOcto(q,FB,col),8));
  starSpr=["#ff8a3d","#ff5f8f","#ffc23d"].map(col=>crit(q=>drawStar(q,FB,col),6));
  {/* b63: one sprite (plus an open-mouth one for hunters) per species. Baked at min(DPR,SHK_RES) then cropped, so 20 species stay light on phone memory */const t0=performance.now(),R=Math.min(DPR,SHK_RES),Lc=SHK_L;sharkMem=0;
-  const bake=(T,open)=>{const r=render3DShark(Lc*R,open,T),c=lit3D(T.dr?murkSp(r,.3):T.name==="Great White"?rivalDark(sharkSkin(r,Lc*R),Lc*R):rivalDark(r,Lc*R),LIT.SHARK_K),t=trim(c),p={width:c.width,height:c.height,L:Lc,R,_t:t};sharkMem+=t.width*t.height*4;return p};
+  const bake=(T,open)=>{const r=render3DShark(Lc*R,open,T),c=lit3D((T.dr||T.look)?murkSp(r,.16):T.name==="Great White"?rivalDark(sharkSkin(r,Lc*R),Lc*R):rivalDark(r,Lc*R),LIT.SHARK_K),t=trim(c),p={width:c.width,height:c.height,L:Lc,R,_t:t};sharkMem+=t.width*t.height*4;return p};
   sharkSpr=SHK.map(k=>{const T=TYPES[k],p=bake(T,false);p.o=T.filter?p:bake(T,true);return p});sharkBakeMs=performance.now()-t0}
  surfSpr=[0,1].map(k=>{const s=60,c=mk(s*1.5*DPR,s*1.1*DPR),q=c.getContext("2d");q.scale(DPR,DPR);q.translate(s*.75,s*.98);drawSurfer(q,s,k);c.wl=.89;return c});
  {const c=mk(240*DPR,290*DPR),q=c.getContext("2d");q.scale(DPR,DPR);q.translate(120,262);drawSailBoat(q);c.wl=262/290;surfSpr[2]=c}
@@ -887,7 +911,8 @@ function wideJaw(c,L){const g=c.getContext("2d"),h=L*.2;g.save();g.setTransform(
  for(let i=0;i<7;i++){const u=i/6.5,x=D[0]-L*.012+(K[0]-D[0])*u,y=D[1]-h*.04+(K[1]-D[1])*u;tooth(x,y,h*(.24-u*.12),L*(.028-u*.01),false)}
  g.restore();return c}
 function frontSize(){return titleLayout().S}
-function buildTitleShark(){const L=Math.min(titleW()*.62,H*.55,330);tSideO=wideJaw(render3DShark(L*DPR,true,TYPES[sType]),L*DPR);tSideC=render3DShark(L*DPR,false,TYPES[sType]);tSideO.L=tSideC.L=L;
+function buildTitleShark(){OLD_ART=true;try{buildTitleShark0()}finally{OLD_ART=false}}
+function buildTitleShark0(){const L=Math.min(titleW()*.62,H*.55,330);tSideO=wideJaw(render3DShark(L*DPR,true,TYPES[sType]),L*DPR);tSideC=render3DShark(L*DPR,false,TYPES[sType]);tSideO.L=tSideC.L=L;
  const S=frontSize();tHeadO=renderFrontShark(S*DPR,true);tHeadC=renderFrontShark(S*DPR,false);tHeadO.S=tHeadC.S=S}/* b50: head-on shark pre-rendered once per title (no per-frame drawing work) */
 function startTitle(){state="title";camY=0;camX=0;T.t=0;T.bitten=false;T.bite=null;T.frags=[];window.__saBite=null;T.torn=false;T.done=false;T.sr=null;T.art=0;T.pose=false;T.rel=null;T.relT=0;T.log=window.__saTitleLog?[]:null;window.__saTitleDone=false;window.__saPose=null;T.lim=0;T.snapped=0;const tw=titleW();title=render3DTitle(tw*DPR);title.dw=tw;show("titleUi");buildTitleShark()}
 /* b51: one layout for the title screen. The head-on shark (whole sprite, fins included) fits in the band between the top edge and the Start button;
@@ -958,7 +983,7 @@ function onBody(f){const c=Math.cos(shark.ang),sn=Math.sin(shark.ang),L=shark.L,
    the kill point sits a little behind the drawn jaw, in the head. It only counts while the b55 body contact also holds, so the kill reach is never longer than in b55.
    It kills when it touches your body (spine capsule, radius MOUTH.YOU x your length). Anywhere else on its body = bump (shove). */
 const MOUTH={SHARK:[.44,.06,.06],OTHER:[.52,.03,.15],YOU:.14};
-function mouthPt(f){const sh=f.kind==="shark",m=sh?MOUTH.SHARK:MOUTH.OTHER,len=f.s*(sh?2.5:1),dir=f.vx<0?-1:1;return [f.x+dir*len*m[0],f.y+len*m[1],len*m[2]]}
+function mouthPt(f){const sh=f.kind==="shark",m=sh?((TYPES[SHK[f.spc]]||{}).mouth||MOUTH.SHARK):MOUTH.OTHER,len=f.s*(sh?2.5:1),dir=f.vx<0?-1:1;return [f.x+dir*len*m[0],f.y+len*m[1],len*m[2]]}
 function mouthHit(f){const [px,py,r]=mouthPt(f),c=Math.cos(shark.ang),sn=Math.sin(shark.ang),L=shark.L,dx=px-shark.x,dy=py-shark.y;let u=dx*c+dy*sn;u=Math.max(-L*BODY.TAIL,Math.min(L*BODY.HEAD,u));const qx=dx-u*c,qy=dy-u*sn,R=r+L*MOUTH.YOU;return qx*qx+qy*qy<R*R}
 function mouth(){const k=shark.L*.48;return [shark.x+Math.cos(shark.ang)*k,shark.y+Math.sin(shark.ang)*k]}
 // v10 item 6: per-fish dodge state machine. f.dg 0 none / 1 wiggle / 2 sideways snap; f.da = turn from the flee line (rad); f.dcd cooldown; f.dn dodges this chase
