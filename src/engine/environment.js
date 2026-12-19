@@ -481,6 +481,103 @@ export function createEnvironment(scene, lights, assetLoader) {
   wakePoints.renderOrder = 3;
   root.add(wakePoints);
 
+  // =========================================================================
+  // 5b. Occasional Large Foreground 3D Parallax Bubbles (WO-SA-B64-V4-B, 1 draw call)
+  //     Drifts upward between camera and z = 0 shark plane (z in [+3.5, +7.5]) every 2-4 s.
+  // =========================================================================
+  const FG_MAX = 14;
+  const fgPos = new Float32Array(FG_MAX * 3);
+  const fgVel = new Float32Array(FG_MAX * 3);
+  const fgLife = new Float32Array(FG_MAX);
+  const fgMaxLife = new Float32Array(FG_MAX);
+  const fgSizeArr = new Float32Array(FG_MAX);
+  const fgAlphaArr = new Float32Array(FG_MAX);
+  const fgPhase = new Float32Array(FG_MAX);
+  for (let i = 0; i < FG_MAX; i++) {
+    fgPos[i * 3 + 1] = 1e6;
+    fgLife[i] = 0;
+    fgSizeArr[i] = 1.0;
+    fgAlphaArr[i] = 0;
+  }
+  const fgGeo = new THREE.BufferGeometry();
+  const fgPosAttr = new THREE.BufferAttribute(fgPos, 3);
+  const fgSizeAttr = new THREE.BufferAttribute(fgSizeArr, 1);
+  const fgAlphaAttr = new THREE.BufferAttribute(fgAlphaArr, 1);
+  fgGeo.setAttribute("position", fgPosAttr);
+  fgGeo.setAttribute("aSize", fgSizeAttr);
+  fgGeo.setAttribute("aAlpha", fgAlphaAttr);
+
+  const fgMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uScale: { value: 640.0 },
+    },
+    vertexShader: `
+      attribute float aSize;
+      attribute float aAlpha;
+      uniform float uScale;
+      varying float vAlpha;
+      void main() {
+        vAlpha = aAlpha;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mvPos;
+        float dist = max(1.0, -mvPos.z);
+        gl_PointSize = clamp((aSize * uScale) / dist, 14.0, 96.0);
+      }
+    `,
+    fragmentShader: `
+      varying float vAlpha;
+      void main() {
+        if (vAlpha <= 0.01) discard;
+        vec2 uv = gl_PointCoord - vec2(0.5);
+        float r = length(uv) * 2.0;
+        if (r > 1.0) discard;
+        float rim = smoothstep(0.68, 0.96, r) * (1.0 - smoothstep(0.95, 1.0, r));
+        float body = (1.0 - r * r) * 0.22;
+        vec2 specUV = uv - vec2(-0.18, -0.18);
+        float spec = exp(-dot(specUV, specUV) * 34.0) * 0.95;
+        vec3 col = mix(vec3(0.68, 0.93, 1.0), vec3(1.0, 1.0, 1.0), clamp(rim * 0.8 + spec, 0.0, 1.0));
+        float outAlpha = clamp(body + rim * 0.78 + spec * 0.85, 0.0, 1.0) * vAlpha;
+        if (outAlpha < 0.02) discard;
+        gl_FragColor = vec4(col, outAlpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+  });
+  const fgPoints = new THREE.Points(fgGeo, fgMat);
+  fgPoints.name = "SA_ForegroundParallaxBubbles";
+  fgPoints.frustumCulled = false;
+  fgPoints.renderOrder = 4;
+  root.add(fgPoints);
+
+  let fgCursor = 0;
+  let fgSpawnTimer = 2.0 + Math.random() * 2.0; // 2-4 s interval
+  let lastKnownBoostFlag = null;
+
+  function spawnForegroundBubble(camX, camY, vSpan, scaleMul = 1.0) {
+    const idx = fgCursor;
+    fgCursor = (fgCursor + 1) % FG_MAX;
+    const o = idx * 3;
+    const hSpan = Math.max(10.0, vSpan * 1.45);
+    const bx = camX + (Math.random() - 0.5) * hSpan * 0.88;
+    const by = Math.min(-0.6, camY - vSpan * 0.56);
+    const bz = 3.5 + Math.random() * 4.0; // strictly z in [+3.5, +7.5] in front of z=0 shark
+    const rise = Math.max(2.2, vSpan * 0.24) * (0.85 + Math.random() * 0.35);
+    fgPos[o + 0] = bx;
+    fgPos[o + 1] = by;
+    fgPos[o + 2] = bz;
+    fgVel[o + 0] = (Math.random() - 0.5) * 0.35;
+    fgVel[o + 1] = rise;
+    fgVel[o + 2] = 0;
+    const maxL = Math.max(3.2, (vSpan * 1.35) / Math.max(1.0, rise));
+    fgLife[idx] = maxL;
+    fgMaxLife[idx] = maxL;
+    fgSizeArr[idx] = Math.max(0.85, vSpan * 0.06) * (0.85 + Math.random() * 0.55) * scaleMul;
+    fgAlphaArr[idx] = 0.05;
+    fgPhase[idx] = Math.random() * Math.PI * 2;
+  }
+
   function spawnWakeBubble(x, y, z, vx, vy, vz, life, worldSize, scaleUnit, boostFlag) {
     const idx = wakeCursor;
     wakeCursor = (wakeCursor + 1) % WAKE_MAX;
@@ -578,26 +675,29 @@ export function createEnvironment(scene, lights, assetLoader) {
     }
   }
 
-  function emitBubbles(x, y, z = 0, count = 4) {
+  function emitBubbles(x, y, z = 0, count = 4, boostHint) {
     if (y >= -0.15) return;
     const dtCall = time - lastEmitCallTime;
+    let instRate = 0;
     if (dtCall > 0.005 && dtCall < 0.6) {
-      const instRate = count / dtCall;
-      emitRateEma = emitRateEma > 0 ? emitRateEma * 0.75 + instRate * 0.25 : instRate;
-      if (emitRateEma > 13.0 || count >= 2) {
-        wakeBoostingUntil = time + 0.22;
-      }
+      instRate = count / dtCall;
+      emitRateEma = emitRateEma > 0 ? emitRateEma * 0.72 + instRate * 0.28 : instRate;
     }
     lastEmitCallTime = time;
-    const boostNow = time <= wakeBoostingUntil;
+    // WO-SA-B64-V4-B: Shark trailing bubbles ONLY during active Boost.
+    const inferredBoost = instRate > 13.0 || emitRateEma > 13.0;
+    const isBoostCall = boostHint === true || (boostHint && boostHint.boost) || lastKnownBoostFlag === true || (lastKnownBoostFlag === null && inferredBoost);
+    if (!isBoostCall) return;
+    if (inferredBoost || boostHint === true) {
+      wakeBoostingUntil = time + 0.18;
+    }
     const lenEst = Math.max(1.2, lastVerticalSpanM * 0.24);
     const dirX = lastSharkFacing;
-    const n = Math.max(1, Math.min(8, Math.round(count * (boostNow ? 1.5 : 1.0) * qualityParticleScale)));
-    // Spawn directly behind the passed tail position so explicit callers also get crisp round wake bubbles
+    const n = Math.max(1, Math.min(8, Math.round(count * 1.5 * qualityParticleScale)));
     for (let i = 0; i < n; i++) {
       const scaleUnit = Math.max(1.2, lenEst, lastVerticalSpanM * 0.22);
-      const backSpd = scaleUnit * (1.15 + Math.random() * 1.05) * (boostNow ? 1.45 : 1.0);
-      const worldSize = scaleUnit * (0.068 + Math.random() * 0.08) * (boostNow ? 1.38 : 1.0);
+      const backSpd = scaleUnit * (1.15 + Math.random() * 1.05) * 1.45;
+      const worldSize = scaleUnit * (0.068 + Math.random() * 0.08) * 1.38;
       spawnWakeBubble(
         x + (Math.random() - 0.5) * scaleUnit * 0.16,
         Math.min(-0.18, y + (Math.random() - 0.5) * scaleUnit * 0.14),
@@ -605,10 +705,10 @@ export function createEnvironment(scene, lights, assetLoader) {
         -dirX * backSpd,
         scaleUnit * (0.06 + Math.random() * 0.16),
         (Math.random() - 0.5) * scaleUnit * 0.14,
-        (boostNow ? 1.65 : 1.45) + Math.random() * 1.0,
+        1.65 + Math.random() * 1.0,
         worldSize,
         scaleUnit,
-        boostNow
+        true
       );
     }
   }
@@ -882,7 +982,17 @@ export function createEnvironment(scene, lights, assetLoader) {
       let sLen = Math.max(1.2, verticalSpanM * 0.24);
       let sDirX = lastSharkFacing;
       let sSpeed = 0;
-      let sBoost = time <= wakeBoostingUntil;
+      const explicitBoostProvided = Boolean(
+        (pState && (pState.boostActive !== undefined || pState.boost !== undefined || pState.isBoosting !== undefined)) ||
+        state.boostActive !== undefined || state.isBoosting !== undefined
+      );
+      let sBoost = explicitBoostProvided
+        ? Boolean((pState && (pState.boostActive || pState.boost || pState.isBoosting)) || state.boostActive || state.isBoosting)
+        : (time <= wakeBoostingUntil);
+      if (explicitBoostProvided) {
+        lastKnownBoostFlag = sBoost;
+        if (!sBoost) wakeBoostingUntil = -1;
+      }
 
       if (pState) {
         sx = pState.x ?? 0;
@@ -894,7 +1004,6 @@ export function createEnvironment(scene, lights, assetLoader) {
         sSpeed = Math.hypot(vxP, vyP);
         if (Math.abs(vxP) > 0.2) sDirX = vxP >= 0 ? 1 : -1;
         else if (pState.facing !== undefined) sDirX = pState.facing < 0 ? -1 : 1;
-        if (pState.boost || pState.boostActive) sBoost = true;
       } else if (cachedPlayerNode && cachedPlayerNode.visible) {
         sx = cachedPlayerNode.position.x;
         sy = cachedPlayerNode.position.y;
@@ -907,7 +1016,6 @@ export function createEnvironment(scene, lights, assetLoader) {
           sSpeed = Math.hypot(dvx, dvy);
           if (Math.abs(dvx) > 0.35) sDirX = dvx >= 0 ? 1 : -1;
         }
-        // Estimate live shark length from node scale (4.5 m default base) clamped against framing
         const nodeLen = Math.max(1.0, (cachedPlayerNode.scale.x || 1.0) * 4.5);
         sLen = Math.max(nodeLen, verticalSpanM * 0.20);
       }
@@ -916,15 +1024,17 @@ export function createEnvironment(scene, lights, assetLoader) {
         lastSharkX = sx;
         lastSharkY = sy;
         lastSharkFacing = sDirX;
-        if (sy < -0.15) {
-          // Normal cruise: ~22 bubbles/sec; Boost: ~48 bubbles/sec (2x+ foamy jet)
-          const rate = (sBoost ? 48.0 : 22.0) * qualityParticleScale;
+        // WO-SA-B64-V4-B: Emit trailing wake bubbles ONLY when actively boosting
+        if (sBoost && sy < -0.15) {
+          const rate = 48.0 * qualityParticleScale;
           wakeEmitAccum += safeDt * rate;
           if (wakeEmitAccum >= 1.0) {
-            const emitCount = Math.min(sBoost ? 6 : 3, Math.floor(wakeEmitAccum));
+            const emitCount = Math.min(6, Math.floor(wakeEmitAccum));
             wakeEmitAccum -= emitCount;
-            emitWakeCluster(sx, sy, sz, sDirX, sLen, sSpeed, sBoost, emitCount);
+            emitWakeCluster(sx, sy, sz, sDirX, sLen, sSpeed, true, emitCount);
           }
+        } else {
+          wakeEmitAccum = 0;
         }
       }
     }
@@ -965,6 +1075,43 @@ export function createEnvironment(scene, lights, assetLoader) {
       wakeAlphaAttr.needsUpdate = true;
       wakeBoostAttr.needsUpdate = true;
     }
+
+    // Advance occasional large foreground 3D parallax bubbles (WO-SA-B64-V4-B)
+    if (!titleMode && camY < 0.8) {
+      fgSpawnTimer -= safeDt;
+      if (fgSpawnTimer <= 0) {
+        fgSpawnTimer = 2.0 + Math.random() * 2.0; // occasional hero foreground bubble every 2-4 s
+        spawnForegroundBubble(camX, camY, verticalSpanM, 1.0);
+        if (Math.random() < 0.3) {
+          spawnForegroundBubble(camX, camY, verticalSpanM, 0.65);
+        }
+      }
+    }
+    let anyFg = false;
+    const fgTopCut = Math.min(-0.15, camY + verticalSpanM * 0.72);
+    for (let i = 0; i < FG_MAX; i++) {
+      if (fgLife[i] <= 0) continue;
+      anyFg = true;
+      fgLife[i] -= safeDt;
+      const o = i * 3;
+      if (fgLife[i] <= 0 || fgPos[o + 1] >= fgTopCut) {
+        fgLife[i] = 0;
+        fgPos[o + 1] = 1e6;
+        fgAlphaArr[i] = 0;
+        continue;
+      }
+      fgPos[o + 0] += (fgVel[o + 0] + Math.sin(time * 2.2 + fgPhase[i]) * 0.45) * safeDt;
+      fgPos[o + 1] += fgVel[o + 1] * safeDt;
+      const lifeT = 1.0 - (fgLife[i] / Math.max(0.01, fgMaxLife[i]));
+      const fadeIn = Math.min(1.0, lifeT * 6.0);
+      const fadeOut = Math.max(0.0, 1.0 - Math.max(0.0, (lifeT - 0.72) / 0.28));
+      fgAlphaArr[i] = fadeIn * fadeOut * 0.64 * (1.0 - airBlend * 0.8);
+    }
+    if (anyFg) {
+      fgPosAttr.needsUpdate = true;
+      fgSizeAttr.needsUpdate = true;
+      fgAlphaAttr.needsUpdate = true;
+    }
   }
 
   function dispose() {
@@ -984,6 +1131,8 @@ export function createEnvironment(scene, lights, assetLoader) {
     burstMat.dispose();
     wakeGeo.dispose();
     wakeMat.dispose();
+    fgGeo.dispose();
+    fgMat.dispose();
     if (bubbleTex) bubbleTex.dispose();
   }
 

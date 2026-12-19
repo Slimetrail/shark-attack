@@ -50,10 +50,41 @@ const DINO_CHASE_FRAC = 0.50;
 const DINO_IDLE_FRAC = 0.43;
 // WO-SA-B64-V3-ADD3 (t2886u): larger deep predators always patrol BELOW the player once past the 96 m safe band.
 const DEEP_BELOW_TOP_M = 96; // Layer 1 (0-96 m) stays the safe band before Level 17
-const DEEP_BELOW_GAP_M = 20;
+// WO-SA-B64-V4-A: new patrol predators spawn below the player in
+// [max(96, playerDepth + 14) .. max(150, playerDepth + 80)] and then swim freely (no 20 m clamp).
+const DEEP_BELOW_SPAWN_GAP_M = 14;
+const DEEP_BELOW_SPAWN_MIN_BOTTOM_M = 150;
+const DEEP_BELOW_SPAWN_BOTTOM_GAP_M = 80;
 const DEEP_BELOW_SPAN_M = 140;
 const DEEP_BELOW_COUNT = 4;
-const DEEP_BELOW_BASE_RATIO = 1.25;
+const DEEP_BELOW_MAX_TOTAL = 8;
+const DEEP_BELOW_MAX_ATTACKERS = 2; // at most 2 below-player patrol members hunt the player at once; the rest keep patrolling below
+// WO-SA-B64-V4-A: chase lasts up to 6.0 s, then a 1.5 s rest; telegraph before closing = 0.25 s.
+const PREDATOR_CHASE_MAX_S = 6.0;
+const PREDATOR_REST_S = 1.5;
+const PREDATOR_TELEGRAPH_S = 0.25;
+// WO-SA-B64-V4-ADD1 (t2901u): deep predator lengthM is a real-world size fixed by DEPTH at spawn,
+// never by player size, and is never rescaled afterwards.
+const DEPTH_TIER_L2_END_M = 160;
+const DEPTH_TIER_L3_END_M = 260;
+function depthTierPredatorLengthM(kind, depthM, r) {
+  let lenM;
+  if (depthM < DEPTH_TIER_L2_END_M) {
+    // 96-160 m: 3.5-9 m sharks & big deep predators; ichthyosaur 8 m
+    lenM = kind === "predator_ichthyosaur" ? 8.0 : 3.5 + r * 5.5;
+  } else if (depthM < DEPTH_TIER_L3_END_M) {
+    // 160-260 m: 10-20 m giant sharks & orcas; plesiosaur 12 m; mosasaur 16 m
+    lenM = 10 + r * 10;
+    if (kind === "predator_plesiosaur") lenM = 12.0;
+    else if (kind === "predator_mosasaur") lenM = 16.0;
+  } else {
+    // 260 m+ endless abyss: grows continuously with depth
+    const baseLenM = 18 + (depthM - 260) * 0.14;
+    const kindMul = kind === "predator_mosasaur" ? 1.08 : kind === "predator_plesiosaur" ? 1.04 : 0.95 + r * 0.15;
+    lenM = baseLenM * kindMul;
+  }
+  return lenM;
+}
 const OCTOPUS_PREY_RUNG = Object.freeze({
   id: "octopus",
   lengthM: 1.2,
@@ -506,29 +537,9 @@ export class GameSimulation {
     if (!lethal) {
       const capFrac = layer === 1 ? PREDATOR_RULES.L1_SIZE_CAP_FRAC : 0.83;
       lenM = pLen * randRange(this._rng, 0.45, capFrac);
-    } else if (layer === 2) {
-      const [rLo, rHi] = post17 ? PREDATOR_RULES.L2_POST17_RATIO : PREDATOR_RULES.L2_PRE17_RATIO;
-      const { dyn } = computeDynamicDeepScale(this.player.hudSize, depthRaw);
-      const mult = post17 ? dyn : 1.0;
-      lenM = pLen * randRange(this._rng, rLo, rHi) * mult;
     } else {
-      const [rLo, rHi] = PREDATOR_RULES.L3_RATIO;
-      const { dyn, depthScale } = computeDynamicDeepScale(this.player.hudSize, depthRaw);
-      const ratio = Math.min(PREDATOR_RULES.L3_CAP_RATIO, randRange(this._rng, rLo, rHi) * depthScale * dyn);
-      lenM = pLen * ratio;
-    }
-
-    // Preserve Phase-2 & Phase-3 deep/apex/prehistoric predator minimum sizing (never in Layer 1)
-    if (kind === "predator_anglerfish") {
-      lenM = Math.max(1.6, lenM);
-    } else if (kind === "predator_orca") {
-      lenM = Math.max(7.5, lenM);
-    } else if (kind === "predator_ichthyosaur") {
-      lenM = Math.max(8.0, lenM);
-    } else if (kind === "predator_plesiosaur") {
-      lenM = Math.max(12.0, lenM);
-    } else if (kind === "predator_mosasaur") {
-      lenM = Math.max(16.0, lenM);
+      // WO-SA-B64-V4-ADD1 (t2901u): lethal deep predators get a real-world length from their spawn DEPTH
+      lenM = depthTierPredatorLengthM(kind, -y, this._rng());
     }
 
     // Strict Layer 1 size clamp safeguard
@@ -1004,19 +1015,23 @@ export class GameSimulation {
       if (this.sharks.some((s) => s.deepBelow)) this.sharks = this.sharks.filter((s) => !s.deepBelow);
       return;
     }
-    const pLen = p.lengthM;
-    const top = Math.max(DEEP_BELOW_TOP_M, pDepth + DEEP_BELOW_GAP_M);
-    const bottom = pDepth + DEEP_BELOW_SPAN_M;
+    const top = Math.max(DEEP_BELOW_TOP_M, pDepth + DEEP_BELOW_SPAWN_GAP_M);
+    const bottom = Math.max(DEEP_BELOW_SPAWN_MIN_BOTTOM_M, pDepth + DEEP_BELOW_SPAWN_BOTTOM_GAP_M);
     const spanX = this.camera.framing.horizontalSpanM;
-    // Drop patrol members that drifted out of the band (e.g. after a chase) or are no longer larger
+    // WO-SA-B64-V4-A: patrol members may swim UP past the player to attack (no upward drop);
+    // only drop members that sank far below the band or drifted far away sideways.
+    // WO-SA-B64-V4-ADD1: members are never dropped for being smaller than a grown player.
     this.sharks = this.sharks.filter((s) => {
       if (!s.deepBelow) return true;
       const d = -s.y;
-      return d >= top - 6 && d <= bottom + 10 && s.lengthM > pLen && Math.abs(s.x - p.x) <= spanX * 1.6;
+      // ...or were left > 100 m above the player after the player dived past them (respawned below).
+      return d >= pDepth - 100 && d <= pDepth + DEEP_BELOW_SPAN_M + 10 && Math.abs(s.x - p.x) <= spanX * 1.6;
     });
-    let have = this.sharks.filter((s) => s.deepBelow).length;
-    const depthBonus = Math.min(1.0, Math.max(0, pDepth - DEEP_BELOW_TOP_M) / 600);
-    while (have < DEEP_BELOW_COUNT) {
+    const patrolAll = this.sharks.filter((s) => s.deepBelow);
+    // Count only members still patrolling below the player; attackers that swam up are replaced below.
+    let have = patrolAll.filter((s) => -s.y >= top - 6).length;
+    let total = patrolAll.length;
+    while (have < DEEP_BELOW_COUNT && total < DEEP_BELOW_MAX_TOTAL) {
       let slotDepth = top + ((have + 0.5) / DEEP_BELOW_COUNT) * (bottom - top) + randRange(this._rng, -4, 4);
       const deep = slotDepth >= 168;
       const roll = this._rng();
@@ -1038,10 +1053,9 @@ export class GameSimulation {
         // 168 m+ : mosasaur, deep dinosaurs, giant deep sharks
         kind = roll < 0.34 ? "predator_mosasaur" : roll < 0.52 ? "predator_plesiosaur" : roll < 0.66 ? "predator_ichthyosaur" : roll < 0.8 ? "predator_orca" : "shark";
       }
-      let lenM = pLen * (DEEP_BELOW_BASE_RATIO + depthBonus) * randRange(this._rng, 1.0, 1.2) * (deep ? 1.1 : 1.0);
-      const minByKind = { predator_ichthyosaur: 8, predator_plesiosaur: 12, predator_mosasaur: 16, predator_orca: 7.5 };
-      if (minByKind[kind]) lenM = Math.max(minByKind[kind], lenM);
-      lenM = Math.max(lenM, pLen * 1.25);
+      // WO-SA-B64-V4-ADD1 (t2901u): real-world length fixed by the spawn DEPTH, not by player size
+      const spawnDepthM = Math.max(top, Math.min(bottom, slotDepth));
+      const lenM = depthTierPredatorLengthM(kind, spawnDepthM, this._rng());
       const radiusM = lenM * 0.22;
       const side = this._rng() < 0.5 ? 1 : -1;
       const isDino = PREHISTORIC_DINO_PREDATORS.has(kind);
@@ -1068,18 +1082,15 @@ export class GameSimulation {
         swimPhase: this._rng() * Math.PI * 2,
       });
       have++;
+      total++;
     }
-    // Keep patrol members scaled above the player as it grows / dives deeper, and inside the band
+    // WO-SA-B64-V4-A / ADD1: no per-frame length rescaling and no upward clamp — once spawned, every
+    // patrol predator keeps its real-world lengthM and may swim up to attack anywhere below Layer 1
+    // (only the Layer 1 leash in _updateAiSharks stops it). Keep only the far-below bound.
     for (const s of this.sharks) {
       if (!s.deepBelow) continue;
-      const floorLen = pLen * (DEEP_BELOW_BASE_RATIO + depthBonus);
-      if (s.lengthM < floorLen) {
-        s.lengthM = floorLen;
-        s.radiusM = s.lengthM * 0.22;
-      }
       const d = -s.y;
-      if (d < top) s.y = -top;
-      if (d > bottom) s.y = -bottom;
+      if (d > pDepth + DEEP_BELOW_SPAN_M) s.y = -(pDepth + DEEP_BELOW_SPAN_M);
     }
   }
 
@@ -1134,7 +1145,18 @@ export class GameSimulation {
     const p = this.player;
     const pTop = this.getPlayerTopSpeedMps();
     const viewH = Math.max(8, this.camera.framing.verticalSpanM);
-    const senseRadius = Math.max(0.55 * viewH, 2.4 * p.lengthM);
+    // WO-SA-B64-V4-A: deep predators visible below detect the player
+    const senseRadius = Math.max(1.35 * viewH, 32, 3.0 * p.lengthM);
+    // WO-SA-B64-V4-A / ADD3: the below-player patrol keeps its role as the natural depth cap —
+    // at most DEEP_BELOW_MAX_ATTACKERS patrol members hunt the player at once; the rest keep
+    // patrolling in the band below (they still bite on contact).
+    const dbAttackers = new Set(
+      this.sharks
+        .filter((q) => q.deepBelow && q.restTimerS <= 0 && !q.filter && q.lengthM >= p.lengthM * PREDATOR_RULES.EAT_REL)
+        .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))
+        .slice(0, DEEP_BELOW_MAX_ATTACKERS)
+        .map((q) => q.id)
+    );
     let anyWarning = false;
 
     for (let i = this.sharks.length - 1; i >= 0; i--) {
@@ -1153,11 +1175,11 @@ export class GameSimulation {
       // Chase logic for lethal predators (never in Layer 1, never during 10s grace)
       const playerInLayer1 = getDepthLayer(this.getDepthRaw(p.y)) === 1;
       let chasingNow = false;
-      if (isLethalNow && !playerInLayer1 && this.timeS >= PREDATOR_RULES.START_GRACE_S && dist <= senseRadius && s.restTimerS <= 0) {
+      if (isLethalNow && !playerInLayer1 && this.timeS >= PREDATOR_RULES.START_GRACE_S && dist <= senseRadius && s.restTimerS <= 0 && (!s.deepBelow || dbAttackers.has(s.id))) {
         anyWarning = true;
         s.telegraphS += dt;
-        // 1.0s telegraph before full chase closing
-        if (s.telegraphS >= 0.4) {
+        // WO-SA-B64-V4-A: brief 0.25 s telegraph before full chase closing
+        if (s.telegraphS >= PREDATOR_TELEGRAPH_S) {
           s.chaseTimerS += dt;
           const [cLo, cHi] = sLayer === 2 ? PREDATOR_RULES.L2_CHASE_SPEED_FRAC : PREDATOR_RULES.L3_CHASE_SPEED_FRAC;
           // WO-SA-B64-V3-ADD2 (t2885u): ichthyosaur / plesiosaur / mosasaur chase at exactly 0.50x the
@@ -1169,9 +1191,9 @@ export class GameSimulation {
           const inv = 1 / Math.max(0.01, dist);
           s.vx += (dx * inv * chaseSpd - s.vx) * clamp(dt * 3.5, 0, 1);
           s.vy += (dy * inv * chaseSpd - s.vy) * clamp(dt * 3.5, 0, 1);
-          if (s.chaseTimerS >= 3.5) {
+          if (s.chaseTimerS >= PREDATOR_CHASE_MAX_S) {
             s.chaseTimerS = 0;
-            s.restTimerS = 3.0;
+            s.restTimerS = PREDATOR_REST_S;
           }
         }
       } else {
@@ -1217,8 +1239,8 @@ export class GameSimulation {
         } else if (isLethalNow && !p.airborne && getDepthLayer(this.getDepthRaw(p.y)) >= 2) {
           // Player eaten by lethal deep predator!
           p.hp = 0;
-          this._endRun("Gulp! Eaten by a larger predator.");
-          return;
+          // WO-SA-B64-V4-A: end the run once, but keep updating the remaining predators this frame
+          if (this.phase === "play") this._endRun("Gulp! Eaten by a larger predator.");
         }
       }
     }
