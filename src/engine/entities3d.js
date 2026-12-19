@@ -3,7 +3,10 @@
  *
  * Guarantees:
  *   - 1:1 visual-to-hitbox scale parity (1 unit = 1 m)
- *   - 5 verified 3D PBR shark archetypes mapped across all 20 playable species
+ *   - 7 verified 3D PBR shark archetypes mapped across all 20 playable species
+ *     (P3B upgrades: shark_white -> shark_great_white, shark_hammerhead, shark_tiger, shark_megalodon)
+ *   - Phase-3 creatures: prey_octopus (tentacle_pulse), predator_ichthyosaur / predator_mosasaur (tail_s_curve),
+ *     predator_plesiosaur (flipper_flap) as 1-draw-call InstancedMesh pools
  *   - Phase-2 Layer 3+ deep/apex predators: predator_anglerfish (cyan emissive esca preserved) & predator_orca
  *   - InstancedMesh pools for schooling prey (<= 60 draw calls on S24 Ultra)
  *   - Vertex-shader swim-tail undulation & jaw chomp (zero CPU skinning)
@@ -14,10 +17,12 @@ import * as THREE from '../../vendor/three/three.module.min.js';
 import { SHARK_SPECIES_BY_KEY, SCALE_LADDER } from '../config/depth-config.js';
 
 export const SPECIES_TO_ARCHETYPE = Object.freeze({
-  // Great White archetype (classic torpedo apex / reef / requiem sharks)
+  // Great White archetype (classic torpedo apex / reef / requiem sharks) - upgraded P3B shark_white.glb
   white: 'shark_great_white',
-  tiger: 'shark_great_white',
+  // Tiger Shark archetype (WO-SA-B64-V2A: upgraded P3B shark_tiger.glb, striped body plan)
+  tiger: 'shark_tiger',
   mako: 'shark_great_white',
+  // Bull keeps the Great White body plan: no shark_bull.glb exists in any pack yet
   bull: 'shark_great_white',
   blacktip: 'shark_great_white',
   reef: 'shark_great_white',
@@ -39,10 +44,14 @@ export const SPECIES_TO_ARCHETYPE = Object.freeze({
   cookie: 'shark_goblin',
   frilled: 'shark_goblin',
   lantern: 'shark_goblin',
+  // Megalodon hero mesh (WO-SA-B64-V2A P3B shark_megalodon.glb). Not one of the 20 playable
+  // species in depth-config.js; aliases let Game Logic / boss spawns address it by key.
+  megalodon: 'shark_megalodon',
+  meg: 'shark_megalodon',
 });
 
 // Exact hero species whose baked PBR albedo stays 100% unmodified (#FFFFFF multiplier)
-const UNMODIFIED_HERO_SPECIES = new Set(['white', 'hammer', 'thresher', 'whale', 'goblin']);
+const UNMODIFIED_HERO_SPECIES = new Set(['white', 'hammer', 'thresher', 'whale', 'goblin', 'tiger', 'megalodon', 'meg']);
 
 const ARCHETYPE_KEYS = [
   'shark_great_white',
@@ -50,6 +59,9 @@ const ARCHETYPE_KEYS = [
   'shark_thresher',
   'shark_whale',
   'shark_goblin',
+  // WO-SA-B64-V2A upgraded hero sharks (assets-v2/models-p3-sharks/)
+  'shark_tiger',
+  'shark_megalodon',
 ];
 
 const _mat4 = new THREE.Matrix4();
@@ -74,7 +86,7 @@ export const SWIM_MODES = Object.freeze({
   TENTACLE_PULSE: 'tentacle_pulse',
 });
 
-// Creature kind / pool -> swim mode (ready hooks for future ichthyosaur / mosasaur / plesiosaur / octopus GLBs)
+// Creature kind / pool -> swim mode (Phase-3 GLBs wired in WO-SA-B64-V2A)
 export const SWIM_MODE_BY_KIND = Object.freeze({
   player_shark: 'tail_s_curve',
   enemy_shark: 'tail_s_curve',
@@ -89,6 +101,10 @@ export const SWIM_MODE_BY_KIND = Object.freeze({
   plesiosaur: 'flipper_flap',
   deep_critter: 'tentacle_pulse',
   octopus: 'tentacle_pulse',
+  prey_octopus: 'tentacle_pulse',
+  predator_ichthyosaur: 'tail_s_curve',
+  predator_mosasaur: 'tail_s_curve',
+  predator_plesiosaur: 'flipper_flap',
 });
 
 const INST_PHASE_GLSL = `
@@ -280,6 +296,12 @@ export function createEntities3D(scene, assetLoader) {
     { key: 'prey_tuna', max: 24, defaultLenM: SCALE_LADDER.tuna, swimSpeed: 7.5, swimAmp: 0.11 },
     { key: 'prey_turtle', max: 16, defaultLenM: SCALE_LADDER.turtle, swimSpeed: 3.6, swimAmp: 0.05 },
     { key: 'plankton', max: 48, defaultLenM: 0.16, swimSpeed: 2.0, swimAmp: 0.04, procedural: true },
+    // WO-SA-B64-V2A Phase-3 creatures: 1 draw call per species, gl_InstanceID phase desync,
+    // smooth 3D yaw turning via the per-entity heading Map (same path as every swimming NPC).
+    { key: 'prey_octopus', max: 12, defaultLenM: 1.2, swimSpeed: 3.2, swimAmp: 0.12, procKind: 'octopus', procLenM: 1.2 },
+    { key: 'predator_ichthyosaur', max: 6, defaultLenM: 8.0, swimSpeed: 5.2, swimAmp: 0.11 },
+    { key: 'predator_plesiosaur', max: 4, defaultLenM: 12.0, swimSpeed: 3.4, swimAmp: 0.07 },
+    { key: 'predator_mosasaur', max: 4, defaultLenM: 16.0, swimSpeed: 4.4, swimAmp: 0.12 },
   ];
 
   // Pooled individual objects (enemy sharks, Phase-2 deep/apex predators, swimmers, surfers, vessels)
@@ -363,9 +385,11 @@ export function createEntities3D(scene, assetLoader) {
   }
 
   function applySpeciesLook(speciesKey) {
+    // Non-species hero aliases (e.g. 'megalodon' / 'meg') resolve straight to their archetype
+    const aliasArch = !SHARK_SPECIES_BY_KEY[speciesKey] ? SPECIES_TO_ARCHETYPE[speciesKey] : null;
     const sp = SHARK_SPECIES_BY_KEY[speciesKey] || SHARK_SPECIES_BY_KEY.white;
-    currentSpeciesKey = sp.key;
-    const archKey = SPECIES_TO_ARCHETYPE[sp.key] || 'shark_great_white';
+    currentSpeciesKey = aliasArch ? speciesKey : sp.key;
+    const archKey = aliasArch || SPECIES_TO_ARCHETYPE[sp.key] || 'shark_great_white';
     const slot = playerArchetypes[archKey] || playerArchetypes.shark_great_white;
 
     for (const k of Object.keys(playerArchetypes)) {
@@ -374,7 +398,7 @@ export function createEntities3D(scene, assetLoader) {
     activePlayerSlot = slot;
 
     if (slot && slot.material) {
-      if (UNMODIFIED_HERO_SPECIES.has(sp.key)) {
+      if (UNMODIFIED_HERO_SPECIES.has(currentSpeciesKey)) {
         slot.material.color.set('#FFFFFF');
       } else {
         slot.material.color.set(sp.colors.hi || sp.colors.body).lerp(new THREE.Color('#FFFFFF'), 0.28);
@@ -428,6 +452,16 @@ export function createEntities3D(scene, assetLoader) {
         geo = tpl.geometry;
         mat = (Array.isArray(tpl.material) ? tpl.material[0] : tpl.material).clone();
         baseLenM = tpl.lengthM;
+      } else if (cfg.procKind) {
+        // Lit procedural fallback shaped for this creature (e.g. octopus), never a bare blob
+        const fb = assetLoader.createProceduralFallback(cfg.procKind, 'white');
+        let fm = null;
+        fb.group.updateMatrixWorld(true);
+        fb.group.traverse((o) => { if (!fm && o.isMesh) fm = o; });
+        geo = fm.geometry.clone();
+        geo.applyMatrix4(fm.matrixWorld);
+        mat = (Array.isArray(fm.material) ? fm.material[0] : fm.material).clone();
+        baseLenM = cfg.procLenM || fb.lengthM;
       } else {
         geo = new THREE.IcosahedronGeometry(cfg.defaultLenM * 0.5, 0);
         mat = new THREE.MeshStandardMaterial({
@@ -600,15 +634,18 @@ export function createEntities3D(scene, assetLoader) {
     if (raw === 'tanker' || raw === 'oil_tanker' || raw === 'vessel_tanker') {
       return { mode: 'pool', pool: 'vessel_tanker', defaultLen: SCALE_LADDER.oil_tanker, waterline: true };
     }
-    if (raw === 'octopus') {
-      return { mode: 'pool', pool: 'deep_critter', defaultLen: 1.6 };
+    // WO-SA-B64-V2A: Phase-3 creatures use their own GLB instanced pools
+    if (raw === 'octopus' || raw === 'prey_octopus') {
+      return { mode: 'inst', pool: 'prey_octopus', defaultLen: 1.2 };
     }
-    // Ready hooks (V1C-2): future marine-reptile GLBs reuse the matching swim pool/mode
-    if (raw === 'ichthyosaur' || raw === 'mosasaur') {
-      return { mode: 'pool', pool: 'enemy_shark', defaultLen: raw === 'mosasaur' ? 10.0 : 3.0 };
+    if (raw === 'ichthyosaur' || raw === 'predator_ichthyosaur') {
+      return { mode: 'inst', pool: 'predator_ichthyosaur', defaultLen: 8.0 };
     }
-    if (raw === 'plesiosaur') {
-      return { mode: 'inst', pool: 'prey_turtle', defaultLen: SCALE_LADDER.turtle };
+    if (raw === 'plesiosaur' || raw === 'predator_plesiosaur') {
+      return { mode: 'inst', pool: 'predator_plesiosaur', defaultLen: 12.0 };
+    }
+    if (raw === 'mosasaur' || raw === 'predator_mosasaur') {
+      return { mode: 'inst', pool: 'predator_mosasaur', defaultLen: 16.0 };
     }
     return { mode: 'inst', pool: 'prey_school_fish', defaultLen: SCALE_LADDER.small_fish };
   }

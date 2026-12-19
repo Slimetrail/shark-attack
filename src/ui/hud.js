@@ -146,7 +146,9 @@ export class HudView {
     if (e.boostBtn) {
       const pct = Math.round((hud.boostFrac ?? 1) * 100);
       e.boostBtn.style.setProperty("--p", `${pct}%`);
-      e.boostBtn.classList.toggle("on", Boolean(hud.boostActive));
+      const boostOn = Boolean(hud.boostActive);
+      e.boostBtn.classList.toggle("on", boostOn);
+      e.boostBtn.classList.toggle("active", boostOn);
       e.boostBtn.classList.toggle("breach", breachHeld);
       e.boostBtn.classList.toggle("cd", !hud.boostReady && !hud.boostActive);
       if (e.boostText) {

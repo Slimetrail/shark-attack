@@ -33,6 +33,152 @@ const FALLBACK_MODEL_FILES = [
   { filename: 'vessel_tanker.glb', target_length_m: 300.0, waterline: true },
 ];
 
+// WO-SA-B64-V2A-2: Static inline descriptors for Phase-3 creatures (zero runtime manifest fetch in dist/).
+const PHASE3_MODEL_FILES = [
+  {
+    filename: 'prey_octopus.glb',
+    forward_axis: '+X',
+    target_length_m: 1.2,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      lateral_undulation_axis: 'Z',
+      zones: [
+        { zone: 'mantle', x_range_m: [0.0645, 0.6] },
+        { zone: 'tentacles', x_range_m: [-0.5976, 0.1229] },
+      ],
+    },
+    tri_count: 3664,
+  },
+  {
+    filename: 'predator_ichthyosaur.glb',
+    forward_axis: '+X',
+    target_length_m: 8.0,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      lateral_undulation_axis: 'Z',
+      zones: [
+        { zone: 'head_rostrum', x_range_m: [1.9551, 4.0] },
+        { zone: 'body_trunk', x_range_m: [-0.788, 1.9551] },
+        { zone: 'tail_and_fluke', x_range_m: [-4.0, -0.788] },
+      ],
+    },
+    tri_count: 3024,
+  },
+  {
+    filename: 'predator_plesiosaur.glb',
+    forward_axis: '+X',
+    target_length_m: 12.0,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      lateral_undulation_axis: 'Z',
+      zones: [
+        { zone: 'head', x_range_m: [5.3206, 6.0] },
+        { zone: 'neck', x_range_m: [0.6545, 5.2007] },
+        { zone: 'torso', x_range_m: [-2.8426, 0.4546] },
+        { zone: 'tail', x_range_m: [-5.99, -3.0924] },
+        { zone: 'fore_flippers', x_range_m: [-0.8316, 0.5861] },
+        { zone: 'hind_flippers', x_range_m: [-3.2074, -1.8435] },
+      ],
+    },
+    tri_count: 2824,
+  },
+  {
+    filename: 'predator_mosasaur.glb',
+    forward_axis: '+X',
+    target_length_m: 16.0,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      lateral_undulation_axis: 'Z',
+      zones: [
+        { zone: 'head_jaws', x_range_m: [5.5, 8.0] },
+        { zone: 'body_trunk', x_range_m: [0.35, 5.15] },
+        { zone: 'tail_and_fluke', x_range_m: [-8.0, -0.1] },
+      ],
+    },
+    tri_count: 3040,
+  },
+];
+
+// WO-SA-B64-V2A-2: Static inline descriptors for Phase-3B upgraded hero sharks (zero runtime manifest fetch in dist/).
+const PHASE3_SHARK_MODEL_FILES = [
+  {
+    filename: 'shark_white.glb',
+    forward_axis: '+X',
+    target_length_m: 4.5,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      lateral_undulation_axis: 'Z',
+      zones: [
+        { zone: 'head_snout', x_range_m: [1.3511, 2.25] },
+        { zone: 'body_trunk', x_range_m: [-0.4468, 1.2612] },
+        { zone: 'tail_and_fluke', x_range_m: [-2.25, -0.5367] },
+      ],
+    },
+    tri_count: 3488,
+  },
+  {
+    filename: 'shark_hammerhead.glb',
+    forward_axis: '+X',
+    target_length_m: 4.0,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      lateral_undulation_axis: 'Z',
+      zones: [
+        { zone: 'head_snout', x_range_m: [1.2435, 1.998] },
+        { zone: 'body_trunk', x_range_m: [-0.2655, 1.1681] },
+        { zone: 'tail_and_fluke', x_range_m: [-2.0, -0.3409] },
+      ],
+    },
+    tri_count: 3872,
+  },
+  {
+    filename: 'shark_tiger.glb',
+    forward_axis: '+X',
+    target_length_m: 4.2,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      lateral_undulation_axis: 'Z',
+      zones: [
+        { zone: 'head_snout', x_range_m: [1.2979, 2.1] },
+        { zone: 'body_trunk', x_range_m: [-0.3062, 1.2177] },
+        { zone: 'tail_and_fluke', x_range_m: [-2.1, -0.3864] },
+      ],
+    },
+    tri_count: 3476,
+  },
+  {
+    filename: 'shark_megalodon.glb',
+    forward_axis: '+X',
+    target_length_m: 18.0,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      lateral_undulation_axis: 'Z',
+      zones: [
+        { zone: 'head_snout', x_range_m: [5.4606, 9.0] },
+        { zone: 'body_trunk', x_range_m: [-1.6182, 5.1067] },
+        { zone: 'tail_and_fluke', x_range_m: [-9.0, -1.9721] },
+      ],
+    },
+    tri_count: 3512,
+  },
+];
+
 function stripExt(filename) {
   return String(filename || '').replace(/\.glb$/i, '');
 }
@@ -46,10 +192,25 @@ function joinUrl(base, rel) {
 /**
  * Normalize a loaded GLTF scene to 1 unit = 1 m, nose +X, Y-up, and extract primary mesh/geometry/material.
  */
+// WO-SA-B64-V2A: rotate a loaded scene so its authored nose axis ends up +X (Y stays up).
+// All current packs author +X, so this is a no-op for them; it guards future -X / +-Z packs.
+const FORWARD_TO_PLUS_X_YAW = { '+X': 0, '-X': Math.PI, '+Z': -Math.PI / 2, '-Z': Math.PI / 2 };
+
+function alignForwardToPlusX(root, forwardAxis) {
+  const fa = String(forwardAxis || '+X').trim().toUpperCase().replace(/^X$/, '+X').replace(/^Z$/, '+Z');
+  const yaw = FORWARD_TO_PLUS_X_YAW[fa] ?? 0;
+  if (yaw !== 0) {
+    root.rotation.y += yaw;
+    root.updateMatrixWorld(true);
+  }
+  return fa;
+}
+
 function normalizeModelTemplate(gltfScene, entry) {
   const key = stripExt(entry.filename);
   const root = gltfScene;
   root.name = `TPL_${key}`;
+  const forwardAxis = alignForwardToPlusX(root, entry.forward_axis);
 
   // Measure raw bounds
   const box = new THREE.Box3().setFromObject(root);
@@ -104,7 +265,9 @@ function normalizeModelTemplate(gltfScene, entry) {
     size: size.clone(),
     waterline: isWaterline,
     swimUndulationReady: Boolean(entry.swim_undulation_ready),
+    swimAnimation: entry.swim_animation || null,
     triCount: Math.round(triCount),
+    forwardAxis,
   };
 }
 
@@ -233,6 +396,8 @@ export function createAssetLoader(opts = {}) {
   const assetBase = opts.assetBase ?? 'assets-v2';
   const modelsBase = opts.modelsBase ?? joinUrl(assetBase, 'models');
   const modelsP2Base = opts.modelsP2Base ?? joinUrl(assetBase, 'models-p2');
+  const modelsP3Base = opts.modelsP3Base ?? joinUrl(assetBase, 'models-p3');
+  const modelsP3SharksBase = opts.modelsP3SharksBase ?? joinUrl(assetBase, 'models-p3-sharks');
   const envBase = opts.envBase ?? joinUrl(assetBase, 'env');
   const uiBase = opts.uiBase ?? joinUrl(assetBase, 'ui');
 
@@ -242,6 +407,8 @@ export function createAssetLoader(opts = {}) {
   const state = {
     manifest: null,
     manifestP2: null,
+    manifestP3: null,
+    manifestP3Sharks: null,
     zones: null,
     models: Object.create(null),
     textures: Object.create(null),
@@ -331,9 +498,31 @@ export function createAssetLoader(opts = {}) {
       }
     }
 
+    // Phase-3 creature pack (static inline descriptors — zero runtime manifest fetch in dist/)
+    const p3Entries = [];
+    if (opts.loadPhase3 !== false) {
+      state.manifestP3 = { assets: PHASE3_MODEL_FILES };
+      for (const item of PHASE3_MODEL_FILES) {
+        p3Entries.push({ entry: item, base: modelsP3Base, pack: 'p3' });
+      }
+    }
+
+    // Phase-3B upgraded hero shark pack (static inline descriptors — zero runtime manifest fetch in dist/)
+    const p3SharkEntries = [];
+    if (opts.loadPhase3Sharks !== false) {
+      state.manifestP3Sharks = { assets: PHASE3_SHARK_MODEL_FILES };
+      for (const item of PHASE3_SHARK_MODEL_FILES) {
+        p3SharkEntries.push({ entry: item, base: modelsP3SharksBase, pack: 'p3s' });
+      }
+    }
+
+    // Job order = override priority: later packs win when two packs share a filename key
+    // (e.g. models-p3-sharks/shark_hammerhead.glb upgrades models-p2/shark_hammerhead.glb).
     const modelJobs = [
-      ...manifestAssets.map((entry) => ({ entry, base: modelsBase })),
-      ...extraEntries,
+      ...manifestAssets.map((entry) => ({ entry, base: modelsBase, pack: 'p1' })),
+      ...extraEntries.map((j) => ({ ...j, pack: j.pack || 'p2' })),
+      ...p3Entries,
+      ...p3SharkEntries,
     ];
     const total = modelJobs.length + DEFAULT_ENV_TEXTURES.length + 1;
     let done = 0;
@@ -346,13 +535,15 @@ export function createAssetLoader(opts = {}) {
 
     // 2. Load all GLBs in parallel
     let glbsLoaded = 0;
+    const results = new Array(modelJobs.length).fill(null);
     await Promise.all(
-      modelJobs.map(async ({ entry, base }) => {
+      modelJobs.map(async ({ entry, base, pack }, idx) => {
         const url = joinUrl(base, entry.filename);
         try {
           const gltf = await loadGLB(url);
           const tpl = normalizeModelTemplate(gltf.scene, entry);
-          state.models[tpl.key] = tpl;
+          tpl.pack = pack;
+          results[idx] = tpl;
           glbsLoaded += 1;
         } catch (err) {
           errors.push(`GLB ${entry.filename}: ${err.message}`);
@@ -361,6 +552,23 @@ export function createAssetLoader(opts = {}) {
         }
       })
     );
+
+    // Register in deterministic job order (independent of network completion order),
+    // so an upgraded pack always replaces the older mesh with the same key.
+    for (const tpl of results) {
+      if (tpl) state.models[tpl.key] = tpl;
+    }
+
+    // WO-SA-B64-V2A hero upgrade: shark_white.glb is the new Great White archetype
+    // (Title Stage + player). The Phase-1 template stays reachable as shark_great_white_p1.
+    const upgradedWhite = results.find((t) => t && t.pack === 'p3s' && t.key === 'shark_white');
+    if (upgradedWhite) {
+      if (state.models.shark_great_white && state.models.shark_great_white !== upgradedWhite) {
+        state.models.shark_great_white_p1 = state.models.shark_great_white;
+      }
+      state.models.shark_great_white = upgradedWhite;
+    }
+    // A future shark_bull.glb listed in the hero manifest would register as 'shark_bull' by filename (no speculative fetch).
 
     // 3. Load all 7 env textures in parallel
     let texturesLoaded = 0;
@@ -406,6 +614,9 @@ export function createAssetLoader(opts = {}) {
       titleTexture: state.titleTexture,
       manifest: state.manifest,
       manifestP2: state.manifestP2,
+      manifestP3: state.manifestP3,
+      manifestP3Sharks: state.manifestP3Sharks,
+      modelKeys: Object.keys(state.models),
     };
   }
 

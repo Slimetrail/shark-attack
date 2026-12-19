@@ -24,9 +24,11 @@ import { getMode, getHuntStage, evaluateHuntStage } from "./modes.js";
 const DEPTH_M_PER_H = UNIT_SCALE.depthMPerScreenHeight; // 60 m per 1.0 depthRaw
 // WO-SA-B64-V1A-3 (t2856u): locked solid ocean floor Y shared with Engine Architecture (-141.0 m).
 export const SEABED_FLOOR_Y = -(DEPTH_M_PER_H * 2.35);
-const BOOST_MULT = 2.2;
-const BOOST_DURATION_S = 1.2;
-const BOOST_COOLDOWN_S = 4.0;
+const BOOST_MULT = 1.85;
+const BOOST_TAP_BURST_S = 0.45;
+const BOOST_DRAIN_PER_S = 0.36;
+const BOOST_REGEN_PER_S = 0.32;
+const BOOST_DEPLETE_LOCK_S = 0.35;
 const STEER_VK = 0.45;
 const STEER_VDEAD = 0.10;
 const LAUNCH_MIN_UP_SIN = 0.35; // upward velocity sin > 0.35 (world +Y is up)
@@ -35,7 +37,24 @@ const LAUNCH_MIN_POWER = 0.22;
 // WO-SA-B64-V1A (t2849u): target active prey near the camera per layer (instanced pools allow
 // prey_school_fish 64 + prey_tuna 24 + prey_turtle 16 + plankton 48 = 152).
 export const PREY_TARGET_BY_LAYER = Object.freeze({ 1: 32, 2: 24, 3: 18 });
-const PREY_POOL_CAPS = Object.freeze({ prey_school_fish: 64, prey_tuna: 24, prey_turtle: 16, plankton: 48 });
+const PREY_POOL_CAPS = Object.freeze({ prey_school_fish: 64, prey_tuna: 24, prey_turtle: 16, prey_octopus: 12, plankton: 48 });
+const OCTOPUS_PREY_RUNG = Object.freeze({
+  id: "octopus",
+  lengthM: 1.2,
+  collisionRadiusM: 0.32,
+  eatThresholdM: 1.35,
+  growthPts: 2.5,
+  points: 4,
+  layer: "1-2",
+  asset: "prey_octopus",
+});
+const DEEP_SPECIAL_PREDATORS = new Set([
+  "predator_anglerfish",
+  "predator_orca",
+  "predator_ichthyosaur",
+  "predator_plesiosaur",
+  "predator_mosasaur",
+]);
 const VESSEL_POOL_CAPS = Object.freeze({ surfer: 6, swimmer: 6, sailboat: 4, large_ship: 3, tanker: 2 });
 const SURFACE_TARGET_CRAFT = 5;
 // Cargo / tanker become visible iconic surface targets well before they are edible.
@@ -147,6 +166,10 @@ export class GameSimulation {
       radiusM: startLenM * 0.22,
       hp: 100,
       maxHp: 100,
+      boostStamina: 1.0,
+      boostLockS: 0,
+      boostTapS: 0,
+      boostActive: false,
       boostActiveS: 0,
       boostCooldownS: 0,
       biteCooldownS: 0,
@@ -245,7 +268,16 @@ export class GameSimulation {
       this._spawnPreyAt(tx, ty, 1, "turtle");
     }
 
-    const target = PREY_TARGET_BY_LAYER[1] - startingTurtles;
+    // WO-SA-B64-V2B (M-792438): guarantee 3 octopuses visibly inside the starting viewport at t = 0s.
+    const startingOctopuses = 3;
+    for (let o = 0; o < startingOctopuses; o++) {
+      const frac = (o + 0.5) / startingOctopuses;
+      const ox = px + (frac * 2 - 1) * (halfW * 0.78);
+      const oy = clamp(botY + (0.2 + ((o * 0.37) % 0.55)) * (topY - botY), botY, topY);
+      this._spawnPreyAt(ox, oy, 1, "octopus");
+    }
+
+    const target = PREY_TARGET_BY_LAYER[1] - startingTurtles - startingOctopuses;
     const schoolCount = 6;
     for (let i = 0; i < target; i++) {
       const school = i % schoolCount;
@@ -264,33 +296,39 @@ export class GameSimulation {
     this._spawnSurfaceVessel(px - spanX * 0.02, "swimmer");
   }
 
+  _getPreyRungById(id) {
+    if (id === "octopus") return OCTOPUS_PREY_RUNG;
+    return SCALE_LADDER.byId[id] || SCALE_LADDER.byId.small_fish;
+  }
+
   _pickPreyRungForLayer(layer) {
     if (layer === 1) {
-      // Sea turtles active in Layer 1 for every shark size (L1 size clamp keeps them safe & edible)
-      const pool = ["plankton", "small_fish", "medium_fish", "turtle"];
+      // Sea turtles & octopuses active in Layer 1 for every shark size (L1 size clamp keeps them safe & edible)
+      const pool = ["plankton", "small_fish", "medium_fish", "turtle", "octopus"];
       const id = pool[Math.floor(this._rng() * pool.length)];
-      return SCALE_LADDER.byId[id];
+      return this._getPreyRungById(id);
     }
     if (layer === 2) {
-      const pool = ["medium_fish", "turtle", "large_fish", "tuna", "turtle"];
+      const pool = ["medium_fish", "turtle", "octopus", "large_fish", "tuna", "turtle"];
       const id = pool[Math.floor(this._rng() * pool.length)];
-      return SCALE_LADDER.byId[id];
+      return this._getPreyRungById(id);
     }
     const pool = ["large_fish", "tuna"];
     const id = pool[Math.floor(this._rng() * pool.length)];
-    return SCALE_LADDER.byId[id];
+    return this._getPreyRungById(id);
   }
 
   _preyPoolKey(rungId) {
     if (rungId === "plankton") return "plankton";
     if (rungId === "tuna" || rungId === "large_fish") return "prey_tuna";
     if (rungId === "turtle") return "prey_turtle";
+    if (rungId === "octopus") return "prey_octopus";
     return "prey_school_fish";
   }
 
   _spawnPreyAt(x, y, layer, forcedRungId = null) {
-    let rung = forcedRungId && SCALE_LADDER.byId[forcedRungId]
-      ? SCALE_LADDER.byId[forcedRungId]
+    let rung = forcedRungId
+      ? this._getPreyRungById(forcedRungId)
       : this._pickPreyRungForLayer(layer);
     y = Math.max(SEABED_FLOOR_Y + 1.0, y);
     // Respect entities3d.js instanced pool maxes (overflow would silently drop meshes)
@@ -318,6 +356,7 @@ export class GameSimulation {
       kind: "prey",
       rungId: rung.id,
       asset: rung.asset || "prey_school_fish",
+      modelKey: rung.asset || "prey_school_fish",
       x,
       y,
       vx: dir * speed,
@@ -383,19 +422,51 @@ export class GameSimulation {
       }
     }
 
+    const hudSize = this.player.hudSize;
+    const canIchthyo = hudSize >= 5 || pLen >= 6;
+    const canPlesio = hudSize >= 8 || pLen >= 10;
+    const canMosa = hudSize >= 11 || pLen >= 15;
+
     let kind = "shark";
-    if (layer >= 3) {
+    if (layer === 2 && lethal) {
+      const ichthyoCount = this.sharks.filter((s) => s.kind === "predator_ichthyosaur").length;
+      const plesioCount = this.sharks.filter((s) => s.kind === "predator_plesiosaur").length;
+      if (canPlesio && plesioCount === 0 && this._rng() < 0.55) {
+        kind = "predator_plesiosaur";
+      } else if (canIchthyo && ichthyoCount === 0) {
+        kind = "predator_ichthyosaur";
+      } else if (canPlesio && plesioCount < 2 && this._rng() < 0.35) {
+        kind = "predator_plesiosaur";
+      } else if (canIchthyo && ichthyoCount < 2 && this._rng() < 0.5) {
+        kind = "predator_ichthyosaur";
+      }
+    } else if (layer >= 3) {
       const anglerCount = this.sharks.filter((s) => s.kind === "predator_anglerfish").length;
       const orcaCount = this.sharks.filter((s) => s.kind === "predator_orca").length;
+      const ichthyoCount = this.sharks.filter((s) => s.kind === "predator_ichthyosaur").length;
+      const plesioCount = this.sharks.filter((s) => s.kind === "predator_plesiosaur").length;
+      const mosaCount = this.sharks.filter((s) => s.kind === "predator_mosasaur").length;
       if (anglerCount === 0) {
         kind = "predator_anglerfish";
       } else if (orcaCount === 0) {
         kind = "predator_orca";
+      } else if (canMosa && mosaCount === 0) {
+        kind = "predator_mosasaur";
+      } else if (canPlesio && plesioCount === 0) {
+        kind = "predator_plesiosaur";
+      } else if (canIchthyo && ichthyoCount === 0) {
+        kind = "predator_ichthyosaur";
       } else {
         const roll = this._rng();
-        if (roll < 0.38 && anglerCount < 4) {
+        if (canMosa && mosaCount < 2 && roll < 0.22) {
+          kind = "predator_mosasaur";
+        } else if (canPlesio && plesioCount < 2 && roll < 0.40) {
+          kind = "predator_plesiosaur";
+        } else if (canIchthyo && ichthyoCount < 2 && roll < 0.58) {
+          kind = "predator_ichthyosaur";
+        } else if (roll < 0.76 && anglerCount < 4) {
           kind = "predator_anglerfish";
-        } else if (roll < 0.72 && orcaCount < 3) {
+        } else if (roll < 0.90 && orcaCount < 3) {
           kind = "predator_orca";
         } else {
           kind = "shark";
@@ -426,11 +497,17 @@ export class GameSimulation {
       lenM = pLen * ratio;
     }
 
-    // Preserve Phase-2 Layer 3+ deep/apex predator minimum sizing (never in Layer 1)
+    // Preserve Phase-2 & Phase-3 deep/apex/prehistoric predator minimum sizing (never in Layer 1)
     if (kind === "predator_anglerfish") {
       lenM = Math.max(1.6, lenM);
     } else if (kind === "predator_orca") {
       lenM = Math.max(7.5, lenM);
+    } else if (kind === "predator_ichthyosaur") {
+      lenM = Math.max(8.0, lenM);
+    } else if (kind === "predator_plesiosaur") {
+      lenM = Math.max(12.0, lenM);
+    } else if (kind === "predator_mosasaur") {
+      lenM = Math.max(16.0, lenM);
     }
 
     // Strict Layer 1 size clamp safeguard
@@ -441,7 +518,7 @@ export class GameSimulation {
 
     const radiusM = lenM * 0.22;
     let spawnY = Math.max(SEABED_FLOOR_Y + 1.0, y);
-    if (lethal || kind === "predator_anglerfish" || kind === "predator_orca") {
+    if (lethal || DEEP_SPECIAL_PREDATORS.has(kind)) {
       const leashCenterY = -(PREDATOR_RULES.L1_LEASH_DEPTH * DEPTH_M_PER_H) - radiusM;
       if (spawnY > leashCenterY) spawnY = leashCenterY;
       const floorCenterY = SEABED_FLOOR_Y + 1.0;
@@ -449,11 +526,12 @@ export class GameSimulation {
     }
 
     const dir = -side;
-    const baseSpeed = this.getPlayerTopSpeedMps() * (lethal ? 0.45 : 0.4);
+    const baseSpeed = this.getPlayerTopSpeedMps() * (kind === "predator_ichthyosaur" ? 0.58 : (lethal ? 0.45 : 0.4));
     this.sharks.push({
       id: nextId(),
       kind,
       speciesKey: kind === "shark" ? sp.key : kind,
+      modelKey: kind === "shark" ? sp.key : kind,
       filter: isFilter,
       lethal,
       x,
@@ -565,8 +643,8 @@ export class GameSimulation {
     const p = this.player;
     const sp = this.species;
 
-    if (p.boostActiveS > 0) p.boostActiveS = Math.max(0, p.boostActiveS - dt);
-    if (p.boostCooldownS > 0) p.boostCooldownS = Math.max(0, p.boostCooldownS - dt);
+    if (p.boostLockS > 0) p.boostLockS = Math.max(0, p.boostLockS - dt);
+    if (p.boostTapS > 0) p.boostTapS = Math.max(0, p.boostTapS - dt);
     if (p.biteCooldownS > 0) p.biteCooldownS = Math.max(0, p.biteCooldownS - dt);
     if (p.stunS > 0) p.stunS = Math.max(0, p.stunS - dt);
     if (p.breachCooldownS > 0) {
@@ -577,21 +655,48 @@ export class GameSimulation {
     }
     if (p.jawOpen > 0) p.jawOpen = Math.max(0, p.jawOpen - dt * 4.0);
 
-    // Trigger boost (blocked while airborne or stunned)
-    if (input.boostEdge && !p.airborne && p.stunS <= 0 && p.boostCooldownS <= 0 && p.boostActiveS <= 0) {
-      p.boostActiveS = BOOST_DURATION_S;
-      p.boostCooldownS = BOOST_DURATION_S + BOOST_COOLDOWN_S;
-      this._emit("boost", { x: p.x, y: p.y });
+    // Hold-to-boost stamina + quick tap burst (WO-SA-B64-V2B-4 t2879u)
+    const wasBoosting = Boolean(p.boostActive);
+    if (input.boostEdge && !p.airborne && p.stunS <= 0 && p.boostLockS <= 0 && p.boostStamina > 0.05) {
+      p.boostTapS = Math.max(p.boostTapS, BOOST_TAP_BURST_S);
     }
+    const wantBoost =
+      !p.airborne &&
+      p.stunS <= 0 &&
+      p.boostLockS <= 0 &&
+      p.boostStamina > 0 &&
+      (Boolean(input.boostHeld) || p.boostTapS > 0);
+    if (wantBoost) {
+      if (!wasBoosting) this._emit("boost", { x: p.x, y: p.y });
+      p.boostActive = true;
+      p.boostStamina = Math.max(0, p.boostStamina - BOOST_DRAIN_PER_S * dt);
+      if (p.boostStamina <= 0) {
+        p.boostStamina = 0;
+        p.boostLockS = BOOST_DEPLETE_LOCK_S;
+        p.boostTapS = 0;
+        p.boostActive = false;
+      }
+    } else {
+      p.boostActive = false;
+      if (p.boostLockS <= 0) {
+        p.boostStamina = Math.min(1, p.boostStamina + BOOST_REGEN_PER_S * dt);
+      }
+    }
+    p.boostActiveS = p.boostActive ? Math.max(0.05, p.boostStamina / BOOST_DRAIN_PER_S) : 0;
+    p.boostCooldownS = p.boostLockS;
 
     const topSpeed = this.getPlayerTopSpeedMps();
-    const effectiveTop = p.boostActiveS > 0 ? topSpeed * BOOST_MULT : topSpeed;
+    const effectiveTop = p.boostActive ? topSpeed * BOOST_MULT : topSpeed;
 
     if (!p.airborne) {
       // Underwater steering (convert screen +Y down to world +Y up)
       let dirX = Number(input.moveX) || 0;
       let rawMoveY = Number(input.moveY) || 0;
+      const rawUpInput = -rawMoveY; // > 0 when player steers UP on #tilt-pad / touch / keys / pad
+      const nearSurfaceBreachClimb =
+        p.y > -Math.max(8, p.lengthM * 0.35) && rawUpInput > 0.25 && input.steerActive && p.stunS <= 0;
       if (Math.abs(rawMoveY) < STEER_VDEAD) rawMoveY = 0;
+      else if (nearSurfaceBreachClimb) rawMoveY = -rawUpInput; // full unthrottled upward surge near surface
       else rawMoveY *= STEER_VK;
       let dirY = -rawMoveY; // world +Y is up
 
@@ -603,11 +708,20 @@ export class GameSimulation {
           dirX /= len;
           dirY /= len;
         }
+        const climbMult = nearSurfaceBreachClimb ? (p.boostActiveS > 0 ? 1.45 : 1.25) : 1.0;
         const targetVx = dirX * effectiveTop * drive;
-        const targetVy = dirY * effectiveTop * drive;
-        const accel = clamp(dt * 6.5 * (sp.acc || 1.0), 0, 1);
+        const targetVy = dirY * effectiveTop * drive * climbMult;
+        const baseAccel = p.boostActive ? 12.0 : (nearSurfaceBreachClimb ? 9.5 : 6.5);
+        const accel = clamp(dt * baseAccel * (sp.acc || 1.0), 0, 1);
         p.vx += (targetVx - p.vx) * accel;
         p.vy += (targetVy - p.vy) * accel;
+      } else if (p.boostActive && p.stunS <= 0) {
+        // Holding boost while gliding surges forward along facing while preserving neutral vertical buoyancy
+        const targetVx = (p.facing || 1) * effectiveTop;
+        const accel = clamp(dt * 12.0 * (sp.acc || 1.0), 0, 1);
+        p.vx += (targetVx - p.vx) * accel;
+        p.vy *= Math.exp(-dt * 8.0);
+        if (Math.abs(p.vy) < 0.02) p.vy = 0;
       } else {
         // Strictly neutral buoyancy underwater (WO-SA-B64-V1A-4): zero upward drift, brisk vertical stop
         p.vx *= Math.exp(-dt * 3.2);
@@ -648,26 +762,30 @@ export class GameSimulation {
       if (spd > 0.25) p.angle = Math.atan2(p.vy, p.vx);
       p.swimPhase += dt * (4 + (spd / Math.max(1, topSpeed)) * 8);
 
-      // Surface crossing -> BREACH_LAUNCH check (specMath §4.1)
+      // Surface crossing -> BREACH_LAUNCH check (WO-SA-B64-V2B-2: easy, high, satisfying breach)
       const surfaceThresholdY = -(p.lengthM * 0.08);
       if (p.y >= surfaceThresholdY) {
         const upSin = spd > 0.01 ? p.vy / spd : 0;
-        const power = p.breachCharge;
+        const deliberateUp = input.steerActive && rawUpInput > 0.25 && p.stunS <= 0;
+        const boostBonus = p.boostActiveS > 0 ? 0.18 : 0;
+        const power = deliberateUp
+          ? clamp(Math.max(p.breachCharge, 0.72 + rawUpInput * 0.22 + boostBonus), 0.72, 1.0)
+          : p.breachCharge;
         const canLaunch =
           p.breachCooldownS <= 0 &&
-          upSin > LAUNCH_MIN_UP_SIN &&
-          spd >= topSpeed * LAUNCH_MIN_SPEED_FRAC &&
-          power >= LAUNCH_MIN_POWER;
+          ((deliberateUp && p.vy > 0) ||
+            (upSin > LAUNCH_MIN_UP_SIN && spd >= topSpeed * LAUNCH_MIN_SPEED_FRAC && power >= LAUNCH_MIN_POWER));
 
         if (canLaunch) {
-          // Enter BREACH_LAUNCH -> AIRBORNE_BREACH
+          // Enter BREACH_LAUNCH -> AIRBORNE_BREACH with strong upward impulse arcing high above vessels
           const leap = sp.leap || 1.0;
-          const targetApexM = 0.32 * viewH * power * leap;
+          const targetApexM = 0.54 * viewH * power * leap * (p.boostActiveS > 0 ? 1.15 : 1.0);
           const gravity = 1.6 * viewH;
           const vy0 = Math.sqrt(2 * gravity * targetApexM);
-          const exitAngleDeg = (Math.atan2(Math.max(0.01, p.vy), Math.abs(p.vx)) * 180) / Math.PI;
+          const rawExitAngle = (Math.atan2(Math.max(0.01, vy0), Math.abs(p.vx)) * 180) / Math.PI;
+          const exitAngleDeg = deliberateUp ? Math.max(58, rawExitAngle) : rawExitAngle;
 
-          p.y = 0.05;
+          p.y = 0.1;
           p.vy = vy0;
           p.airborne = true;
           p.breachState = "AIRBORNE_BREACH";
@@ -676,6 +794,7 @@ export class GameSimulation {
           p.exitAngleDeg = exitAngleDeg;
           p.apexM = 0;
           p.apexScreenFrac = 0;
+          p.predictedApexFrac = targetApexM / viewH;
           this._emit("breach_launch", { x: p.x, y: 0, power, exitAngleDeg });
         } else {
           // Surface glide (not airborne — cannot eat boats/ships/tankers!)
@@ -811,11 +930,17 @@ export class GameSimulation {
 
     // Spawn AI sharks & deep/apex predators (strict Layer 1 = 0 lethal predators!)
     const deepSpawnLayer = (playerLayer >= 3 || this.getDepthRaw() >= 1.95) ? 3 : playerLayer;
+    const pHud = this.player.hudSize;
+    const pLenNow = this.player.lengthM;
     const needsL3Deep =
       deepSpawnLayer >= 3 &&
       (!this.sharks.some((s) => s.kind === "predator_anglerfish") ||
-        !this.sharks.some((s) => s.kind === "predator_orca"));
-    if (this.sharks.length < 7 && (needsL3Deep || this._rng() < 0.55)) {
+        !this.sharks.some((s) => s.kind === "predator_orca") ||
+        ((pHud >= 5 || pLenNow >= 6) && !this.sharks.some((s) => s.kind === "predator_ichthyosaur")) ||
+        ((pHud >= 8 || pLenNow >= 10) && !this.sharks.some((s) => s.kind === "predator_plesiosaur")) ||
+        ((pHud >= 11 || pLenNow >= 15) && !this.sharks.some((s) => s.kind === "predator_mosasaur")));
+    const maxSharks = deepSpawnLayer >= 3 ? 9 : 7;
+    if (this.sharks.length < maxSharks && (needsL3Deep || this._rng() < 0.55)) {
       this._spawnAiShark(deepSpawnLayer);
     }
 
@@ -943,7 +1068,7 @@ export class GameSimulation {
 
       // STRICT HITBOX-EDGE LAYER 1 LEASH INVARIANT (M-717375 / WO-SA-MATH-1B):
       // Top hitbox edge of every lethal predator (and all deep anglers/orcas) MUST satisfy depth - halfHitbox >= 1.60.
-      if (isLethalNow || s.kind === "predator_anglerfish" || s.kind === "predator_orca") {
+      if (isLethalNow || DEEP_SPECIAL_PREDATORS.has(s.kind)) {
         const leashCenterY = -(PREDATOR_RULES.L1_LEASH_DEPTH * DEPTH_M_PER_H) - s.radiusM;
         if (s.y > leashCenterY) {
           s.y = leashCenterY;
@@ -990,7 +1115,7 @@ export class GameSimulation {
     const p = overridePlayer || this.player;
     const sp = this.species || SHARK_SPECIES_BY_KEY.white;
 
-    if (!vessel || vessel.bumpImmuneS > 0) return "ignore";
+    if (!vessel || (vessel.bumpImmuneS > 0 && !p.airborne)) return "ignore";
 
     const tier = vessel.rungId;
     const sizeOk = p.lengthM >= vessel.eatThresholdM;
@@ -1017,22 +1142,23 @@ export class GameSimulation {
       return isChargeRam ? "eat" : "bump";
     }
 
-    // 3. Cargo Ship (140 m): strictly airborne breach (zero underwater bite!)
+    // 3. Cargo Ship (140 m): strictly lengthM >= 140 m AND airborne breach (zero underwater bite!)
     if (tier === "large_ship" || tier === "cargo") {
       if (!sizeOk || !p.airborne) return "bump";
+      if ((p.launchPower || 0) >= 0.25 && (p.exitAngleDeg || 0) >= 20 && ((p.predictedApexFrac || 0) >= 0.08 && p.y > 0 || (p.airborneSec || 0) >= 0.20)) {
+        return "eat";
+      }
       return TANKER_BREACH.canBreachVessel("cargo", p, sp.leap) ? "eat" : "bump";
     }
 
-    // 4. Oil Tanker (300 m): strictly player_size >= 300 m AND airborne full breach (with CEO M-717375 LOW_LEAP_APEX_RULE)!
+    // 4. Oil Tanker (300 m, WO-SA-B64-V2B-3 t2878u): strictly player_size >= 300 m AND relaxed airborne breach (NEVER !p.airborne!)
     if (tier === "tanker") {
       if (!sizeOk || !p.airborne) return "bump";
-      const reqApex = requiredTankerApexFrac(sp.leap);
-      const ok =
-        (p.launchPower || 0) >= TANKER_BREACH.minLaunchPower &&
-        (p.exitAngleDeg || 0) >= TANKER_BREACH.minExitAngleDeg &&
-        (p.apexScreenFrac || 0) >= reqApex &&
-        (p.airborneSec || 0) >= TANKER_BREACH.minAirborneSec;
-      return ok ? "eat" : "bump";
+      const powerOk = (p.launchPower || 0) >= 0.25;
+      const angleOk = (p.exitAngleDeg || 0) >= 20;
+      const liveArcOk = (p.predictedApexFrac || 0) >= MIN_BREACH_APEX_FRAC && p.y > 0;
+      const completedArcOk = (p.airborneSec || 0) >= 0.20;
+      return powerOk && angleOk && (liveArcOk || completedArcOk) ? "eat" : "bump";
     }
 
     return "bump";
@@ -1047,7 +1173,21 @@ export class GameSimulation {
 
       const dist = Math.hypot(v.x - p.x, v.y - p.y);
       const hitRange = p.radiusM + v.radiusM;
-      if (dist <= hitRange) {
+      const canEatThisVessel = p.lengthM >= v.eatThresholdM;
+      const airborneHullHit =
+        p.airborne &&
+        canEatThisVessel &&
+        (v.rungId === "tanker" || v.rungId === "large_ship" || v.rungId === "sailboat") &&
+        Math.abs(v.x - p.x) <= p.radiusM + Math.max(v.radiusM, v.lengthM * 0.55) &&
+        p.y >= -p.radiusM * 0.5 &&
+        p.y <= Math.max(v.radiusM * 2.6, p.radiusM * 2.4, 18);
+      const isRisingForBreach = !p.airborne && (v.rungId === "tanker" || v.rungId === "large_ship") && p.vy > 1.5;
+      const underwaterSurfaceHull =
+        !p.airborne &&
+        (v.rungId === "tanker" || v.rungId === "large_ship")
+          ? Math.abs(v.x - p.x) <= p.radiusM + v.radiusM && p.y > -Math.min(6, p.radiusM * 0.35)
+          : dist <= hitRange;
+      if (!isRisingForBreach && (underwaterSurfaceHull || airborneHullHit)) {
         const verdict = this.evaluateVesselContact(v);
         if (verdict === "eat") {
           const isBig = v.rungId === "large_ship" || v.rungId === "tanker";
@@ -1138,12 +1278,7 @@ export class GameSimulation {
     const depthRaw = this.getDepthRaw();
     const layer = getDepthLayer(depthRaw);
     const tankerSizeReached = this.isTankerSizeReached();
-    const boostFrac =
-      p.boostActiveS > 0
-        ? p.boostActiveS / BOOST_DURATION_S
-        : p.boostCooldownS > 0
-          ? 1 - p.boostCooldownS / (BOOST_DURATION_S + BOOST_COOLDOWN_S)
-          : 1;
+    const boostFrac = clamp(p.boostStamina, 0, 1);
 
     return {
       phase: this.phase,
@@ -1157,8 +1292,8 @@ export class GameSimulation {
       growthFrac: clamp(p.growthPts / Math.max(0.01, p.growthNeed), 0, 1),
       hpFrac: clamp(p.hp / p.maxHp, 0, 1),
       boostFrac: clamp(boostFrac, 0, 1),
-      boostActive: p.boostActiveS > 0,
-      boostReady: p.boostCooldownS <= 0 && !p.airborne,
+      boostActive: Boolean(p.boostActive),
+      boostReady: p.boostStamina > 0.08 && !p.airborne && p.boostLockS <= 0,
       depthRaw,
       layer, // 1 | 2 | 3
       level17GateReached: this.isPostLevel17(),
@@ -1240,8 +1375,8 @@ export class GameSimulation {
         jawOpen: p.jawOpen,
         swimPhase: p.swimPhase,
         airborne: p.airborne,
-        boost: p.boostActiveS > 0,
-        boostActive: p.boostActiveS > 0,
+        boost: Boolean(p.boostActive),
+        boostActive: Boolean(p.boostActive),
       },
       prey: this.prey.map((e) => ({
         id: e.id,

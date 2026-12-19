@@ -91,7 +91,6 @@ export function createEnvironment(scene, lights, assetLoader) {
   let titleMode = false;
   let qualityParticleScale = 1.0;
   let qualityGodRayCount = 6;
-  let qualityCaustics = true;
 
   // 1. Above-surface sky backdrop (1 draw call, visible above Y = 0)
   const skyGeo = new THREE.PlaneGeometry(2400, 900, 1, 1);
@@ -158,239 +157,10 @@ export function createEnvironment(scene, lights, assetLoader) {
   waterMesh.position.set(0, 0, 0);
   root.add(waterMesh);
 
-  // 3. WO-SA-B64-V1C (t2856u): ONE unified solid ocean floor at the locked simulation floor clamp.
-  // The old mid-water sand shelf at -93 m (depthRaw 1.55) and the 28 instanced shelf boulders are gone:
-  // the shark can dive past -93 m, so that shelf and its rocks read as floating geometry.
-  // SEABED_FLOOR_Y = -141.0 m, identical to src/game/simulation.js SEABED_FLOOR_Y (player centre is
-  // clamped to SEABED_FLOOR_Y + max(1.5, radius), so the body stays above the floor).
-  // Floor relief is strictly <= 0 (dips only), so no terrain ever rises above the clamp plane.
-  const seabedGeo = new THREE.PlaneGeometry(1600, 500, 96, 30);
-  seabedGeo.rotateX(-Math.PI / 2);
-  const sbPos = seabedGeo.attributes.position;
-  const sbCol = new Float32Array(sbPos.count * 3);
-  const sbMask = new Float32Array(sbPos.count);
-  for (let i = 0; i < sbPos.count; i++) {
-    const x = sbPos.getX(i);
-    const z = sbPos.getZ(i);
-    // Rocky outcrop mask: broad patches where the floor turns to cracked rock (0 = sand, 1 = rock)
-    const rockMask = THREE.MathUtils.smoothstep(
-      Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.037 - 0.4) + 0.45 * Math.sin(x * 0.053 - z * 0.029),
-      0.05, 0.55
-    );
-    // Sand ripples/dunes + embedded rock ridges; every term is a dip <= 0 from the clamp plane
-    const ripple = (Math.sin(x * 0.16 + z * 0.05) * 0.5 + 0.5) * 0.35;
-    const dune = (Math.sin(x * 0.03) * 0.5 + 0.5) * 1.6 + (Math.cos(z * 0.045) * 0.5 + 0.5) * 1.2;
-    const ridge = (Math.sin(x * 0.09 + z * 0.07) * 0.5 + 0.5) * 2.6 + (Math.cos(x * 0.17 - z * 0.11) * 0.5 + 0.5) * 1.1;
-    const relief = -((1 - rockMask) * (dune + ripple) + rockMask * ridge);
-    sbPos.setY(i, Math.min(0, relief));
-    sbMask[i] = rockMask;
-    // Vertex tint: warm sand <-> cool rock (multiplies the blended albedo)
-    sbCol[i * 3 + 0] = 1.0 + (0.80 - 1.0) * rockMask;
-    sbCol[i * 3 + 1] = 0.97 + (0.82 - 0.97) * rockMask;
-    sbCol[i * 3 + 2] = 0.90 + (0.86 - 0.90) * rockMask;
-  }
-  seabedGeo.setAttribute('color', new THREE.BufferAttribute(sbCol, 3));
-  seabedGeo.setAttribute('aRockMask', new THREE.BufferAttribute(sbMask, 1));
-  seabedGeo.computeVertexNormals();
-
-  const sandMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#FFFFFF'),
-    vertexColors: true,
-    roughness: 0.9,
-    metalness: 0.02,
-  });
-  // Rock PBR maps blended into the same floor material (0 extra draw calls). Bound in initFromAssets.
-  const floorUniforms = {
-    uRockMap: { value: null },
-    uRockNormal: { value: null },
-    uHasRockMap: { value: 0 },
-    uHasRockNormal: { value: 0 },
-  };
-  sandMat.onBeforeCompile = (shader) => {
-    shader.uniforms.uRockMap = floorUniforms.uRockMap;
-    shader.uniforms.uRockNormal = floorUniforms.uRockNormal;
-    shader.uniforms.uHasRockMap = floorUniforms.uHasRockMap;
-    shader.uniforms.uHasRockNormal = floorUniforms.uHasRockNormal;
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>' + `
-
-        attribute float aRockMask;
-        varying float vSaRockMask;
-        varying vec3 vSaFloorPos;`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>' + `
-
-        vSaRockMask = aRockMask;
-        vSaFloorPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>' + `
-
-        uniform sampler2D uRockMap;
-        uniform sampler2D uRockNormal;
-        uniform float uHasRockMap;
-        uniform float uHasRockNormal;
-        varying float vSaRockMask;
-        varying vec3 vSaFloorPos;`)
-      .replace('#include <map_fragment>', `
-
-        #ifdef USE_MAP
-          vec4 sampledDiffuseColor = texture2D(map, vMapUv);
-          if (uHasRockMap > 0.5) {
-            // World-space top-down projection of seabed_rock_albedo (~9 m per tile)
-            vec4 rockCol = texture2D(uRockMap, vSaFloorPos.xz * 0.11);
-            sampledDiffuseColor = mix(sampledDiffuseColor, rockCol, vSaRockMask);
-          }
-          diffuseColor *= sampledDiffuseColor;
-        #endif`)
-      .replace('#include <normal_fragment_maps>', `
-
-        #ifdef USE_NORMALMAP_TANGENTSPACE
-          vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0;
-          mapN.xy *= normalScale;
-          if (uHasRockNormal > 0.5) {
-            vec3 rockN = texture2D(uRockNormal, vSaFloorPos.xz * 0.11).xyz * 2.0 - 1.0;
-            rockN.xy *= 0.9;
-            mapN = normalize(mix(mapN, rockN, vSaRockMask));
-          }
-          normal = normalize(tbn * mapN);
-        #endif`);
-  };
-  sandMat.customProgramCacheKey = () => 'sa_unified_seabed_sand_rock_v1';
-
-  const seabedFloor = new THREE.Mesh(seabedGeo, sandMat);
-  seabedFloor.name = 'SA_UnifiedSeabed';
-  seabedFloor.position.set(0, SEABED_FLOOR_Y, -25);
-  root.add(seabedFloor);
-
-  // Additive caustics projection lying on the unified floor (1 draw call). Relief only dips below
-  // SEABED_FLOOR_Y, so +0.12 m keeps the shimmer just above the highest floor point and far below
-  // the player clamp (SEABED_FLOOR_Y + 1.5 m).
-  const causticsGeo = new THREE.PlaneGeometry(1200, 380, 1, 1);
-  causticsGeo.rotateX(-Math.PI / 2);
-  const causticsMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#8EE6FF'),
-    transparent: true,
-    opacity: 0.42,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  const causticsMesh = new THREE.Mesh(causticsGeo, causticsMat);
-  causticsMesh.position.set(0, SEABED_FLOOR_Y + 0.12, -25);
-  root.add(causticsMesh);
-
-  // 4. Hydrothermal vents standing ON the unified seabed in the -Z background (1 draw call).
-  // Base of each vent is embedded 0.4 m into the floor at SEABED_FLOOR_Y; nothing floats mid-water.
-  const VENT_COUNT = 10;
-  const VENT_H = 8.5;
-  const ventGeo = new THREE.CylinderGeometry(0.9, 2.6, VENT_H, 7, 1, false);
-  const ventMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#1B2432'),
-    emissive: new THREE.Color('#3B2A1E'),
-    emissiveIntensity: 0.35, // stays dimmer than creature glow per silhouette_protection
-    roughness: 0.92,
-    metalness: 0.08,
-  });
-  const ventInst = new THREE.InstancedMesh(ventGeo, ventMat, VENT_COUNT);
-  ventInst.frustumCulled = false;
-  for (let i = 0; i < VENT_COUNT; i++) {
-    const vx = ((i * 37.3) % 220) - 110;
-    const vz = -16 - (i % 5) * 5;
-    const sy = 1 + (i % 2) * 0.45;
-    const vy = SEABED_FLOOR_Y - 0.4 + (VENT_H * sy) * 0.5;
-    _pos.set(vx, vy, vz);
-    _quat.identity();
-    _scl.set(1 + (i % 3) * 0.35, sy, 1 + (i % 3) * 0.35);
-    _mat4.compose(_pos, _quat, _scl);
-    ventInst.setMatrixAt(i, _mat4);
-  }
-  ventInst.instanceMatrix.needsUpdate = true;
-  root.add(ventInst);
-
-
-  // 4b. WO-SA-B64-V1C-3 (t2866u): multi-layer underwater parallax backdrop BEHIND z = 0.
-  // Two distant reef / seamount ridge silhouettes (z = -35 at 0.35x, z = -70 at 0.15x camera X),
-  // built as vertical curtains whose BASE vertices sit exactly on SEABED_FLOOR_Y and whose peaks rise
-  // from the floor — anchored to the bottom, never floating rocks. Atmospheric haze comes from scene fog.
-  // 1 InstancedMesh = 1 draw call for both ridges.
-  const RIDGE_LAYERS = [
-    { z: -35, parallax: 0.35, hMin: 62, hMax: 112 },
-    { z: -70, parallax: 0.15, hMin: 84, hMax: 132 },
-  ];
-  const RIDGE_HALF_W = 900;
-  const RIDGE_SEG = 180;
-  const ridgeGeo = (() => {
-    const verts = [];
-    const cols = [];
-    const idx = [];
-    for (let i = 0; i <= RIDGE_SEG; i++) {
-      const x = -RIDGE_HALF_W + (2 * RIDGE_HALF_W * i) / RIDGE_SEG;
-      // Layered sine profile -> seamount / reef ridge skyline (normalised 0..1)
-      const h = 0.5 + 0.28 * Math.sin(x * 0.017 + 0.6) + 0.14 * Math.sin(x * 0.041 - 1.2) + 0.08 * Math.sin(x * 0.093 + 2.0);
-      verts.push(x, 0, 0, h);          // bottom vertex (on floor), h stored in z slot temporarily
-      verts.push(x, 1, 0, h);          // top vertex placeholder (scaled per instance by y)
-      cols.push(0, 1);                 // bottom darker -> top lighter (haze gradient)
-    }
-    for (let i = 0; i < RIDGE_SEG; i++) {
-      const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
-      idx.push(a, c, b, b, c, d);
-    }
-    // bake heights: y = h for top vertices (per-layer amplitude applied by instance scale.y)
-    const pos = new Float32Array((RIDGE_SEG + 1) * 2 * 3);
-    const hArr = new Float32Array((RIDGE_SEG + 1) * 2);
-    for (let i = 0; i <= RIDGE_SEG; i++) {
-      const h = verts[i * 8 + 3];
-      pos[i * 6 + 0] = verts[i * 8 + 0]; pos[i * 6 + 1] = -0.6; pos[i * 6 + 2] = 0; // base slightly embedded
-      pos[i * 6 + 3] = verts[i * 8 + 4]; pos[i * 6 + 4] = 0.55 + 0.45 * Math.max(0, Math.min(1, h)); // ridge skyline, never down to floor pos[i * 6 + 5] = 0;
-      hArr[i * 2] = 0; hArr[i * 2 + 1] = 1;
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('aTop', new THREE.BufferAttribute(hArr, 1));
-    g.setIndex(idx);
-    return g;
-  })();
-  const ridgeUniforms = { uTint: { value: new THREE.Color('#2E6E96') } };
-  const ridgeMat = new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, ridgeUniforms]),
-    vertexShader: `
-
-      attribute float aTop;
-      varying float vTop;
-      #include <fog_pars_vertex>
-      void main() {
-        vTop = aTop;
-        vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * mvPosition;
-        #include <fog_vertex>
-      }`,
-    fragmentShader: `
-
-      uniform vec3 uTint;
-      uniform float uRidgeAlpha;
-      varying float vTop;
-      #include <fog_pars_fragment>
-      void main() {
-        vec3 col = uTint * mix(0.62, 1.12, vTop);
-        gl_FragColor = vec4(col, uRidgeAlpha * mix(1.0, 0.82, vTop));
-        #include <fog_fragment>
-      }`,
-    transparent: true,
-    depthWrite: false,
-    fog: true,
-    side: THREE.DoubleSide,
-  });
-  ridgeMat.uniforms.uRidgeAlpha = { value: 1.0 };
-  // Per-instance alpha/tint via instanceColor is not available for alpha; use two draws? Keep 1 draw:
-  // both ridges share alpha ~0.7; distant ridge gets lighter tint baked into geometry colour attribute.
-  {
-    const tintArr = new Float32Array((RIDGE_SEG + 1) * 2 * 3);
-    for (let i = 0; i < tintArr.length; i++) tintArr[i] = 1;
-    ridgeGeo.setAttribute('color', new THREE.BufferAttribute(tintArr, 3));
-  }
-  const ridgeInst = new THREE.InstancedMesh(ridgeGeo, ridgeMat, RIDGE_LAYERS.length);
-  ridgeInst.frustumCulled = false;
-  ridgeInst.name = 'SA_ParallaxRidges';
-  ridgeInst.renderOrder = -5;
-  root.add(ridgeInst);
+  // WO-SA-B64-V2A-3 (t2876u, M-717386): Visible ocean bottom removed completely — no seabed floor,
+  // seabed caustics plane, hydrothermal vents, or floor-anchored parallax ridges. Deep water fades
+  // cleanly into open dark-blue abyss via scene background & Exp2 fog, while keeping the 3D surface
+  // water, caustic sunbeams, distant parallax fish schools, and fore/background round bubbles intact.
 
   // 4c. Distant parallax decorative fish schools behind the shark, z in [-45, -18].
   // 1 InstancedMesh = 1 extra draw call. Purely visual; zero per-frame allocations.
@@ -618,6 +388,144 @@ export function createEnvironment(scene, lights, assetLoader) {
   burstPoints.frustumCulled = false;
   root.add(burstPoints);
 
+  // 6b. WO-SA-B64-V2A-4 (t2879u): Dedicated 1-draw-call crisp round trailing bubble wake behind the shark.
+  // Scales with shark length & camera distance so bubbles stay unmistakable on 915x412 from Lv 1 to Lv 35.
+  const WAKE_MAX = 220;
+  const wakePos = new Float32Array(WAKE_MAX * 3);
+  const wakeVel = new Float32Array(WAKE_MAX * 3);
+  const wakeLife = new Float32Array(WAKE_MAX);
+  const wakeMaxLife = new Float32Array(WAKE_MAX);
+  const wakeBaseSize = new Float32Array(WAKE_MAX);
+  const wakeSizeAttrArr = new Float32Array(WAKE_MAX);
+  const wakeAlphaAttrArr = new Float32Array(WAKE_MAX);
+  const wakeBoostAttrArr = new Float32Array(WAKE_MAX);
+  const wakePhase = new Float32Array(WAKE_MAX);
+  const wakeScaleUnit = new Float32Array(WAKE_MAX);
+  for (let i = 0; i < WAKE_MAX; i++) {
+    wakePos[i * 3 + 1] = -9999;
+    wakeLife[i] = 0;
+    wakeAlphaAttrArr[i] = 0;
+  }
+  let wakeCursor = 0;
+  let wakeEmitAccum = 0;
+  let cachedPlayerNode = null;
+  let lastSharkX = null;
+  let lastSharkY = null;
+  let lastSharkFacing = 1;
+  let lastVerticalSpanM = 16;
+  let lastEmitCallTime = -10;
+  let emitRateEma = 0;
+  let wakeBoostingUntil = -1;
+
+  const wakeGeo = new THREE.BufferGeometry();
+  const wakePosAttr = new THREE.BufferAttribute(wakePos, 3);
+  wakePosAttr.setUsage(THREE.DynamicDrawUsage);
+  const wakeSizeAttr = new THREE.BufferAttribute(wakeSizeAttrArr, 1);
+  wakeSizeAttr.setUsage(THREE.DynamicDrawUsage);
+  const wakeAlphaAttr = new THREE.BufferAttribute(wakeAlphaAttrArr, 1);
+  wakeAlphaAttr.setUsage(THREE.DynamicDrawUsage);
+  const wakeBoostAttr = new THREE.BufferAttribute(wakeBoostAttrArr, 1);
+  wakeBoostAttr.setUsage(THREE.DynamicDrawUsage);
+  wakeGeo.setAttribute('position', wakePosAttr);
+  wakeGeo.setAttribute('aSize', wakeSizeAttr);
+  wakeGeo.setAttribute('aAlpha', wakeAlphaAttr);
+  wakeGeo.setAttribute('aBoost', wakeBoostAttr);
+
+  const wakeUniforms = {
+    uPointScale: { value: 420.0 },
+  };
+  const wakeMat = new THREE.ShaderMaterial({
+    uniforms: wakeUniforms,
+    vertexShader: `
+      attribute float aSize;
+      attribute float aAlpha;
+      attribute float aBoost;
+      uniform float uPointScale;
+      varying float vAlpha;
+      varying float vBoost;
+      void main() {
+        vAlpha = aAlpha;
+        vBoost = aBoost;
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        float dist = max(1.0, -mvPosition.z);
+        gl_PointSize = aAlpha > 0.005 ? clamp(aSize * (uPointScale / dist), 4.5, 34.0) : 0.0;
+      }
+    `,
+    fragmentShader: `
+      varying float vAlpha;
+      varying float vBoost;
+      void main() {
+        if (vAlpha <= 0.01) discard;
+        vec2 p = gl_PointCoord * 2.0 - 1.0;
+        float d = length(p);
+        if (d > 1.0) discard;
+        float rim = exp(-pow((d - 0.72) / 0.17, 2.0));
+        float core = 0.34 * (1.0 - d * d);
+        float edge = 1.0 - smoothstep(0.84, 1.0, d);
+        float spec = exp(-dot(p + vec2(0.32, 0.34), p + vec2(0.32, 0.34)) / 0.032) * 0.95;
+        float ringAlpha = clamp(rim * 0.95 + core + spec, 0.0, 1.0) * edge;
+        vec3 col = mix(vec3(0.76, 0.95, 1.0), vec3(1.0, 1.0, 1.0), clamp(rim * 0.65 + spec + vBoost * 0.28, 0.0, 1.0));
+        float outAlpha = ringAlpha * vAlpha;
+        if (outAlpha < 0.02) discard;
+        gl_FragColor = vec4(col, outAlpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+  });
+  const wakePoints = new THREE.Points(wakeGeo, wakeMat);
+  wakePoints.name = 'SA_SharkBubbleWake';
+  wakePoints.frustumCulled = false;
+  wakePoints.renderOrder = 3;
+  root.add(wakePoints);
+
+  function spawnWakeBubble(x, y, z, vx, vy, vz, life, worldSize, scaleUnit, boostFlag) {
+    const idx = wakeCursor;
+    wakeCursor = (wakeCursor + 1) % WAKE_MAX;
+    const o = idx * 3;
+    wakePos[o + 0] = x;
+    wakePos[o + 1] = y;
+    wakePos[o + 2] = z;
+    wakeVel[o + 0] = vx;
+    wakeVel[o + 1] = vy;
+    wakeVel[o + 2] = vz;
+    wakeLife[idx] = life;
+    wakeMaxLife[idx] = life;
+    wakeBaseSize[idx] = worldSize;
+    wakeSizeAttrArr[idx] = worldSize;
+    wakeAlphaAttrArr[idx] = boostFlag ? 0.98 : 0.88;
+    wakeBoostAttrArr[idx] = boostFlag ? 1.0 : 0.0;
+    wakePhase[idx] = Math.random() * Math.PI * 2;
+    wakeScaleUnit[idx] = scaleUnit;
+  }
+
+  function emitWakeCluster(px, py, pz, dirX, lenM, speedMps, boostFlag, count) {
+    if (py >= -0.15) return;
+    const scaleUnit = Math.max(1.2, lenM, lastVerticalSpanM * 0.22);
+    const boostMul = boostFlag ? 1.38 : 1.0;
+    for (let i = 0; i < count; i++) {
+      // ~75% tail stream, ~25% gill slipstream
+      const fromGills = (i % 4) === 3;
+      const ox = fromGills
+        ? dirX * lenM * (0.10 + Math.random() * 0.12)
+        : -dirX * lenM * (0.42 + Math.random() * 0.22);
+      const oy = fromGills
+        ? -lenM * 0.04 + (Math.random() - 0.5) * lenM * 0.10
+        : (Math.random() - 0.5) * lenM * 0.16;
+      const oz = (fromGills ? ((Math.random() > 0.5 ? 1 : -1) * lenM * 0.12) : (Math.random() - 0.5) * lenM * 0.14);
+
+      const backSpd = (scaleUnit * (1.25 + Math.random() * 1.15) + Math.min(scaleUnit * 2.2, speedMps * 0.28)) * (boostFlag ? 1.45 : 1.0);
+      const vx = -dirX * backSpd;
+      const vy = scaleUnit * (0.06 + Math.random() * 0.16) * (boostFlag ? 1.15 : 1.0);
+      const vz = (Math.random() - 0.5) * scaleUnit * 0.14;
+      const life = (boostFlag ? 1.65 : 1.45) + Math.random() * (boostFlag ? 1.15 : 1.0);
+      const worldSize = scaleUnit * (0.068 + Math.random() * 0.082) * boostMul;
+      spawnWakeBubble(px + ox, Math.min(-0.18, py + oy), pz + oz, vx, vy, vz, life, worldSize, scaleUnit, boostFlag);
+    }
+  }
+
   function spawnBurstParticle(x, y, z, vx, vy, vz, life, grav) {
     const idx = burstCursor;
     burstCursor = (burstCursor + 1) % BURST_MAX;
@@ -671,17 +579,36 @@ export function createEnvironment(scene, lights, assetLoader) {
   }
 
   function emitBubbles(x, y, z = 0, count = 4) {
-    const n = Math.max(1, Math.round(count * qualityParticleScale));
+    if (y >= -0.15) return;
+    const dtCall = time - lastEmitCallTime;
+    if (dtCall > 0.005 && dtCall < 0.6) {
+      const instRate = count / dtCall;
+      emitRateEma = emitRateEma > 0 ? emitRateEma * 0.75 + instRate * 0.25 : instRate;
+      if (emitRateEma > 13.0 || count >= 2) {
+        wakeBoostingUntil = time + 0.22;
+      }
+    }
+    lastEmitCallTime = time;
+    const boostNow = time <= wakeBoostingUntil;
+    const lenEst = Math.max(1.2, lastVerticalSpanM * 0.24);
+    const dirX = lastSharkFacing;
+    const n = Math.max(1, Math.min(8, Math.round(count * (boostNow ? 1.5 : 1.0) * qualityParticleScale)));
+    // Spawn directly behind the passed tail position so explicit callers also get crisp round wake bubbles
     for (let i = 0; i < n; i++) {
-      spawnBurstParticle(
-        x + (Math.random() - 0.5) * 0.6,
-        y + (Math.random() - 0.5) * 0.4,
-        z + (Math.random() - 0.5) * 0.4,
-        (Math.random() - 0.5) * 0.7,
-        1.0 + Math.random() * 1.6,
-        (Math.random() - 0.5) * 0.4,
-        0.6 + Math.random() * 0.8,
-        0.9
+      const scaleUnit = Math.max(1.2, lenEst, lastVerticalSpanM * 0.22);
+      const backSpd = scaleUnit * (1.15 + Math.random() * 1.05) * (boostNow ? 1.45 : 1.0);
+      const worldSize = scaleUnit * (0.068 + Math.random() * 0.08) * (boostNow ? 1.38 : 1.0);
+      spawnWakeBubble(
+        x + (Math.random() - 0.5) * scaleUnit * 0.16,
+        Math.min(-0.18, y + (Math.random() - 0.5) * scaleUnit * 0.14),
+        z + (Math.random() - 0.5) * scaleUnit * 0.12,
+        -dirX * backSpd,
+        scaleUnit * (0.06 + Math.random() * 0.16),
+        (Math.random() - 0.5) * scaleUnit * 0.14,
+        (boostNow ? 1.65 : 1.45) + Math.random() * 1.0,
+        worldSize,
+        scaleUnit,
+        boostNow
       );
     }
   }
@@ -696,30 +623,6 @@ export function createEnvironment(scene, lights, assetLoader) {
       waterMat.normalMap = tex.water_normal_tile;
       waterMat.normalScale.set(0.6, 0.6);
       waterMat.needsUpdate = true;
-    }
-    if (tex.seabed_sand_albedo) {
-      tex.seabed_sand_albedo.repeat.set(42, 14);
-      sandMat.map = tex.seabed_sand_albedo;
-      sandMat.needsUpdate = true;
-    }
-    if (tex.seabed_sand_normal) {
-      tex.seabed_sand_normal.repeat.set(42, 14);
-      sandMat.normalMap = tex.seabed_sand_normal;
-      sandMat.normalScale.set(0.85, 0.85);
-      sandMat.needsUpdate = true;
-    }
-    if (tex.seabed_rock_albedo) {
-      floorUniforms.uRockMap.value = tex.seabed_rock_albedo;
-      floorUniforms.uHasRockMap.value = 1;
-    }
-    if (tex.seabed_rock_normal) {
-      floorUniforms.uRockNormal.value = tex.seabed_rock_normal;
-      floorUniforms.uHasRockNormal.value = 1;
-    }
-    if (tex.caustics_tile) {
-      tex.caustics_tile.repeat.set(28, 10);
-      causticsMat.map = tex.caustics_tile;
-      causticsMat.needsUpdate = true;
     }
     if (tex.godray_beam_alpha) {
       rayUniforms.uMap.value = tex.godray_beam_alpha;
@@ -764,7 +667,6 @@ export function createEnvironment(scene, lights, assetLoader) {
     if (!tierCfg) return;
     qualityParticleScale = tierCfg.particleScale ?? 1.0;
     qualityGodRayCount = tierCfg.godRayCount ?? 6;
-    qualityCaustics = tierCfg.causticsEnabled !== false;
   }
 
   function setTitleMode(active) {
@@ -857,21 +759,12 @@ export function createEnvironment(scene, lights, assetLoader) {
       }
     }
 
-    // Track sky, water & seabed horizontally with camera
+    // Track sky & 3D surface water horizontally with camera
     skyMesh.position.x = camX;
     skyMesh.visible = camY > -45;
     waterMesh.position.x = camX;
     if (waterMat.normalMap) {
       waterMat.normalMap.offset.set(time * 0.035, time * 0.02);
-    }
-
-    seabedFloor.position.x = camX;
-    causticsMesh.position.x = camX;
-    const causticStrength = qualityCaustics && !titleMode ? (0.48 * blend.l1 + 0.16 * blend.l2) : 0;
-    causticsMesh.visible = causticStrength > 0.02;
-    causticsMat.opacity = causticStrength;
-    if (causticsMat.map && causticsMesh.visible) {
-      causticsMat.map.offset.set(time * 0.022, time * 0.014);
     }
 
     // God-rays: Layer 1 -> Layer 2 -> Layer 3 (0); strictly underwater (Y <= -0.2), center clear on Title Stage
@@ -899,31 +792,6 @@ export function createEnvironment(scene, lights, assetLoader) {
         rayInst.setMatrixAt(i, _mat4);
       }
       rayInst.instanceMatrix.needsUpdate = true;
-    }
-
-    // WO-SA-B64-V1C-3: parallax ridges anchored on SEABED_FLOOR_Y, scrolling at 0.35x / 0.15x camera X
-    {
-      const ridgeVisible = !titleMode;
-      ridgeInst.visible = ridgeVisible;
-      if (ridgeVisible) {
-        for (let li = 0; li < RIDGE_LAYERS.length; li++) {
-          const L = RIDGE_LAYERS[li];
-          // Position so the ridge slides at 'parallax' speed relative to the camera; wrap within its wide span
-          const span = RIDGE_HALF_W;
-          let rx = camX * (1 - L.parallax);
-          rx = rx - Math.round(rx / span) * span * 0 + 0;
-          _pos.set(camX - (camX * L.parallax - Math.round((camX * L.parallax) / (span * 1.0)) * span * 1.0) * 0 + (rx - camX) * 0 + 0, SEABED_FLOOR_Y, L.z);
-          // Simpler exact form: world x = camX - camX * parallax (wrapped to keep curtain centred on camera)
-          let off = -(camX * L.parallax);
-          off = off - Math.round(off / (span * 0.5)) * (span * 0.5);
-          _pos.set(camX + off, SEABED_FLOOR_Y, L.z);
-          _quat.identity();
-          _scl.set(1, L.hMax, 1); // peaks reach SEABED_FLOOR_Y + hMax (near -29 m, far -9 m)
-          _mat4.compose(_pos, _quat, _scl);
-          ridgeInst.setMatrixAt(li, _mat4);
-        }
-        ridgeInst.instanceMatrix.needsUpdate = true;
-      }
     }
 
     // WO-SA-B64-V1C-3: distant background fish schools (gentle swimming, tail sway via z-scale wobble)
@@ -995,6 +863,109 @@ export function createEnvironment(scene, lights, assetLoader) {
       }
     }
     if (anyBurst) burstAttr.needsUpdate = true;
+
+    // WO-SA-B64-V2A-4 (t2879u): Continuous crisp round trailing bubble wake behind the shark
+    lastVerticalSpanM = verticalSpanM;
+    if (typeof window !== 'undefined') {
+      const dpr = Math.min(2.0, window.devicePixelRatio || 1.0);
+      const vh = Math.max(320, window.innerHeight || 412);
+      wakeUniforms.uPointScale.value = vh * dpr * 0.72;
+    }
+
+    if (!titleMode) {
+      const pState = state.player || state.shark || null;
+      if (!cachedPlayerNode || !cachedPlayerNode.parent) {
+        cachedPlayerNode = scene.getObjectByName('SA_PlayerShark') || null;
+      }
+      let sx = null;
+      let sy = null;
+      let sz = 0;
+      let sLen = Math.max(1.2, verticalSpanM * 0.24);
+      let sDirX = lastSharkFacing;
+      let sSpeed = 0;
+      let sBoost = time <= wakeBoostingUntil;
+
+      if (pState) {
+        sx = pState.x ?? 0;
+        sy = pState.y ?? -4;
+        sz = pState.z ?? 0;
+        if (pState.lengthM || pState.lenM) sLen = Math.max(0.8, pState.lengthM ?? pState.lenM);
+        const vxP = pState.vx ?? 0;
+        const vyP = pState.vy ?? 0;
+        sSpeed = Math.hypot(vxP, vyP);
+        if (Math.abs(vxP) > 0.2) sDirX = vxP >= 0 ? 1 : -1;
+        else if (pState.facing !== undefined) sDirX = pState.facing < 0 ? -1 : 1;
+        if (pState.boost || pState.boostActive) sBoost = true;
+      } else if (cachedPlayerNode && cachedPlayerNode.visible) {
+        sx = cachedPlayerNode.position.x;
+        sy = cachedPlayerNode.position.y;
+        sz = cachedPlayerNode.position.z;
+        const cosYaw = Math.cos(cachedPlayerNode.rotation.y);
+        if (Math.abs(cosYaw) > 0.15) sDirX = cosYaw >= 0 ? 1 : -1;
+        if (lastSharkX !== null && safeDt > 0) {
+          const dvx = (sx - lastSharkX) / safeDt;
+          const dvy = (sy - lastSharkY) / safeDt;
+          sSpeed = Math.hypot(dvx, dvy);
+          if (Math.abs(dvx) > 0.35) sDirX = dvx >= 0 ? 1 : -1;
+        }
+        // Estimate live shark length from node scale (4.5 m default base) clamped against framing
+        const nodeLen = Math.max(1.0, (cachedPlayerNode.scale.x || 1.0) * 4.5);
+        sLen = Math.max(nodeLen, verticalSpanM * 0.20);
+      }
+
+      if (sx !== null && sy !== null) {
+        lastSharkX = sx;
+        lastSharkY = sy;
+        lastSharkFacing = sDirX;
+        if (sy < -0.15) {
+          // Normal cruise: ~22 bubbles/sec; Boost: ~48 bubbles/sec (2x+ foamy jet)
+          const rate = (sBoost ? 48.0 : 22.0) * qualityParticleScale;
+          wakeEmitAccum += safeDt * rate;
+          if (wakeEmitAccum >= 1.0) {
+            const emitCount = Math.min(sBoost ? 6 : 3, Math.floor(wakeEmitAccum));
+            wakeEmitAccum -= emitCount;
+            emitWakeCluster(sx, sy, sz, sDirX, sLen, sSpeed, sBoost, emitCount);
+          }
+        }
+      }
+    }
+
+    // Advance shark bubble wake physics (horizontal wake 1.5-4.0x shark lengths -> gentle upward buoyancy curve)
+    let anyWake = false;
+    const hDrag = Math.exp(-1.12 * safeDt);
+    for (let i = 0; i < WAKE_MAX; i++) {
+      if (wakeLife[i] <= 0) continue;
+      anyWake = true;
+      wakeLife[i] -= safeDt;
+      const o = i * 3;
+      if (wakeLife[i] <= 0 || wakePos[o + 1] >= -0.12) {
+        wakeLife[i] = 0;
+        wakePos[o + 1] = -9999;
+        wakeAlphaAttrArr[i] = 0;
+        continue;
+      }
+      const su = wakeScaleUnit[i] || 3.8;
+      wakeVel[o + 0] *= hDrag;
+      wakeVel[o + 2] *= hDrag;
+      wakeVel[o + 1] = Math.min(su * 1.15, wakeVel[o + 1] + su * 0.52 * safeDt);
+      const wobble = Math.sin(time * 5.2 + wakePhase[i]) * su * 0.08 * safeDt;
+      wakePos[o + 0] += wakeVel[o + 0] * safeDt;
+      wakePos[o + 1] += wakeVel[o + 1] * safeDt;
+      wakePos[o + 2] += wakeVel[o + 2] * safeDt + wobble;
+
+      const lifeT = 1.0 - (wakeLife[i] / Math.max(0.01, wakeMaxLife[i]));
+      const fadeIn = Math.min(1.0, lifeT * 10.0);
+      const fadeOut = Math.max(0.0, 1.0 - Math.max(0.0, (lifeT - 0.55) / 0.45));
+      const peakAlpha = wakeBoostAttrArr[i] > 0.5 ? 0.98 : 0.88;
+      wakeAlphaAttrArr[i] = fadeIn * fadeOut * peakAlpha * (1.0 - airBlend * 0.7);
+      wakeSizeAttrArr[i] = wakeBaseSize[i] * (0.88 + 0.32 * lifeT);
+    }
+    if (anyWake) {
+      wakePosAttr.needsUpdate = true;
+      wakeSizeAttr.needsUpdate = true;
+      wakeAlphaAttr.needsUpdate = true;
+      wakeBoostAttr.needsUpdate = true;
+    }
   }
 
   function dispose() {
@@ -1003,24 +974,17 @@ export function createEnvironment(scene, lights, assetLoader) {
     skyMat.dispose();
     waterGeo.dispose();
     waterMat.dispose();
-    seabedGeo.dispose();
-    sandMat.dispose();
-    causticsGeo.dispose();
-    causticsMat.dispose();
-    ventGeo.dispose();
-    ventMat.dispose();
-    ridgeGeo.dispose();
-    ridgeMat.dispose();
     bgFishGeo.dispose();
     bgFishMat.dispose();
     bgFish.dispose();
-    ridgeInst.dispose();
     rayGeo.dispose();
     rayMat.dispose();
     ambGeo.dispose();
     ambMat.dispose();
     burstGeo.dispose();
     burstMat.dispose();
+    wakeGeo.dispose();
+    wakeMat.dispose();
     if (bubbleTex) bubbleTex.dispose();
   }
 

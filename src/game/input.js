@@ -88,6 +88,7 @@ export class InputManager {
     this._padDrive = 0;
     this._padSteerActive = false;
     this._padBoostPrev = false;
+    this._padBoostHeld = false;
     this._padBoostDownAt = null;
     this._padBreachHeld = false;
     this._padStartPrev = false;
@@ -236,10 +237,12 @@ export class InputManager {
     const prev = this.activeSource;
     this.activeSource = nextSource;
 
-    // Release previous source's held steer/boost/breach state so nothing sticks
+    // Release previous source's held steer/breach state so nothing sticks.
+    // WO-SA-B64-V2D-2: never drop a physically held #boost pointer or #tilt-pad finger here;
+    // those are released only by their own pointerup/pointercancel/lostpointercapture,
+    // the window fallback, or flush().
     if (prev === "touch") {
       this._clearTouchSteer();
-      this._clearTouchBoost();
     } else if (prev === "keyboard") {
       this._keys.clear();
       this._shiftDownAt = null;
@@ -280,6 +283,7 @@ export class InputManager {
     this._padBoostDownAt = null;
     this._padBreachHeld = false;
     this._padBoostPrev = false;
+    this._padBoostHeld = false;
     this._padStartPrev = false;
     this._boostEdge = false;
     this._breachEdge = false;
@@ -515,6 +519,7 @@ export class InputManager {
       this._padBoostDownAt = null;
       this._padBreachHeld = false;
       this._padBoostPrev = false;
+      this._padBoostHeld = false;
       this._padStartPrev = false;
       if (this.activeSource === "gamepad") {
         this.activeSource = "keyboard";
@@ -524,7 +529,10 @@ export class InputManager {
 
   _pollGamepad(nowMs) {
     const pads = this._getGamepads();
-    if (!pads || !pads.length) return;
+    if (!pads || !pads.length) {
+      this._padBoostHeld = false;
+      return;
+    }
 
     let pad = null;
     for (let i = 0; i < pads.length; i++) {
@@ -534,7 +542,10 @@ export class InputManager {
         break;
       }
     }
-    if (!pad) return;
+    if (!pad) {
+      this._padBoostHeld = false;
+      return;
+    }
 
     // Left stick with 0.15 radial deadzone
     const ax = (pad.axes && pad.axes[0]) || 0;
@@ -571,6 +582,8 @@ export class InputManager {
       (btns[7] && (btns[7].pressed || btns[7].value > 0.25))
     );
     const startNow = Boolean(btns[9] && (btns[9].pressed || btns[9].value > 0.5));
+    // Physical pad boost state, independent of activeSource (WO-SA-B64-V2D-2 hold-to-boost)
+    this._padBoostHeld = boostNow;
 
     const hasNewPadActivity = drive > 0 || (boostNow && !this._padBoostPrev) || (startNow && !this._padStartPrev);
     if (hasNewPadActivity) {
@@ -629,6 +642,7 @@ export class InputManager {
         drive: 0,
         steerActive: false,
         boostEdge: false,
+        boostHeld: false,
         breachHeld: false,
         breachEdge: false,
         pauseEdge: this._pauseEdge,
@@ -689,6 +703,13 @@ export class InputManager {
       drive,
       steerActive,
       boostEdge: this._boostEdge,
+      boostHeld: Boolean(
+        this._boostId !== null ||
+          this._keys.has("ShiftLeft") ||
+          this._keys.has("ShiftRight") ||
+          this._keys.has("KeyB") ||
+          this._padBoostHeld
+      ),
       breachHeld,
       breachEdge: this._breachEdge,
       pauseEdge: this._pauseEdge,

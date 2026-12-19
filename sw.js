@@ -1,12 +1,11 @@
-// Shark Attack — offline service worker for the 3D build (WO-SA-BUILD-2A, build 64).
-// Replaces the Build 63 worker (version.json + "check"/"status"/"apply" messages, which the 3D src/main.js never sends).
-// Update protocol = exactly what src/main.js uses: the new worker installs and WAITS; the title-screen Update button
-// posts {type:"SKIP_WAITING"} to registration.waiting, then calls location.reload(). Only then does the new worker activate.
-const CACHE = "shark-attack-v64-1-3d";
+// Shark Attack — offline service worker for the 3D build (Build 64 · Version 2, WO-SA-B64-V2C-2).
+// Network-first for HTML navigations, app.css, and src/*.js so live updates never mix stale shell/CSS with new JS;
+// cache-first for heavy immutable assets (.glb, .png, vendor/, icons/, slimesplash/) with 100% offline fallback.
+const CACHE = "shark-attack-v64-2-3d";
 // Old Shark Attack caches on this origin: Build 63 "sharkattack-v*" (+ "sharkattack-vmeta") and any earlier "shark-attack-*".
 const OWN_CACHE = /^(sharkattack-|shark-attack-)/;
 
-// Every runtime file of the 3D build. Query strings (?v=64, ?v=1) are ignored on lookup, so entries carry no query.
+// Every runtime file of the 3D build. Query strings (?v=64.2, ?v=1) are ignored on lookup, so entries carry no query.
 const PRECACHE = [
   "./",
   "./index.html",
@@ -63,10 +62,17 @@ const PRECACHE = [
   "./assets-v2/models-p2/shark_goblin.glb",
   "./assets-v2/models-p2/predator_anglerfish.glb",
   "./assets-v2/models-p2/predator_orca.glb",
+  "./assets-v2/models-p3/prey_octopus.glb",
+  "./assets-v2/models-p3/predator_ichthyosaur.glb",
+  "./assets-v2/models-p3/predator_plesiosaur.glb",
+  "./assets-v2/models-p3/predator_mosasaur.glb",
+  "./assets-v2/models-p3-sharks/shark_white.glb",
+  "./assets-v2/models-p3-sharks/shark_hammerhead.glb",
+  "./assets-v2/models-p3-sharks/shark_tiger.glb",
+  "./assets-v2/models-p3-sharks/shark_megalodon.glb",
 ];
 
-// All-or-nothing: every file is fetched fresh and must be 200 before anything is written, so a half-downloaded
-// update can never replace a working offline build. A failure rejects install and the old worker keeps control.
+// All-or-nothing precache on install, then activate immediately via skipWaiting() so stale HTML/CSS cannot linger.
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
     const files = PRECACHE.filter((u) => u !== "./");
@@ -78,7 +84,7 @@ self.addEventListener("install", (e) => {
     await caches.delete(CACHE);
     const c = await caches.open(CACHE);
     for (let i = 0; i < files.length; i++) await c.put(files[i], res[i]);
-    // No skipWaiting() here: the new build waits for the Update button.
+    await self.skipWaiting();
   })());
 });
 
@@ -89,7 +95,7 @@ self.addEventListener("activate", (e) => {
   })());
 });
 
-// src/main.js line 83: swWaiting.postMessage({ type: "SKIP_WAITING" }). The plain string is accepted too.
+// src/main.js Update button posts { type: "SKIP_WAITING" }. Kept supported alongside install skipWaiting().
 self.addEventListener("message", (e) => {
   const d = e.data;
   if (d === "SKIP_WAITING" || (d && typeof d === "object" && d.type === "SKIP_WAITING")) self.skipWaiting();
@@ -111,22 +117,46 @@ async function rangeResponse(req, full) {
   return new Response(buf.slice(start, end + 1), { status: 206, statusText: "Partial Content", headers: h });
 }
 
-// Cache-first, same-origin GET only. Lookup ignores ?v=...; navigations fall back to ./index.html when offline.
+function isNetworkFirst(req, url) {
+  if (req.mode === "navigate") return true;
+  const scopePath = new URL("./", self.location.href).pathname;
+  const rel = url.pathname.startsWith(scopePath) ? url.pathname.slice(scopePath.length) : url.pathname.replace(/^\/+/, "");
+  if (rel === "" || rel === "index.html" || rel === "app.css") return true;
+  if (rel.startsWith("src/") && rel.endsWith(".js")) return true;
+  return false;
+}
+
+// Network-first for navigations/index.html/app.css/src/*.js (with offline ignoreSearch cache fallback);
+// cache-first for heavy immutable assets (.glb, .png, vendor/, slimesplash/, icons/).
 self.addEventListener("fetch", (e) => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== location.origin) return;
+  if (isNetworkFirst(r, u)) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      try {
+        const net = await fetch(r);
+        if (net && net.ok && net.status === 200) {
+          const cacheKey = r.mode === "navigate" ? "./index.html" : (u.origin + u.pathname);
+          await c.put(cacheKey, net.clone());
+        }
+        return net;
+      } catch (err) {
+        let hit = await c.match(r, { ignoreSearch: true });
+        if (!hit && r.mode === "navigate") hit = await c.match("./index.html");
+        if (hit) return hit;
+        return new Response("", { status: 504, statusText: "Offline" });
+      }
+    })());
+    return;
+  }
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
-    let hit = await c.match(r, { ignoreSearch: true });
-    if (!hit && r.mode === "navigate") hit = await c.match("./index.html");
+    const hit = await c.match(r, { ignoreSearch: true });
     if (hit) return r.headers.has("range") && hit.status === 200 ? rangeResponse(r, hit) : hit;
     try {
       return await fetch(r);
     } catch (err) {
-      if (r.mode === "navigate") {
-        const idx = await c.match("./index.html");
-        if (idx) return idx;
-      }
       return new Response("", { status: 504, statusText: "Offline" });
     }
   })());
