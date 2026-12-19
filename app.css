@@ -676,10 +676,11 @@ html, body {
 }
 
 /* Bottom Tanker Breach Meter (Gated Strictly on Tanker Size >= 300 m) */
+/* WO-SA646-SWAP-CONTROLS (64.6): clearances mirrored — #tilt-pad (112px) now bottom-left, #boost (64px) bottom-right */
 .hud-bottom {
   position: fixed;
-  left: calc(var(--safe-l) + 96px);
-  right: calc(var(--safe-r) + 144px);
+  left: calc(var(--safe-l) + 144px);
+  right: calc(var(--safe-r) + 96px);
   bottom: calc(var(--safe-b) + 12px);
   display: flex;
   flex-direction: column;
@@ -754,10 +755,11 @@ html, body {
   background: linear-gradient(90deg, #e89b2d, #ffe28a);
 }
 
-/* Bottom-left Boost / Full-Breach Touch Button */
+/* Bottom-right Boost / Full-Breach Touch Button (WO-SA646-SWAP-CONTROLS, 64.6: moved from bottom-left) */
 #boost {
   position: fixed;
-  left: calc(var(--safe-l) + 14px);
+  right: calc(var(--safe-r) + 14px);
+  left: auto;
   bottom: calc(var(--safe-b) + 14px);
   z-index: 6;
   width: 64px;
@@ -968,10 +970,11 @@ html, body {
   pointer-events: none;
 }
 
-/* Virtual tilt steering controller, bottom-right corner */
+/* Virtual tilt steering controller, bottom-left corner (WO-SA646-SWAP-CONTROLS, 64.6: moved from bottom-right) */
 .tilt-pad {
   position: fixed;
-  right: calc(var(--safe-r) + 16px);
+  left: calc(var(--safe-l) + 16px);
+  right: auto;
   bottom: calc(var(--safe-b) + 14px);
   width: 112px;
   height: 112px;
@@ -1050,7 +1053,8 @@ html, body {
   .tilt-pad {
     width: 100px;
     height: 100px;
-    right: calc(var(--safe-r) + 12px);
+    left: calc(var(--safe-l) + 12px);
+    right: auto;
     bottom: calc(var(--safe-b) + 10px);
   }
   .tilt-pad::before {
@@ -1059,7 +1063,7 @@ html, body {
     margin: -34px 0 0 -34px;
   }
   .hud-bottom {
-    right: calc(var(--safe-r) + 128px);
+    left: calc(var(--safe-l) + 128px);
     bottom: calc(var(--safe-b) + 10px);
   }
 }

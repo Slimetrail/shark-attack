@@ -8,10 +8,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="build" content="64.5">
+  <meta name="build" content="64.6">
   <title>Shark Attack</title>
   <link rel="stylesheet" href="slimesplash/splash.css?v=1">
-  <link rel="stylesheet" href="app.css?v=64.5">
+  <link rel="stylesheet" href="app.css?v=64.6">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -42,7 +42,7 @@
       </div>
       <div id="titleStatusMsg" class="title-status" aria-live="polite"></div>
       <div class="title-credits">Designed and created by SlimeTrail Productions</div>
-      <div id="titleBuildLabel" class="title-build">Build 64 · Version 5</div>
+      <div id="titleBuildLabel" class="title-build">Build 64 · Version 6</div>
     </div>
   </section>
 
@@ -128,7 +128,7 @@
       </div>
     </div>
 
-    <!-- Virtual ("fake") tilt steering controller, bottom-right. DOM contract shared with src/game/input.js -->
+    <!-- Virtual ("fake") tilt steering controller, bottom-left (WO-SA646-SWAP-CONTROLS, 64.6). DOM contract shared with src/game/input.js -->
     <div id="tilt-pad" class="tilt-pad" aria-label="Virtual tilt steering controller">
       <span class="tilt-chev tilt-chev-up" aria-hidden="true"></span>
       <span class="tilt-chev tilt-chev-down" aria-hidden="true"></span>
@@ -138,7 +138,7 @@
     </div>
   </section>
 
-  <!-- Touch Boost / Hold-to-Breach Button -->
+  <!-- Touch Boost / Hold-to-Breach Button, bottom-right (WO-SA646-SWAP-CONTROLS, 64.6) -->
   <button id="boost" type="button" class="hide" aria-label="Boost or hold to arm Full Breach"><span>BOOST</span></button>
 
   <!-- Pause Menu -->
@@ -207,6 +207,6 @@
     <div>Turn your phone sideways<br><small>Shark Attack plays in landscape</small></div>
   </div>
 
-  <script type="module" src="src/main.js?v=64.5"></script>
+  <script type="module" src="src/main.js?v=64.6"></script>
 </body>
 </html>
