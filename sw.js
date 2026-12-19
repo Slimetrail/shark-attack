@@ -1,11 +1,11 @@
-// Shark Attack — offline service worker for the 3D build (Build 64 · Version 4, WO-SA-B64-V4-C).
+// Shark Attack — offline service worker for the 3D build (Build 64 · Version 5, WO-SA-B64-V5-3D).
 // Network-first for HTML navigations, app.css, and src/*.js so live updates never mix stale shell/CSS with new JS;
 // cache-first for heavy immutable assets (.glb, .png, vendor/, icons/, slimesplash/) with 100% offline fallback.
-const CACHE = "shark-attack-v64-4-3d";
+const CACHE = "shark-attack-v64-5-3d";
 // Old Shark Attack caches on this origin: Build 63 "sharkattack-v*" (+ "sharkattack-vmeta") and any earlier "shark-attack-*".
 const OWN_CACHE = /^(sharkattack-|shark-attack-)/;
 
-// Every runtime file of the 3D build. Query strings (?v=64.4, ?v=1) are ignored on lookup, so entries carry no query.
+// Every runtime file of the 3D build. Query strings (?v=64.5, ?v=1) are ignored on lookup, so entries carry no query.
 const PRECACHE = [
   "./",
   "./index.html",
@@ -70,6 +70,10 @@ const PRECACHE = [
   "./assets-v2/models-p3-sharks/shark_hammerhead.glb",
   "./assets-v2/models-p3-sharks/shark_tiger.glb",
   "./assets-v2/models-p3-sharks/shark_megalodon.glb",
+  "./assets-v2/models-p4/deep_giant_manta.glb",
+  "./assets-v2/models-p4/deep_giant_squid.glb",
+  "./assets-v2/models-p4/deep_sperm_whale.glb",
+  "./assets-v2/models-p4/deep_blue_whale.glb",
 ];
 
 // All-or-nothing precache on install, then activate immediately via skipWaiting() so stale HTML/CSS cannot linger.

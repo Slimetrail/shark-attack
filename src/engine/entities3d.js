@@ -70,6 +70,55 @@ const _quat = new THREE.Quaternion();
 const _scl = new THREE.Vector3();
 const _euler = new THREE.Euler();
 
+
+// WO-SA-B64-V5-FIX-TRIS: hard per-frame rendered-triangle budget.
+// Target <= 115,000 total rendered triangles (S24 Ultra cap 120,000, >= 5,000 margin).
+const TRI_BUDGET_TARGET = 115000;
+const TRI_CAND_MAX = 512;
+// Preallocated scratch (zero per-frame allocation in the hot loop)
+const _candMode = new Uint8Array(TRI_CAND_MAX);    // 0 = instanced pool slot, 1 = object-pool item
+const _candPool = new Int16Array(TRI_CAND_MAX);
+const _candSlot = new Int16Array(TRI_CAND_MAX);
+const _candTier = new Uint8Array(TRI_CAND_MAX);    // drop order = highest tier first: 3 background, 2 mid, 1 distant threat (last resort), 0 protected
+const _candTris = new Float32Array(TRI_CAND_MAX);
+const _candDist = new Float32Array(TRI_CAND_MAX);  // squared distance to player
+const _candDrop = new Uint8Array(TRI_CAND_MAX);
+const _candOrder = new Int16Array(TRI_CAND_MAX);
+
+function geometryTris(g) {
+  if (!g) return 0;
+  const n = g.index ? g.index.count : (g.attributes && g.attributes.position ? g.attributes.position.count : 0);
+  const start = g.drawRange ? g.drawRange.start : 0;
+  const cnt = g.drawRange && Number.isFinite(g.drawRange.count) ? Math.min(n - start, g.drawRange.count) : (n - start);
+  return Math.max(0, Math.floor(cnt / 3));
+}
+
+// Three.js r170 draws a transparent DoubleSide material in two passes (back, then front) unless
+// forceSinglePass is set, and renderer.info.render.triangles counts both passes. The surface water
+// plane (2304 tris) and parallax bg fish (42 x 6) are such materials => +2,556 counted triangles.
+function materialPassMul(m) {
+  if (!m) return 1;
+  if (Array.isArray(m)) {
+    let mx = 1;
+    for (let i = 0; i < m.length; i++) { const v = materialPassMul(m[i]); if (v > mx) mx = v; }
+    return mx;
+  }
+  return (m.transparent === true && m.side === THREE.DoubleSide && m.forceSinglePass !== true) ? 2 : 1;
+}
+
+// Triangles an object subtree submits (visible chain only), matching renderer.info.render.triangles.
+function subtreeTris(o) {
+  if (!o.visible) return 0;
+  let t = 0;
+  if (o.isMesh && !o.isPoints && !o.isLine) {
+    const gt = geometryTris(o.geometry) * materialPassMul(o.material);
+    t += o.isInstancedMesh ? gt * o.count : gt;
+  }
+  const ch = o.children;
+  for (let i = 0; i < ch.length; i++) t += subtreeTris(ch[i]);
+  return t;
+}
+
 /**
  * WO-SA-B64-V1C / V1C-2: GPU vertex-shader swim deformation + jaw chomp (onBeforeCompile, PBR kept).
  * Model space: nose +X, tail -X, lateral Z, vertical Y; length normalized around [-halfLen, +halfLen].
@@ -84,6 +133,8 @@ export const SWIM_MODES = Object.freeze({
   TAIL_S_CURVE: 'tail_s_curve',
   FLIPPER_FLAP: 'flipper_flap',
   TENTACLE_PULSE: 'tentacle_pulse',
+  MANTA_GLIDE: 'manta_glide',
+  CETACEAN_FLUKE: 'cetacean_fluke',
 });
 
 // Creature kind / pool -> swim mode (Phase-3 GLBs wired in WO-SA-B64-V2A)
@@ -105,6 +156,11 @@ export const SWIM_MODE_BY_KIND = Object.freeze({
   predator_ichthyosaur: 'tail_s_curve',
   predator_mosasaur: 'tail_s_curve',
   predator_plesiosaur: 'flipper_flap',
+  // WO-SA-B64-V5-3D: Phase-4 deep-sea giants
+  deep_giant_manta: 'manta_glide',
+  deep_giant_squid: 'tentacle_pulse',
+  deep_sperm_whale: 'cetacean_fluke',
+  deep_blue_whale: 'cetacean_fluke',
 });
 
 const INST_PHASE_GLSL = `
@@ -145,6 +201,30 @@ const SWIM_GLSL = {
         transformed.z += cos(pulsePhase * 1.15 - bodyT * 5.0) * (uSwimAmp * uHalfLen) * 0.5 * trail;
         // Jet pulse pushes the mantle forward slightly
         transformed.x += pulse * (uSwimAmp * uHalfLen) * 0.2 * mantle;`,
+  manta_glide: `
+
+        float mBodyT = clamp((uHalfLen - transformed.x) / max(0.01, uHalfLen * 2.0), 0.0, 1.0);
+        // Spanwise Z wing-flapping wave (manifest_p4: wingspan +/-3.486 m ~ 1.124 * uHalfLen, x in [-0.58, 2.27])
+        float wingSpanT = clamp(abs(transformed.z) / max(0.01, uHalfLen * 1.12), 0.0, 1.0);
+        float wingMask = smoothstep(0.10, 0.95, wingSpanT) * smoothstep(-0.22, 0.05, transformed.x / max(0.01, uHalfLen));
+        float glidePhase = uSwimTime * uSwimSpeed + saInstPhase;
+        float wingWave = sin(glidePhase - wingSpanT * 1.85 - mBodyT * 0.95);
+        transformed.y += wingWave * (uSwimAmp * uHalfLen) * 2.15 * wingMask * wingMask;
+        // Subtle body counter-heave + forward cephalic lobe scoop pitch
+        transformed.y -= sin(glidePhase) * (uSwimAmp * uHalfLen) * 0.16 * (1.0 - wingMask);
+        // Slender trailing whip-tail undulation (x < -0.35 m -> nx < -0.11)
+        float tailMask = smoothstep(-0.11, -0.98, transformed.x / max(0.01, uHalfLen));
+        transformed.y += sin(glidePhase * 1.35 - mBodyT * 5.2) * (uSwimAmp * uHalfLen) * 0.55 * tailMask * tailMask;
+        transformed.z += cos(glidePhase * 1.20 - mBodyT * 4.6) * (uSwimAmp * uHalfLen) * 0.35 * tailMask * tailMask;`,
+  cetacean_fluke: `
+
+        float cBodyT = clamp((uHalfLen - transformed.x) / max(0.01, uHalfLen * 2.0), 0.0, 1.0);
+        float flukePhase = uSwimTime * uSwimSpeed - cBodyT * 3.8 + saInstPhase;
+        // Dorsoventral Y cetacean undulation: steady head/rostrum, traveling torso wave, high-amplitude fluke stroke
+        float flukeEnv = 0.03 + 0.97 * pow(cBodyT, 1.85);
+        transformed.y += sin(flukePhase) * (uSwimAmp * uHalfLen) * 1.15 * flukeEnv;
+        // Subtle counter-pitch heave on the anterior head so colossal whales glide with weighty momentum
+        transformed.y -= sin(uSwimTime * uSwimSpeed + saInstPhase) * (uSwimAmp * uHalfLen) * 0.05 * (1.0 - smoothstep(0.0, 0.32, cBodyT));`,
 };
 
 function attachSwimShader(material, lenM = 4.5, opts = {}) {
@@ -220,11 +300,11 @@ function angleDelta(from, to) {
 // Move 'cur' toward 'target' at a constant angular speed so a 180 deg flip completes in TURN_180_S.
 const TURN_180_S = 0.28;
 const TURN_RATE = Math.PI / TURN_180_S; // rad/s
-function stepYaw(cur, target, dt, dir) {
+function stepYaw(cur, target, dt, dir, rateMul = 1) {
   let d = angleDelta(cur, target);
   // Exact 180 deg: both arcs are equal; pick the stored turn direction (camera-side, nose toward +Z)
   if (Math.abs(Math.abs(d) - Math.PI) < 1e-4) d = dir * Math.PI;
-  const maxStep = TURN_RATE * dt;
+  const maxStep = TURN_RATE * rateMul * dt;
   if (d > maxStep) d = maxStep;
   else if (d < -maxStep) d = -maxStep;
   return { yaw: cur + d, delta: d };
@@ -291,6 +371,11 @@ export function createEntities3D(scene, assetLoader) {
 
   // Instanced prey pools (1 draw call per species!)
   const instancedPools = Object.create(null);
+  // WO-SA-B64-V5-FIX-TRIS budget bookkeeping (pool index lists built once per init)
+  let candN = 0;
+  let instPoolList = [];
+  let objPoolList = [];
+  const triBudgetStats = { baseline: 0, before: 0, after: 0, dropped: 0, droppedTris: 0 };
   const INST_CONFIGS = [
     { key: 'prey_school_fish', max: 64, defaultLenM: SCALE_LADDER.small_fish, swimSpeed: 9.0, swimAmp: 0.15 },
     { key: 'prey_tuna', max: 24, defaultLenM: SCALE_LADDER.tuna, swimSpeed: 7.5, swimAmp: 0.11 },
@@ -302,6 +387,11 @@ export function createEntities3D(scene, assetLoader) {
     { key: 'predator_ichthyosaur', max: 6, defaultLenM: 8.0, swimSpeed: 5.2, swimAmp: 0.11 },
     { key: 'predator_plesiosaur', max: 4, defaultLenM: 12.0, swimSpeed: 3.4, swimAmp: 0.07 },
     { key: 'predator_mosasaur', max: 4, defaultLenM: 16.0, swimSpeed: 4.4, swimAmp: 0.12 },
+    // WO-SA-B64-V5-3D: Phase-4 deep-sea giants (1 draw call each, manifest_p4 swim zones, smooth 3D turns)
+    { key: 'deep_giant_manta', max: 4, defaultLenM: 6.2052, swimSpeed: 2.2, swimAmp: 0.14 },
+    { key: 'deep_giant_squid', max: 4, defaultLenM: 14.0, swimSpeed: 2.8, swimAmp: 0.11 },
+    { key: 'deep_sperm_whale', max: 3, defaultLenM: 18.0, swimSpeed: 1.8, swimAmp: 0.10 },
+    { key: 'deep_blue_whale', max: 2, defaultLenM: 28.0, swimSpeed: 1.35, swimAmp: 0.085 },
   ];
 
   // Pooled individual objects (enemy sharks, Phase-2 deep/apex predators, swimmers, surfers, vessels)
@@ -533,6 +623,8 @@ export function createEntities3D(scene, assetLoader) {
       objectPools[spec.key] = { items, used: 0 };
     }
 
+    refreshPoolLists();
+
     // 4. 3D Title Stage (unobstructed front-facing lit 3D PBR Great White shark;
     // index.html renders the crisp DOM SHARK ATTACK emblem — never draw a 3D/amber fallback slab)
     if (gwTpl) {
@@ -647,6 +739,19 @@ export function createEntities3D(scene, assetLoader) {
     if (raw === 'mosasaur' || raw === 'predator_mosasaur') {
       return { mode: 'inst', pool: 'predator_mosasaur', defaultLen: 16.0 };
     }
+    // WO-SA-B64-V5-3D: Phase-4 deep-sea giants
+    if (raw === 'deep_giant_manta' || raw === 'giant_manta' || raw === 'manta') {
+      return { mode: 'inst', pool: 'deep_giant_manta', defaultLen: 6.2052 };
+    }
+    if (raw === 'deep_giant_squid' || raw === 'giant_squid' || raw === 'squid') {
+      return { mode: 'inst', pool: 'deep_giant_squid', defaultLen: 14.0 };
+    }
+    if (raw === 'deep_sperm_whale' || raw === 'sperm_whale') {
+      return { mode: 'inst', pool: 'deep_sperm_whale', defaultLen: 18.0 };
+    }
+    if (raw === 'deep_blue_whale' || raw === 'blue_whale') {
+      return { mode: 'inst', pool: 'deep_blue_whale', defaultLen: 28.0 };
+    }
     return { mode: 'inst', pool: 'prey_school_fish', defaultLen: SCALE_LADDER.small_fish };
   }
 
@@ -747,6 +852,7 @@ export function createEntities3D(scene, assetLoader) {
     for (const k of Object.keys(objectPools)) {
       objectPools[k].used = 0;
     }
+    candN = 0;
 
     const list = [];
     if (Array.isArray(gameState.entities)) {
@@ -799,7 +905,8 @@ export function createEntities3D(scene, assetLoader) {
           st.roll = 0;
         }
         st.seen = syncFrame;
-        const t = stepYaw(st.yaw, tYaw, safeDt, -1);
+        const turnMul = lenM >= 14 ? 0.45 : (lenM >= 6 ? 0.7 : 1.0);
+        const t = stepYaw(st.yaw, tYaw, safeDt, -1, turnMul);
         st.yaw = t.yaw;
         const yv = t.delta / safeDt;
         const tRoll = Math.max(-0.3, Math.min(0.3, -yv * 0.05));
@@ -820,6 +927,7 @@ export function createEntities3D(scene, assetLoader) {
         _scl.setScalar(sc);
         _mat4.compose(_pos, _quat, _scl);
         pool.mesh.setMatrixAt(pool.count, _mat4);
+        recordCandidate(0, pool, pool.count, cls.pool, ex, ey, ez, px, py, pz, playerLenM);
         pool.count += 1;
       } else {
         const pool = objectPools[cls.pool];
@@ -832,6 +940,7 @@ export function createEntities3D(scene, assetLoader) {
         item.holder.rotation.set(roll, yaw, swimming ? pitchOut : ePitch);
         item.holder.scale.setScalar(sc);
         item.holder.visible = true;
+        recordCandidate(1, pool, pool.used - 1, cls.pool, ex, ey, ez, px, py, pz, playerLenM);
         if (item.swimUniforms && item.swimUniforms.length) {
           const eSpd = Math.hypot(evx, evy);
           const spdN = Math.min(1, eSpd / Math.max(0.5, lenM * 3.0));
@@ -853,6 +962,8 @@ export function createEntities3D(scene, assetLoader) {
       if (npcHeadings.size > 1024) npcHeadings.clear();
     }
 
+    applyTriangleBudget();
+
     for (const k of Object.keys(instancedPools)) {
       const pInst = instancedPools[k];
       pInst.mesh.count = pInst.count;
@@ -863,6 +974,143 @@ export function createEntities3D(scene, assetLoader) {
       const pool = objectPools[k];
       for (let i = pool.used; i < pool.items.length; i++) {
         pool.items[i].holder.visible = false;
+      }
+    }
+  }
+
+  // ---- WO-SA-B64-V5-FIX-TRIS ------------------------------------------------
+  const GIANT_POOLS = new Set(['deep_giant_manta', 'deep_giant_squid', 'deep_sperm_whale', 'deep_blue_whale']);
+  const THREAT_POOLS = new Set(['enemy_shark', 'predator_anglerfish', 'predator_orca', 'predator_ichthyosaur', 'predator_plesiosaur', 'predator_mosasaur']);
+  const BACKGROUND_POOLS = new Set(['prey_school_fish', 'plankton', 'deep_critter']);
+
+  function poolIndex(list, pool) {
+    for (let i = 0; i < list.length; i++) if (list[i] === pool) return i;
+    return -1;
+  }
+
+  function recordCandidate(mode, pool, slot, key, ex, ey, ez, px, py, pz, playerLenM) {
+    if (candN >= TRI_CAND_MAX) return;
+    const pi = poolIndex(mode === 0 ? instPoolList : objPoolList, pool);
+    if (pi < 0) return;
+    const dx = ex - px, dy = ey - py, dz = ez - pz;
+    const d2 = dx * dx + dy * dy + dz * dz;
+    let tier;
+    if (GIANT_POOLS.has(key)) tier = 0;
+    else if (THREAT_POOLS.has(key)) {
+      // Nearby threats are protected; distant threats only go as a last resort
+      const near = Math.max(45, playerLenM * 9);
+      tier = d2 <= near * near ? 0 : 1;
+    } else if (BACKGROUND_POOLS.has(key)) tier = 3;
+    else tier = 2; // tuna, turtle, octopus, surface craft/people
+    let tris;
+    if (mode === 0) tris = geometryTris(pool.mesh.geometry) * materialPassMul(pool.mesh.material);
+    else tris = subtreeTris(pool.items[slot].holder);
+    const c = candN++;
+    _candMode[c] = mode; _candPool[c] = pi; _candSlot[c] = slot; _candTier[c] = tier;
+    _candTris[c] = tris; _candDist[c] = d2; _candDrop[c] = 0;
+  }
+
+  // Baseline = every visible triangle in the scene that is not an entity pool instance/item
+  // (environment water/sky/rays/bg fish, player shark). Instanced pools counted by pending pool.count.
+  function sceneBaselineTris() {
+    let total = 0;
+    const top = scene.children;
+    for (let i = 0; i < top.length; i++) {
+      const o = top[i];
+      if (o === worldGroup) {
+        if (!worldGroup.visible) continue;
+        const ch = worldGroup.children;
+        for (let j = 0; j < ch.length; j++) {
+          const c = ch[j];
+          if (c.userData && c.userData.saEntityPool) continue; // counted separately via candidates
+          total += subtreeTris(c);
+        }
+      } else if (o === titleGroup) {
+        continue; // hidden during gameplay
+      } else {
+        total += subtreeTris(o);
+      }
+    }
+    return total;
+  }
+
+  // Rebuilt once per asset init (never per frame): flat pool lists + entity markers for the baseline walk
+  function refreshPoolLists() {
+    instPoolList = [];
+    objPoolList = [];
+    for (const k of Object.keys(instancedPools)) {
+      instancedPools[k].mesh.userData.saEntityPool = 1;
+      instPoolList.push(instancedPools[k]);
+    }
+    for (const k of Object.keys(objectPools)) {
+      const items = objectPools[k].items;
+      for (let i = 0; i < items.length; i++) items[i].holder.userData.saEntityPool = 1;
+      objPoolList.push(objectPools[k]);
+    }
+  }
+
+  function orderBefore(a, b) {
+    // higher tier dropped first; within a tier, farthest first
+    if (_candTier[a] !== _candTier[b]) return _candTier[a] > _candTier[b];
+    return _candDist[a] > _candDist[b];
+  }
+
+  function applyTriangleBudget() {
+    const baseline = sceneBaselineTris();
+    let entTris = 0;
+    for (let i = 0; i < candN; i++) entTris += _candTris[i];
+    let total = baseline + entTris;
+    triBudgetStats.baseline = baseline;
+    triBudgetStats.before = total;
+    let dropped = 0, droppedTris = 0;
+    if (total > TRI_BUDGET_TARGET && candN > 0) {
+      for (let i = 0; i < candN; i++) _candOrder[i] = i;
+      // insertion sort on scratch index array (candN <= ~230, no allocation)
+      for (let i = 1; i < candN; i++) {
+        const v = _candOrder[i];
+        let j = i - 1;
+        while (j >= 0 && orderBefore(v, _candOrder[j])) { _candOrder[j + 1] = _candOrder[j]; j--; }
+        _candOrder[j + 1] = v;
+      }
+      for (let q = 0; q < candN && total > TRI_BUDGET_TARGET; q++) {
+        const c = _candOrder[q];
+        if (_candTier[c] === 0) break; // protected: player, giants, nearby threats
+        _candDrop[c] = 1;
+        total -= _candTris[c];
+        dropped++; droppedTris += _candTris[c];
+      }
+      if (dropped > 0) compactDropped();
+    }
+    triBudgetStats.after = total;
+    triBudgetStats.dropped = dropped;
+    triBudgetStats.droppedTris = droppedTris;
+  }
+
+  function compactDropped() {
+    // Instanced pools: per pool, keep surviving slots in order, compacting matrices to the front
+    for (let pi = 0; pi < instPoolList.length; pi++) {
+      const pool = instPoolList[pi];
+      let w = 0;
+      let any = false;
+      for (let s = 0; s < pool.count; s++) {
+        let drop = false;
+        for (let c = 0; c < candN; c++) {
+          if (_candDrop[c] && _candMode[c] === 0 && _candPool[c] === pi && _candSlot[c] === s) { drop = true; break; }
+        }
+        if (drop) { any = true; continue; }
+        if (w !== s) {
+          const src = pool.mesh.instanceMatrix.array, o1 = s * 16, o2 = w * 16;
+          for (let m = 0; m < 16; m++) src[o2 + m] = src[o1 + m];
+        }
+        w++;
+      }
+      if (any) pool.count = w;
+    }
+    // Object pools: hide dropped items (they stay in their slot; unused tail hidden later)
+    for (let c = 0; c < candN; c++) {
+      if (_candDrop[c] && _candMode[c] === 1) {
+        const pool = objPoolList[_candPool[c]];
+        if (pool) pool.items[_candSlot[c]].holder.visible = false;
       }
     }
   }

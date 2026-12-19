@@ -101,7 +101,35 @@ const DEEP_SPECIAL_PREDATORS = new Set([
   "predator_ichthyosaur",
   "predator_plesiosaur",
   "predator_mosasaur",
+  // WO-SA-B64-V5-SIM: Phase-4 deep-sea giants share the Layer 1 leash
+  "deep_giant_manta",
+  "deep_giant_squid",
+  "deep_sperm_whale",
+  "deep_blue_whale",
 ]);
+// WO-SA-B64-V5-SIM (64.5): Phase-4 Deep-Sea Giants. kind === speciesKey === modelKey === the GLB id
+// (deep_giant_manta.glb, deep_giant_squid.glb, deep_sperm_whale.glb, deep_blue_whale.glb).
+// Real-world lengthM fixed by spawn DEPTH only; never rescaled afterwards.
+export const PHASE4_DEEP_GIANTS = Object.freeze({
+  deep_giant_manta: Object.freeze({ minDepthM: 96, maxDepthM: 160, lenLoM: 6, lenHiM: 8 }),
+  deep_giant_squid: Object.freeze({ minDepthM: 160, maxDepthM: Infinity, lenLoM: 14, lenHiM: 22 }),
+  deep_sperm_whale: Object.freeze({ minDepthM: 160, maxDepthM: Infinity, lenLoM: 18, lenHiM: 26 }),
+  deep_blue_whale: Object.freeze({ minDepthM: 260, maxDepthM: Infinity, lenLoM: 28, lenHiM: 40 }),
+});
+export const PHASE4_DEEP_GIANT_IDS = Object.freeze(Object.keys(PHASE4_DEEP_GIANTS));
+const PHASE4_GIANT_SET = new Set(PHASE4_DEEP_GIANT_IDS);
+const PHASE4_GIANT_MAX_ALIVE = 4; // at most 4 Phase-4 giants alive at once (one of each band species)
+export function phase4GiantLengthM(kind, depthM, r) {
+  const g = PHASE4_DEEP_GIANTS[kind];
+  if (!g) return null;
+  const rr = Math.max(0, Math.min(1, Number(r) || 0));
+  const base = g.lenLoM + rr * (g.lenHiM - g.lenLoM);
+  if (depthM < DEPTH_TIER_L3_END_M) return base;
+  // 260 m+ endless abyss: titan-scaled continuous abyss formula — multiply the species' real-world
+  // band by baseLenM / 18, so at 260 m it keeps its band (blue whale 28-40 m) and grows smoothly deeper.
+  const baseLenM = 18 + (depthM - 260) * 0.14;
+  return base * (baseLenM / 18);
+}
 const VESSEL_POOL_CAPS = Object.freeze({ surfer: 6, swimmer: 6, sailboat: 4, large_ship: 3, tanker: 2 });
 const SURFACE_TARGET_CRAFT = 5;
 // Cargo / tanker become visible iconic surface targets well before they are edible.
@@ -973,7 +1001,9 @@ export class GameSimulation {
         !this.sharks.some((s) => s.kind === "predator_plesiosaur") ||
         !this.sharks.some((s) => s.kind === "predator_mosasaur"));
     const maxSharks = deepSpawnLayer >= 3 ? 9 : 7;
-    if (this.sharks.length < maxSharks && (needsL3Deep || this._rng() < 0.55)) {
+    // WO-SA-B64-V5-SIM: Phase-4 giants are maintained separately and never count against the AI shark cap.
+    const aiSharkCount = this.sharks.filter((s) => !s.phase4Giant).length;
+    if (aiSharkCount < maxSharks && (needsL3Deep || this._rng() < 0.55)) {
       this._spawnAiShark(deepSpawnLayer);
     }
 
@@ -1084,6 +1114,8 @@ export class GameSimulation {
       have++;
       total++;
     }
+    this._maintainPhase4DeepGiants(top, bottom, spanX);
+
     // WO-SA-B64-V4-A / ADD1: no per-frame length rescaling and no upward clamp — once spawned, every
     // patrol predator keeps its real-world lengthM and may swim up to attack anywhere below Layer 1
     // (only the Layer 1 leash in _updateAiSharks stops it). Keep only the far-below bound.
@@ -1091,6 +1123,61 @@ export class GameSimulation {
       if (!s.deepBelow) continue;
       const d = -s.y;
       if (d > pDepth + DEEP_BELOW_SPAN_M) s.y = -(pDepth + DEEP_BELOW_SPAN_M);
+    }
+  }
+
+  // WO-SA-B64-V5-SIM (64.5): keep the Phase-4 Deep-Sea Giants present in their exact depth bands,
+  // spawning in the same below-player band as the V4 patrol (no 20 m clamp, free to swim up and hunt).
+  //   deep_giant_manta  96-160 m  (6-8 m)
+  //   deep_giant_squid  160 m+    (14-22 m in L3, abyss-scaled from 260 m)
+  //   deep_sperm_whale  160 m+    (18-26 m in L3, abyss-scaled from 260 m)
+  //   deep_blue_whale   260 m+    (28-40 m at 260 m, abyss-scaled deeper)
+  _maintainPhase4DeepGiants(top, bottom, spanX) {
+    const p = this.player;
+    const giants = this.sharks.filter((s) => PHASE4_GIANT_SET.has(s.kind));
+    const want = [];
+    if (top < DEPTH_TIER_L2_END_M && !giants.some((s) => s.kind === "deep_giant_manta")) want.push("deep_giant_manta");
+    if (bottom >= DEPTH_TIER_L2_END_M) {
+      if (!giants.some((s) => s.kind === "deep_giant_squid")) want.push("deep_giant_squid");
+      if (!giants.some((s) => s.kind === "deep_sperm_whale")) want.push("deep_sperm_whale");
+    }
+    if (bottom >= DEPTH_TIER_L3_END_M && !giants.some((s) => s.kind === "deep_blue_whale")) want.push("deep_blue_whale");
+    let alive = giants.length;
+    for (const kind of want) {
+      if (alive >= PHASE4_GIANT_MAX_ALIVE) break;
+      const g = PHASE4_DEEP_GIANTS[kind];
+      // Intersect the below-player spawn band with the species' own depth band.
+      const lo = Math.max(top, g.minDepthM, DEEP_BELOW_TOP_M);
+      const hi = Math.min(bottom, g.maxDepthM);
+      if (!(hi > lo)) continue;
+      const spawnDepthM = randRange(this._rng, lo, hi);
+      const lenM = phase4GiantLengthM(kind, spawnDepthM, this._rng());
+      const radiusM = lenM * 0.22;
+      const side = this._rng() < 0.5 ? 1 : -1;
+      const spd = this.getPlayerTopSpeedMps() * (kind === "deep_giant_manta" ? 0.36 : 0.4);
+      this.sharks.push({
+        id: nextId(),
+        kind,
+        speciesKey: kind,
+        modelKey: kind,
+        filter: false,
+        lethal: true,
+        deepBelow: true,
+        phase4Giant: true,
+        x: p.x + side * randRange(this._rng, spanX * 0.3, spanX * 0.95),
+        y: -Math.max(spawnDepthM, g.minDepthM + radiusM),
+        vx: -side * spd,
+        vy: 0,
+        facing: -side,
+        lengthM: lenM,
+        radiusM,
+        layer: spawnDepthM < DEPTH_TIER_L2_END_M ? 2 : 3,
+        chaseTimerS: 0,
+        restTimerS: 0,
+        telegraphS: 0,
+        swimPhase: this._rng() * Math.PI * 2,
+      });
+      alive++;
     }
   }
 
@@ -1228,6 +1315,18 @@ export class GameSimulation {
       } else if (s.y > -1.0) {
         s.y = -1.0;
         if (s.vy > 0) s.vy = 0;
+      }
+      // WO-SA-B64-V5-FIX-SIM: each Phase-4 giant keeps its own vertical ceiling (top hitbox edge),
+      // even while chasing or pushed upward: manta >= 96 m, squid & sperm whale >= 160 m,
+      // blue whale >= 260 m. Layer 3 / abyss titans never enter Layer 2 (96-160 m).
+      if (PHASE4_GIANT_SET.has(s.kind)) {
+        const ceilM = PHASE4_DEEP_GIANTS[s.kind].minDepthM;
+        const ceilCenterY = -ceilM - s.radiusM;
+        if (s.y > ceilCenterY) {
+          s.y = ceilCenterY;
+          if (s.vy > 0) s.vy = -Math.abs(s.vy) * 0.6;
+          s.chaseTimerS = 0;
+        }
       }
 
       // Collision check (1:1 visual-to-hitbox parity)
@@ -1487,6 +1586,7 @@ export class GameSimulation {
       type: s.kind || "shark",
       species: s.speciesKey,
       speciesKey: s.speciesKey,
+      modelKey: s.modelKey || s.kind || "shark",
       x: s.x,
       y: s.y,
       z: 0,

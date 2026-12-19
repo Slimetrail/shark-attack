@@ -183,6 +183,80 @@ function stripExt(filename) {
   return String(filename || '').replace(/\.glb$/i, '');
 }
 
+// WO-SA-B64-V5-3D: Static inline descriptors for Phase-4 Deep-Sea Giants (zero runtime manifest fetch in dist/).
+const PHASE4_MODEL_FILES = [
+  {
+    filename: 'deep_giant_manta.glb',
+    forward_axis: '+X',
+    target_length_m: 6.2052,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      primary_undulation_axis: 'Y',
+      zones: [
+        { zone: 'left_pectoral_wing_spanwise', x_range_m: [-0.5776, 2.2713], z_range_m: [-3.4863, 0.0] },
+        { zone: 'right_pectoral_wing_spanwise', x_range_m: [-0.5776, 2.2713], z_range_m: [0.0, 3.4863] },
+        { zone: 'cephalic_lobes', x_range_m: [1.9724, 3.0881] },
+        { zone: 'slender_whip_tail', x_range_m: [-3.0877, -0.3485] },
+      ],
+    },
+    tri_count: 2600,
+  },
+  {
+    filename: 'deep_giant_squid.glb',
+    forward_axis: '+X',
+    target_length_m: 14.0,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      primary_undulation_axis: 'Y/Z',
+      zones: [
+        { zone: 'mantle_and_fins', x_range_m: [2.0456, 6.985] },
+        { zone: 'head_and_collar', x_range_m: [0.9479, 2.0456] },
+        { zone: 'eight_trailing_arms', x_range_m: [-2.9437, 1.1475] },
+        { zone: 'two_club_feeding_tentacles', x_range_m: [-6.9851, 1.0976] },
+      ],
+    },
+    tri_count: 3008,
+  },
+  {
+    filename: 'deep_sperm_whale.glb',
+    forward_axis: '+X',
+    target_length_m: 18.0,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      primary_undulation_axis: 'Y',
+      zones: [
+        { zone: 'spermaceti_head_and_jaw', x_range_m: [2.8048, 9.008] },
+        { zone: 'corrugated_torso_and_dorsal_ridge', x_range_m: [-4.499, 2.8048] },
+        { zone: 'caudal_peduncle_and_flukes', x_range_m: [-9.0013, -4.499] },
+      ],
+    },
+    tri_count: 3204,
+  },
+  {
+    filename: 'deep_blue_whale.glb',
+    forward_axis: '+X',
+    target_length_m: 28.0,
+    waterline: false,
+    swim_undulation_ready: true,
+    swim_animation: {
+      forward_axis: '+X',
+      primary_undulation_axis: 'Y',
+      zones: [
+        { zone: 'rostrum_and_throat_pleats', x_range_m: [7.0049, 14.008] },
+        { zone: 'mid_body_and_dorsal', x_range_m: [-6.5011, 7.0049] },
+        { zone: 'caudal_peduncle_and_flukes', x_range_m: [-14.0044, -6.5011] },
+      ],
+    },
+    tri_count: 3124,
+  },
+];
+
 function joinUrl(base, rel) {
   const b = String(base || '').replace(/\/+$/, '');
   const r = String(rel || '').replace(/^\/+/, '');
@@ -398,6 +472,7 @@ export function createAssetLoader(opts = {}) {
   const modelsP2Base = opts.modelsP2Base ?? joinUrl(assetBase, 'models-p2');
   const modelsP3Base = opts.modelsP3Base ?? joinUrl(assetBase, 'models-p3');
   const modelsP3SharksBase = opts.modelsP3SharksBase ?? joinUrl(assetBase, 'models-p3-sharks');
+  const modelsP4Base = opts.modelsP4Base ?? joinUrl(assetBase, 'models-p4');
   const envBase = opts.envBase ?? joinUrl(assetBase, 'env');
   const uiBase = opts.uiBase ?? joinUrl(assetBase, 'ui');
 
@@ -409,6 +484,7 @@ export function createAssetLoader(opts = {}) {
     manifestP2: null,
     manifestP3: null,
     manifestP3Sharks: null,
+    manifestP4: null,
     zones: null,
     models: Object.create(null),
     textures: Object.create(null),
@@ -516,6 +592,15 @@ export function createAssetLoader(opts = {}) {
       }
     }
 
+    // Phase-4 deep-sea giant pack (static inline descriptors — zero runtime manifest fetch in dist/)
+    const p4Entries = [];
+    if (opts.loadPhase4 !== false) {
+      state.manifestP4 = { assets: PHASE4_MODEL_FILES };
+      for (const item of PHASE4_MODEL_FILES) {
+        p4Entries.push({ entry: item, base: modelsP4Base, pack: 'p4' });
+      }
+    }
+
     // Job order = override priority: later packs win when two packs share a filename key
     // (e.g. models-p3-sharks/shark_hammerhead.glb upgrades models-p2/shark_hammerhead.glb).
     const modelJobs = [
@@ -523,6 +608,7 @@ export function createAssetLoader(opts = {}) {
       ...extraEntries.map((j) => ({ ...j, pack: j.pack || 'p2' })),
       ...p3Entries,
       ...p3SharkEntries,
+      ...p4Entries,
     ];
     const total = modelJobs.length + DEFAULT_ENV_TEXTURES.length + 1;
     let done = 0;
@@ -616,6 +702,7 @@ export function createAssetLoader(opts = {}) {
       manifestP2: state.manifestP2,
       manifestP3: state.manifestP3,
       manifestP3Sharks: state.manifestP3Sharks,
+      manifestP4: state.manifestP4,
       modelKeys: Object.keys(state.models),
     };
   }
