@@ -177,6 +177,7 @@ export const SHARK_SPECIES_BY_KEY = Object.freeze(
 
 export const PREDATOR_RULES = Object.freeze({
   FOOD_REL: 0.87,
+  MIN_EDIBLE_RATIO: 0.08, // WO-SA-B64-V3-ADD1 (t2884u): prey/AI/vessels smaller than 8% of player length are swum past, never eaten
   EAT_REL: 1.3,
   L1_SIZE_CAP_FRAC: 0.84,
   L1_PREDATOR_SPAWN_WEIGHT: 0,
@@ -247,6 +248,7 @@ export const TANKER_BREACH = Object.freeze({
 
 export const GROWTH_CURVES = Object.freeze({
   NEED_BASE: 3,
+  PACE_MULT: 0.45, // WO-SA-B64-V3-ADD1 (t2884u): growth gained per bite slowed to 0.45x (~2.2x slower)
   NEED_RATIO: 1.25,
   STEP: 1.175,
   START: 0.4,

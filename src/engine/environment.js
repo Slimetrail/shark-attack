@@ -6,8 +6,8 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 import { getDepthBlend, UNIT_SCALE } from '../config/depth-config.js';
 
-// WO-SA-B64-V1C: locked solid ocean floor Y shared with src/game/simulation.js (-141.0 m).
-export const SEABED_FLOOR_Y = -UNIT_SCALE.depthMPerScreenHeight * 2.35;
+// WO-SA-B64-V3-B (t2881u): endless diving — no floor clamp (export retained as -Infinity for compatibility).
+export const SEABED_FLOOR_Y = -Infinity;
 
 const DEFAULT_ZONES = {
   l1WaterTop: '#2FB6DC',
@@ -366,7 +366,7 @@ export function createEnvironment(scene, lights, assetLoader) {
   const burstMaxLife = new Float32Array(BURST_MAX);
   const burstGravity = new Float32Array(BURST_MAX);
   for (let i = 0; i < BURST_MAX; i++) {
-    burstPos[i * 3 + 1] = -9999;
+    burstPos[i * 3 + 1] = 1e6;
     burstLife[i] = 0;
   }
   let burstCursor = 0;
@@ -402,7 +402,7 @@ export function createEnvironment(scene, lights, assetLoader) {
   const wakePhase = new Float32Array(WAKE_MAX);
   const wakeScaleUnit = new Float32Array(WAKE_MAX);
   for (let i = 0; i < WAKE_MAX; i++) {
-    wakePos[i * 3 + 1] = -9999;
+    wakePos[i * 3 + 1] = 1e6;
     wakeLife[i] = 0;
     wakeAlphaAttrArr[i] = 0;
   }
@@ -808,7 +808,6 @@ export function createEnvironment(scene, lights, assetLoader) {
           const sIdx = i % SCHOOLS;
           let fy = camY + bgSchoolY[sIdx] * fSpanY * 0.8 + bgFy[i] + Math.sin(time * 0.7 + bgFphase[i]) * 0.35;
           if (fy > -1.0) fy = -1.0;
-          if (fy < SEABED_FLOOR_Y + 2.0) fy = SEABED_FLOOR_Y + 2.0;
           // parallax: school x relative to camera scaled by depth factor
           let wx = bgFx[i] + camX * (1 - bgFpar[i]);
           // keep wrapped around camera
@@ -854,7 +853,7 @@ export function createEnvironment(scene, lights, assetLoader) {
       burstLife[i] -= safeDt;
       const o = i * 3;
       if (burstLife[i] <= 0) {
-        burstPos[o + 1] = -9999;
+        burstPos[o + 1] = 1e6;
       } else {
         burstVel[o + 1] += burstGravity[i] * safeDt;
         burstPos[o + 0] += burstVel[o + 0] * safeDt;
@@ -940,7 +939,7 @@ export function createEnvironment(scene, lights, assetLoader) {
       const o = i * 3;
       if (wakeLife[i] <= 0 || wakePos[o + 1] >= -0.12) {
         wakeLife[i] = 0;
-        wakePos[o + 1] = -9999;
+        wakePos[o + 1] = 1e6;
         wakeAlphaAttrArr[i] = 0;
         continue;
       }

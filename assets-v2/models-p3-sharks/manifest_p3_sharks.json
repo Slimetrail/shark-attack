@@ -1,0 +1,495 @@
+{
+  "work_order": "WO-SA-ART-3D-3B",
+  "door_refs": [
+    "t2860u",
+    "t2857u",
+    "M-792428",
+    "M-882717"
+  ],
+  "project": "Shark Attack",
+  "phase": "Phase 3B \u2014 4 Upgraded Hero Shark Body-Plan PBR GLBs (Swim-Animation-Ready)",
+  "coordinate_convention": {
+    "gltf_standard": "glTF 2.0 Y-up right-handed",
+    "forward_axis": "+X",
+    "up_axis": "+Y",
+    "right_axis": "+Z",
+    "units": "meters (1 unit = 1 m)",
+    "origin": "centered at (0, 0, 0)",
+    "swim_undulation_axis": "lengthwise X edge-loops for vertex-shader lateral Z undulation"
+  },
+  "s24_budget_anchor": "M-952517 (0.25x S24 Ultra sustained 60 fps 20-min ceiling)",
+  "scale_ladder_verified_strictly_increasing": true,
+  "scale_ladder": [
+    {
+      "filename": "shark_hammerhead.glb",
+      "length_x_m": 4
+    },
+    {
+      "filename": "shark_tiger.glb",
+      "length_x_m": 4.2
+    },
+    {
+      "filename": "shark_white.glb",
+      "length_x_m": 4.5
+    },
+    {
+      "filename": "shark_megalodon.glb",
+      "length_x_m": 18
+    }
+  ],
+  "pack_summary": {
+    "asset_count": 4,
+    "total_tris": 14348,
+    "total_bytes": 2064536,
+    "all_single_draw_call": true,
+    "all_meshes_watertight_manifold": true,
+    "all_textures_rgba8_lte_512": true,
+    "all_swim_animation_ready": true
+  },
+  "assets": [
+    {
+      "filename": "shark_white.glb",
+      "archetype_coverage": "Hero Great White shark body-plan (player & apex enemy tier, WO-SA-ART-3D-3B)",
+      "description": "Hero Great White shark \u2014 muscular deep-chested torpedo torso, sharp conical snout with subterminal open-jaw bite profile & 20 sculpted conical white teeth, 5 sculpted/shaded gill slits per side, glossy dark eyes, razor-sharp triangular 1st dorsal fin + 2nd dorsal, long swept pointed pectorals, pelvic/anal fins, lateral caudal keel, powerful lunate caudal fluke, crisp slate-grey dorsal counter-shading to bright white belly PBR",
+      "forward_axis": "+X",
+      "target_length_m": 4.5,
+      "bbox_m": {
+        "min": [
+          -2.25,
+          -0.9081,
+          -1.373
+        ],
+        "max": [
+          2.25,
+          0.9081,
+          1.373
+        ],
+        "size": [
+          4.5,
+          1.8162,
+          2.746
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "swim_animation": {
+        "forward_axis": "+X",
+        "lateral_undulation_axis": "Z",
+        "total_deformation_rings": 51,
+        "zones": [
+          {
+            "zone": "head_snout",
+            "x_range_m": [
+              1.3511,
+              2.25
+            ],
+            "ring_count": 11,
+            "motion": "low-amplitude anterior yaw tracking"
+          },
+          {
+            "zone": "body_trunk",
+            "x_range_m": [
+              -0.4468,
+              1.2612
+            ],
+            "ring_count": 20,
+            "motion": "traveling lateral Z S-curve body undulation"
+          },
+          {
+            "zone": "tail_and_fluke",
+            "x_range_m": [
+              -2.25,
+              -0.5367
+            ],
+            "ring_count": 20,
+            "motion": "high-amplitude lateral Z caudal peduncle & fluke thrust sweep"
+          }
+        ]
+      },
+      "tri_count": 3488,
+      "vert_count_bmesh": 1810,
+      "vert_count_gltf": 2030,
+      "tri_budget_max": 4500,
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "material_count": 1,
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_shark_white"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "shark_white_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 262612
+          },
+          {
+            "name": "shark_white_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 71210
+          },
+          {
+            "name": "shark_white_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 89458
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 510940,
+      "sha256": "a806cf84cc36ecb6daf17b92ccbb7599cbaea877ebee482d69098953cc23de44"
+    },
+    {
+      "filename": "shark_hammerhead.glb",
+      "archetype_coverage": "Hero Great Hammerhead shark body-plan (agile hunter tier, WO-SA-ART-3D-3B)",
+      "description": "Hero Great Hammerhead shark \u2014 iconic wide sculpted scalloped cephalofoil hammer head with prominent lateral eyes set on outer hammer wingtips, sleek streamlined bronze-grey counter-shaded torso, signature tall falcate (sickle-shaped) 1st dorsal fin, swept pectorals, 16 subterminal teeth, heterocercal long upper caudal lobe with subterminal notch",
+      "forward_axis": "+X",
+      "target_length_m": 4.0,
+      "bbox_m": {
+        "min": [
+          -2,
+          -0.7456,
+          -0.9813
+        ],
+        "max": [
+          2,
+          0.7456,
+          0.9813
+        ],
+        "size": [
+          4,
+          1.4912,
+          1.9626
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "swim_animation": {
+        "forward_axis": "+X",
+        "lateral_undulation_axis": "Z",
+        "total_deformation_rings": 51,
+        "zones": [
+          {
+            "zone": "head_snout",
+            "x_range_m": [
+              1.2435,
+              1.998
+            ],
+            "ring_count": 11,
+            "motion": "low-amplitude anterior yaw tracking"
+          },
+          {
+            "zone": "body_trunk",
+            "x_range_m": [
+              -0.2655,
+              1.1681
+            ],
+            "ring_count": 20,
+            "motion": "traveling lateral Z S-curve body undulation"
+          },
+          {
+            "zone": "tail_and_fluke",
+            "x_range_m": [
+              -2.0,
+              -0.3409
+            ],
+            "ring_count": 20,
+            "motion": "high-amplitude lateral Z caudal peduncle & fluke thrust sweep"
+          }
+        ]
+      },
+      "tri_count": 3872,
+      "vert_count_bmesh": 1996,
+      "vert_count_gltf": 2180,
+      "tri_budget_max": 4500,
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "material_count": 1,
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_shark_hammerhead"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "shark_hammerhead_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 263006
+          },
+          {
+            "name": "shark_hammerhead_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 65417
+          },
+          {
+            "name": "shark_hammerhead_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 83543
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 506756,
+      "sha256": "313b7d4a5b3ee4b2bf8254d8b2e2cda91ebde5faff4680ef4615fc560118dd36"
+    },
+    {
+      "filename": "shark_tiger.glb",
+      "archetype_coverage": "Hero Tiger shark body-plan (heavy reef/open-water hunter tier, WO-SA-ART-3D-3B)",
+      "description": "Hero Tiger shark \u2014 unmistakable blunt wide squared-off snout, heavy broad shoulders tapering to a lithe powerful tail, bold dark vertical tiger-stripe flank bars & dorsal mottling over warm ocean-olive/grey hide + pale cream belly, 18 subterminal teeth, swept dorsal & pectoral fins, long sweeping heterocercal upper caudal lobe",
+      "forward_axis": "+X",
+      "target_length_m": 4.2,
+      "bbox_m": {
+        "min": [
+          -2.1,
+          -0.6548,
+          -1.0961
+        ],
+        "max": [
+          2.1,
+          0.6548,
+          1.0961
+        ],
+        "size": [
+          4.2,
+          1.3096,
+          2.1922
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "swim_animation": {
+        "forward_axis": "+X",
+        "lateral_undulation_axis": "Z",
+        "total_deformation_rings": 51,
+        "zones": [
+          {
+            "zone": "head_snout",
+            "x_range_m": [
+              1.2979,
+              2.1
+            ],
+            "ring_count": 11,
+            "motion": "low-amplitude anterior yaw tracking"
+          },
+          {
+            "zone": "body_trunk",
+            "x_range_m": [
+              -0.3062,
+              1.2177
+            ],
+            "ring_count": 20,
+            "motion": "traveling lateral Z S-curve body undulation"
+          },
+          {
+            "zone": "tail_and_fluke",
+            "x_range_m": [
+              -2.1,
+              -0.3864
+            ],
+            "ring_count": 20,
+            "motion": "high-amplitude lateral Z caudal peduncle & fluke thrust sweep"
+          }
+        ]
+      },
+      "tri_count": 3476,
+      "vert_count_bmesh": 1800,
+      "vert_count_gltf": 2002,
+      "tri_budget_max": 4500,
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "material_count": 1,
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_shark_tiger"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "shark_tiger_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 261749
+          },
+          {
+            "name": "shark_tiger_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 71358
+          },
+          {
+            "name": "shark_tiger_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 104223
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 524052,
+      "sha256": "a5797a4e25232b6d1bb611238a388044206716e979d5be159bf1f8fa4dff7ac9"
+    },
+    {
+      "filename": "shark_megalodon.glb",
+      "archetype_coverage": "Colossal prehistoric apex Megalodon body-plan (boss/apex tier towering above 16m Mosasaur, WO-SA-ART-3D-3B)",
+      "description": "Colossal prehistoric Megalodon \u2014 massive heavy-jawed broad-snouted head with intimidating gape & 24 huge thick triangular ivory teeth, barrel-chested muscular girth, thick towering battle-notched 1st dorsal fin, massive broad pectoral hydrofoils, deep dark-slate/abyssal-charcoal hide with pale jagged battle scars across flanks & snout + muted ash-white belly, heavy caudal keel, immense muscular lunate fluke",
+      "forward_axis": "+X",
+      "target_length_m": 18.0,
+      "bbox_m": {
+        "min": [
+          -9,
+          -4.4162,
+          -6.5792
+        ],
+        "max": [
+          9,
+          4.4162,
+          6.5792
+        ],
+        "size": [
+          18,
+          8.8324,
+          13.1584
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "swim_animation": {
+        "forward_axis": "+X",
+        "lateral_undulation_axis": "Z",
+        "total_deformation_rings": 51,
+        "zones": [
+          {
+            "zone": "head_snout",
+            "x_range_m": [
+              5.4606,
+              9.0
+            ],
+            "ring_count": 11,
+            "motion": "low-amplitude anterior yaw tracking"
+          },
+          {
+            "zone": "body_trunk",
+            "x_range_m": [
+              -1.6182,
+              5.1067
+            ],
+            "ring_count": 20,
+            "motion": "traveling lateral Z S-curve body undulation"
+          },
+          {
+            "zone": "tail_and_fluke",
+            "x_range_m": [
+              -9.0,
+              -1.9721
+            ],
+            "ring_count": 20,
+            "motion": "high-amplitude lateral Z caudal peduncle & fluke thrust sweep"
+          }
+        ]
+      },
+      "tri_count": 3512,
+      "vert_count_bmesh": 1830,
+      "vert_count_gltf": 2102,
+      "tri_budget_max": 4500,
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "material_count": 1,
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_shark_megalodon"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "shark_megalodon_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 269055
+          },
+          {
+            "name": "shark_megalodon_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 85097
+          },
+          {
+            "name": "shark_megalodon_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 78511
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 522788,
+      "sha256": "c84eaec2defa8c6db637b78ebf533ff19ab31f522c3ac663328e751920092a71"
+    }
+  ]
+}
