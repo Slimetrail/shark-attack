@@ -1,34 +1,133 @@
-// Offline cache + quiet updates. The build id lives in version.json, which is NEVER cached (always fetched with no-store).
-// Each build gets its own cache PREFIX+build. A new build is downloaded in the background, written only when EVERY file
-// fetched OK, and marked "pending". The switch happens on the next launch (navigation), never mid-play; old caches are then deleted.
-const PREFIX="sharkattack-v",META=PREFIX+"meta";
-const SHELL=["./","index.html","game.js?v=63","slimesplash/splash.js?v=1","slimesplash/splash.css?v=1","slimesplash/logo3-neon-chosen-v1.jpg","slimesplash/logo-sound-3-neon-glow.mp3","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","audio/intro-scary.ogg","audio/play-swim-piano.ogg"];
-const VERSION_URL="version.json";
-async function getMeta(){try{const c=await caches.open(META),r=await c.match("meta");return r?await r.json():{}}catch(e){return {}}}
-async function setMeta(m){const c=await caches.open(META);await c.put("meta",new Response(JSON.stringify(m),{headers:{"content-type":"application/json"}}))}
-async function remoteBuild(){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);let r;try{r=await fetch(VERSION_URL,{cache:"no-store",signal:ac.signal})}finally{clearTimeout(t)}if(!r.ok)throw new Error("version "+r.status);const j=await r.json();if(!j||!j.build)throw new Error("no build");return String(j.build)}
-async function complete(build){if(!build)return false;if(!(await caches.has(PREFIX+build)))return false;const c=await caches.open(PREFIX+build);for(const u of SHELL)if(!(await c.match(u,{ignoreSearch:true})))return false;return true}
-// all-or-nothing download: nothing is written unless every file came back 200
-async function download(build){const res=await Promise.all(SHELL.map(u=>fetch(new Request(u,{cache:"reload"})).then(r=>{if(!r.ok||r.status!==200)throw new Error(u+" "+r.status);return r})));
- await caches.delete(PREFIX+build);const c=await caches.open(PREFIX+build);for(let i=0;i<SHELL.length;i++)await c.put(SHELL[i],res[i]);
- if(!(await complete(build))){await caches.delete(PREFIX+build);throw new Error("incomplete")}}
-async function cleanup(m){const keep=new Set([META,PREFIX+m.current,PREFIX+m.pending]);for(const k of await caches.keys())if(k.startsWith(PREFIX)&&!keep.has(k))await caches.delete(k)}
-let checking=null;
-function checkUpdate(){if(checking)return checking;checking=(async()=>{try{const b=await remoteBuild(),m=await getMeta();
-  if(b===m.current||b===m.pending)return;await download(b);const m2=await getMeta();m2.pending=b;await setMeta(m2);tell({type:"pending",build:b})}catch(e){/* silent: offline or broken update keeps the working build */try{const m=await getMeta();m.lastErr=String(e).slice(0,120);await setMeta(m)}catch(_){}}finally{checking=null}})();return checking}
-async function switchIfPending(){const m=await getMeta();if(m.pending&&m.pending!==m.current&&await complete(m.pending)){m.current=m.pending;delete m.pending;await setMeta(m);await cleanup(m)}else if(m.pending&&!(await complete(m.pending))){delete m.pending;await setMeta(m)}return m}
-self.addEventListener("install",e=>{e.waitUntil((async()=>{const m=await getMeta();if(!(await complete(m.current))){const b=await remoteBuild();await download(b);m.current=b;delete m.pending;await setMeta(m)}await self.skipWaiting()})())});
-self.addEventListener("activate",e=>{e.waitUntil((async()=>{const m=await getMeta();if(m.current)await cleanup(m);await self.clients.claim()})())});
-// v10 b42 update button: the page asks "status" (is a downloaded build waiting?), "check" (look now) and "apply" (switch now, only from the title screen).
-async function tell(msg){for(const c of await self.clients.matchAll({includeUncontrolled:true}))c.postMessage(msg)}
-async function status(){const m=await getMeta();const ok=!!(m.pending&&m.pending!==m.current&&await complete(m.pending));return {type:"status",current:m.current||null,pending:ok?m.pending:null}}
-self.addEventListener("message",e=>{const d=e.data,src=e.source,reply=async()=>{const st=await status();if(src)src.postMessage(st);else await tell(st)};
- if(d==="check")e.waitUntil(checkUpdate().then(reply));
- else if(d==="status")e.waitUntil(reply());
- else if(d==="apply")e.waitUntil(switchIfPending().then(m=>{const r={type:"applied",current:m.current||null};if(src)src.postMessage(r);else return tell(r)}))});
-self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.origin!==location.origin)return;
- if(u.pathname.endsWith("/"+VERSION_URL)){e.respondWith(fetch(r,{cache:"no-store"}).catch(()=>new Response("{}",{status:503})));return}
- e.respondWith((async()=>{const m=r.mode==="navigate"?await switchIfPending():await getMeta();
-  if(m.current){const c=await caches.open(PREFIX+m.current);let hit=await c.match(r,{ignoreSearch:true});if(!hit&&r.mode==="navigate")hit=await c.match("index.html");if(hit)return hit}
-  return fetch(r)})());
- if(r.mode==="navigate")e.waitUntil(checkUpdate())});
+// Shark Attack — offline service worker for the 3D build (WO-SA-BUILD-2A, build 64).
+// Replaces the Build 63 worker (version.json + "check"/"status"/"apply" messages, which the 3D src/main.js never sends).
+// Update protocol = exactly what src/main.js uses: the new worker installs and WAITS; the title-screen Update button
+// posts {type:"SKIP_WAITING"} to registration.waiting, then calls location.reload(). Only then does the new worker activate.
+const CACHE = "shark-attack-v64-3d";
+// Old Shark Attack caches on this origin: Build 63 "sharkattack-v*" (+ "sharkattack-vmeta") and any earlier "shark-attack-*".
+const OWN_CACHE = /^(sharkattack-|shark-attack-)/;
+
+// Every runtime file of the 3D build. Query strings (?v=64, ?v=1) are ignored on lookup, so entries carry no query.
+const PRECACHE = [
+  "./",
+  "./index.html",
+  "./app.css",
+  "./manifest.webmanifest",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/maskable-512.png",
+  "./slimesplash/splash.css",
+  "./slimesplash/splash.js",
+  "./slimesplash/logo3-neon-chosen-v1.jpg",
+  "./slimesplash/logo-sound-3-neon-glow.mp3",
+  "./vendor/three/three.module.min.js",
+  "./vendor/three/GLTFLoader.js",
+  "./vendor/three/BufferGeometryUtils.js",
+  "./src/main.js",
+  "./src/config/depth-config.js",
+  "./src/engine/index.js",
+  "./src/engine/renderer.js",
+  "./src/engine/assets.js",
+  "./src/engine/environment.js",
+  "./src/engine/entities3d.js",
+  "./src/game/input.js",
+  "./src/game/simulation.js",
+  "./src/game/modes.js",
+  "./src/game/save.js",
+  "./src/game/audio.js",
+  "./src/ui/title.js",
+  "./src/ui/pick.js",
+  "./src/ui/hud.js",
+  "./src/ui/overlays.js",
+  "./assets-v2/ui/title_shark_attack_v2.png",
+  "./assets-v2/env/seabed_sand_albedo.png",
+  "./assets-v2/env/seabed_sand_normal.png",
+  "./assets-v2/env/seabed_rock_albedo.png",
+  "./assets-v2/env/seabed_rock_normal.png",
+  "./assets-v2/env/caustics_tile.png",
+  "./assets-v2/env/water_normal_tile.png",
+  "./assets-v2/env/godray_beam_alpha.png",
+  "./assets-v2/env/underwater_zones_v2.json",
+  "./assets-v2/models/manifest.json",
+  "./assets-v2/models/shark_great_white.glb",
+  "./assets-v2/models/prey_school_fish.glb",
+  "./assets-v2/models/prey_tuna.glb",
+  "./assets-v2/models/prey_turtle.glb",
+  "./assets-v2/models/surfer.glb",
+  "./assets-v2/models/vessel_sailboat.glb",
+  "./assets-v2/models/vessel_cargo.glb",
+  "./assets-v2/models/vessel_tanker.glb",
+  "./assets-v2/models-p2/manifest_p2.json",
+  "./assets-v2/models-p2/shark_hammerhead.glb",
+  "./assets-v2/models-p2/shark_thresher.glb",
+  "./assets-v2/models-p2/shark_whale.glb",
+  "./assets-v2/models-p2/shark_goblin.glb",
+  "./assets-v2/models-p2/predator_anglerfish.glb",
+  "./assets-v2/models-p2/predator_orca.glb",
+];
+
+// All-or-nothing: every file is fetched fresh and must be 200 before anything is written, so a half-downloaded
+// update can never replace a working offline build. A failure rejects install and the old worker keeps control.
+self.addEventListener("install", (e) => {
+  e.waitUntil((async () => {
+    const files = PRECACHE.filter((u) => u !== "./");
+    const res = await Promise.all(files.map((u) =>
+      fetch(new Request(u, { cache: "reload" })).then((r) => {
+        if (!r.ok || r.status !== 200) throw new Error("precache " + u + " " + r.status);
+        return r;
+      })));
+    await caches.delete(CACHE);
+    const c = await caches.open(CACHE);
+    for (let i = 0; i < files.length; i++) await c.put(files[i], res[i]);
+    // No skipWaiting() here: the new build waits for the Update button.
+  })());
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (OWN_CACHE.test(k) && k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+// src/main.js line 83: swWaiting.postMessage({ type: "SKIP_WAITING" }). The plain string is accepted too.
+self.addEventListener("message", (e) => {
+  const d = e.data;
+  if (d === "SKIP_WAITING" || (d && typeof d === "object" && d.type === "SKIP_WAITING")) self.skipWaiting();
+});
+
+// Media elements (the splash logo sound) may ask for byte ranges; answer from the cached full body.
+async function rangeResponse(req, full) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") || "");
+  if (!m || (m[1] === "" && m[2] === "")) return full;
+  const buf = await full.clone().arrayBuffer(), size = buf.byteLength;
+  let start, end;
+  if (m[1] === "") { start = Math.max(0, size - Number(m[2])); end = size - 1; }
+  else { start = Number(m[1]); end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1); }
+  if (start >= size || start > end) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
+  const h = new Headers(full.headers);
+  h.set("Content-Range", "bytes " + start + "-" + end + "/" + size);
+  h.set("Content-Length", String(end - start + 1));
+  h.set("Accept-Ranges", "bytes");
+  return new Response(buf.slice(start, end + 1), { status: 206, statusText: "Partial Content", headers: h });
+}
+
+// Cache-first, same-origin GET only. Lookup ignores ?v=...; navigations fall back to ./index.html when offline.
+self.addEventListener("fetch", (e) => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== location.origin) return;
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE);
+    let hit = await c.match(r, { ignoreSearch: true });
+    if (!hit && r.mode === "navigate") hit = await c.match("./index.html");
+    if (hit) return r.headers.has("range") && hit.status === 200 ? rangeResponse(r, hit) : hit;
+    try {
+      return await fetch(r);
+    } catch (err) {
+      if (r.mode === "navigate") {
+        const idx = await c.match("./index.html");
+        if (idx) return idx;
+      }
+      return new Response("", { status: 504, statusText: "Offline" });
+    }
+  })());
+});

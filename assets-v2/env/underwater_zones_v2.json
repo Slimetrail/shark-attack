@@ -1,0 +1,1906 @@
+{
+  "metadata": {
+    "work_order": "WO-SA-ART-ENV-1",
+    "source_spec": "audit-b63/part4_underwater_env.md",
+    "source_spec_sha256": "ea975cafd161aa2a17312acc4780b507fcf4b1378c1b3b6d69898570e38e9113",
+    "green_light": "M-717370",
+    "ceo_rulings": "M-717371 (vents restored; 0.25x formal cap; title guardrail grounding)",
+    "target_device": "Samsung S24 Ultra 60fps sustained",
+    "game_build": "Shark Attack Build 63, HEAD d747732",
+    "author_seat": "Art \u00b7 Landscape",
+    "renderer_note": "Build 63 is Canvas 2D (game.js L156). These assets and values target Three.js/WebGL2 (Part 4 Path B) and can also be baked for Canvas 2D (Path A).",
+    "units": {
+      "depth": "depthRaw = (y - SURF)/(BED - SURF), game.js L607",
+      "color": "sRGB hex unless noted",
+      "time": "seconds"
+    },
+    "label_note": "Values carried from Part 4 keep its labels. Anything first chosen in this file is marked [INVENTED]."
+  },
+  "performance_ceiling": {
+    "formal_sustained_cap": "0.25x",
+    "ruling": "M-952517 via CEO ruling M-717371: 0.25x is the formal sustained 60 fps ceiling",
+    "derived_0_25x_envelope_from_part4_3_1": {
+      "draw_calls": 1250,
+      "triangles": 1000000,
+      "lights": 4,
+      "particles": 50000,
+      "note": "Part 4 records 0.25x as derived, never phone-tested at a sustained hold with game art."
+    },
+    "environment_share_proposed_in_part4_3_3": {
+      "environment_triangles_max": 150000,
+      "environment_draw_calls_max": 40,
+      "lights": "1 directional sun + baked lighting",
+      "transparent_water_haze_layers_max": 3,
+      "environment_particles_on_screen_max": 300,
+      "environment_atlas_max": "2048x2048",
+      "no_bloom": true,
+      "no_ssao": true
+    },
+    "tuning_applied_here": "Particle densities and landmark counts below are set inside the Part 4 Path B environment share (<= 300 environment particles on screen, <= 3 transparent layers). All are proposals for Performance to confirm on the phone; nothing was measured.",
+    "open_note": "Part 4 \u00a73.1 noted the measured 20-minute result on disk is the 0.35x run and 0.25x was the derived fallback. The CEO ruling M-717371 locks 0.25x, which is recorded here."
+  },
+  "textures": [
+    {
+      "file": "seabed_sand_albedo.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "colorSpace": "srgb",
+      "threejs_colorSpace_constant": "THREE.SRGBColorSpace",
+      "wrapS": "RepeatWrapping",
+      "wrapT": "RepeatWrapping",
+      "bytes": 362907,
+      "sha256": "1f2428687e47351b885e3d91b923eea963ad5792c9b9d4e617ceaeaf68edb49e",
+      "tileable": true,
+      "usage": "Layer 1 reef-ledge / shelf sand albedo. Calm contrast; tinted per layer by the layer tint."
+    },
+    {
+      "file": "seabed_sand_normal.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "colorSpace": "linear",
+      "threejs_colorSpace_constant": "THREE.NoColorSpace (linear)",
+      "wrapS": "RepeatWrapping",
+      "wrapT": "RepeatWrapping",
+      "bytes": 484571,
+      "sha256": "8c948cc0e7f7deac93a17cb2a75b1c2cba8633fca0c1106882d352d9f29e96c3",
+      "tileable": true,
+      "usage": "Tangent-space normal from the same periodic heightfield as seabed_sand_albedo.png.",
+      "normal_convention": "OpenGL / Three.js tangent space, +X right, +Y up, +Z out; flat = (128,128,255)"
+    },
+    {
+      "file": "seabed_rock_albedo.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "colorSpace": "srgb",
+      "threejs_colorSpace_constant": "THREE.SRGBColorSpace",
+      "wrapS": "RepeatWrapping",
+      "wrapT": "RepeatWrapping",
+      "bytes": 281099,
+      "sha256": "802ee2ff4557d34a83ca2737e504d0c476dc4c8f39ff290ebcf1e8331ed0b4ea",
+      "tileable": true,
+      "usage": "Dark stratified volcanic basalt for Layer 2 canyon walls and Layer 3+ trench walls / formations."
+    },
+    {
+      "file": "seabed_rock_normal.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "colorSpace": "linear",
+      "threejs_colorSpace_constant": "THREE.NoColorSpace (linear)",
+      "wrapS": "RepeatWrapping",
+      "wrapT": "RepeatWrapping",
+      "bytes": 477222,
+      "sha256": "e248979e241286fc04ff17262aa6aaea3e07fbf583e746cf442504cd7effe2ef",
+      "tileable": true,
+      "usage": "Tangent-space normal from the same periodic heightfield as seabed_rock_albedo.png.",
+      "normal_convention": "OpenGL / Three.js tangent space, +X right, +Y up, +Z out; flat = (128,128,255)"
+    },
+    {
+      "file": "caustics_tile.png",
+      "width": 512,
+      "height": 512,
+      "mode": "L",
+      "colorSpace": "linear",
+      "threejs_colorSpace_constant": "THREE.NoColorSpace (linear)",
+      "wrapS": "RepeatWrapping",
+      "wrapT": "RepeatWrapping",
+      "bytes": 108683,
+      "sha256": "eb19fccf05a0a594d32ded6ba7231d860d9266e9994111315f7558cb375bde88",
+      "tileable": true,
+      "usage": "Grayscale caustic projection; sample twice at different scales/scroll directions and add (Path A 'lighter' / Path B additive)."
+    },
+    {
+      "file": "water_normal_tile.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGB",
+      "colorSpace": "linear",
+      "threejs_colorSpace_constant": "THREE.NoColorSpace (linear)",
+      "wrapS": "RepeatWrapping",
+      "wrapT": "RepeatWrapping",
+      "bytes": 163499,
+      "sha256": "f6aa14e15b65ef08777a8ecb672446bd3e08829a0b0d22e2f363bf68ee2d0db5",
+      "tileable": true,
+      "usage": "Tangent-space water surface normal for the underside ribbon and Snell's window refraction.",
+      "normal_convention": "OpenGL / Three.js tangent space, +X right, +Y up, +Z out; flat = (128,128,255)"
+    },
+    {
+      "file": "godray_beam_alpha.png",
+      "width": 512,
+      "height": 512,
+      "mode": "RGBA",
+      "colorSpace": "linear",
+      "threejs_colorSpace_constant": "THREE.NoColorSpace (linear)",
+      "wrapS": "ClampToEdgeWrapping",
+      "wrapT": "ClampToEdgeWrapping",
+      "bytes": 24721,
+      "sha256": "dd096058575180540c2a34a5e75874de215bb492a1403077617c81b86d7889cf",
+      "tileable": false,
+      "usage": "White RGB, feathered alpha; alpha is 0 on the left, right and bottom edges so additive quads have no hard border. Top edge is the bright entry."
+    }
+  ],
+  "texture_budget": {
+    "count": 7,
+    "size_each": "512x512",
+    "uncompressed_rgba_bytes_each": 1048576,
+    "note": "7 x 1 MB = 7 MB uncompressed RGBA; well inside the 2048x2048 atlas budget. Mipmaps recommended for the seabed/rock maps."
+  },
+  "surface_and_snells_window": {
+    "layer_scope": "Layer 1 only; from Layer 2 down the surface is off screen (Part 4 \u00a72.1)",
+    "ribbon_harmonics": [
+      {
+        "amplitude_px": 2.2,
+        "time_freq": 2.0,
+        "space_freq": 0.05,
+        "phase": 0.0,
+        "sign_of_x": 1
+      },
+      {
+        "amplitude_px": 1.1,
+        "time_freq": 3.1,
+        "space_freq": 0.093,
+        "phase": 1.7,
+        "sign_of_x": -1
+      },
+      {
+        "amplitude_px": 0.5,
+        "time_freq": 4.7,
+        "space_freq": 0.171,
+        "phase": 0.0,
+        "sign_of_x": 1
+      }
+    ],
+    "ribbon_formula": "y = sy + 2.2*sin(t*2.0 + x*0.050) + 1.1*sin(t*3.1 - x*0.093 + 1.7) + 0.5*sin(t*4.7 + x*0.171)",
+    "sample_step_px": 24,
+    "crest_line": {
+      "color": "#F2FDFF",
+      "width_px": 2
+    },
+    "underside_band": {
+      "width_px": [
+        6,
+        8
+      ],
+      "note": "darker band just below the ribbon, the surface seen from below"
+    },
+    "snells_window": {
+      "critical_angle_deg": 48.6,
+      "critical_angle_note": "arcsin(1/1.333) for water n=1.333",
+      "sky_disk_color": "#C9DDE6",
+      "sky_disk_source": "lightest sky stop, game.js L691-694 (Part 4 \u00a71.2)",
+      "tir_underside_tint": "#1C86BC",
+      "tir_underside_tint_note": "[INVENTED] uses the Layer 1 low water colour so the reflective band matches the water",
+      "window_edge_softness": 0.12,
+      "refraction_normal_map": "water_normal_tile.png",
+      "refraction_strength": 0.035,
+      "side_view_note": "In side view the window becomes a horizontal gradient along the underside: brightest under the sun side, dimmer and more reflective away from it (Part 4 \u00a72.1)."
+    },
+    "water_normal_scroll": [
+      {
+        "direction": [
+          1.0,
+          0.25
+        ],
+        "speed_uv_per_s": 0.018,
+        "scale": 1.0
+      },
+      {
+        "direction": [
+          -0.6,
+          0.4
+        ],
+        "speed_uv_per_s": 0.011,
+        "scale": 2.3
+      }
+    ],
+    "breach_transition_veil": {
+      "droplet_count": [
+        6,
+        10
+      ],
+      "ribbon_brighten_s": 0.25,
+      "veil_color": "#E8FBFF",
+      "veil_peak_alpha": 0.45,
+      "audio": "none; splash sounds stay removed (game.js L871)",
+      "note": "droplet count and brighten time from Part 4 \u00a72.1 [INVENTED there]; veil colour/alpha [INVENTED here]"
+    },
+    "calm_mode": "ribbon keeps its shape but stops animating; breach veil skipped (Part 4 \u00a72.1, calm L598)"
+  },
+  "zones": {
+    "layer_1_safe_sunlit": {
+      "depthRaw": {
+        "min": 0.0,
+        "max": 1.6
+      },
+      "risk_label": "Safe Zone (brief label; Part 4 open question 2 on whether Layer 1 is truly free of eaters is for Rules & Systems)",
+      "water": {
+        "stops": [
+          {
+            "depthRaw": 0.0,
+            "color": "#2FB6DC",
+            "far_haze": "#7FD6EA"
+          },
+          {
+            "depthRaw": 1.6,
+            "color": "#1C86BC",
+            "far_haze": "#4FA9CF"
+          }
+        ],
+        "beer_lambert_absorption_rgb_per_depthRaw": [
+          0.42,
+          0.16,
+          0.07
+        ],
+        "absorption_note": "[INVENTED] relative per-channel extinction, red highest; applied as a baked per-layer tint on scenery (Part 4 \u00a72.2.1), not a per-frame filter",
+        "horizontal_variation_contrast": 0.04
+      },
+      "fog": {
+        "color": "#4FA9CF",
+        "mode": "exp2",
+        "density": 0.0016,
+        "linear_near_far_screens": [
+          1.6,
+          4.5
+        ],
+        "build63_tint_reference": "rgba(16,80,120,.12) to rgba(16,80,120,.20) (game.js L45)"
+      },
+      "lights": {
+        "directional_sun": {
+          "color": "#FFF6E0",
+          "intensity": 1.0,
+          "direction": [
+            -0.25,
+            -1.0,
+            -0.35
+          ]
+        },
+        "hemisphere": {
+          "sky_color": "#9FE3F2",
+          "ground_color": "#C9B98A",
+          "intensity": 0.65
+        }
+      },
+      "caustics": {
+        "texture": "caustics_tile.png",
+        "strength": 0.55,
+        "scale_tiles_per_screen": [
+          2.0,
+          3.1
+        ],
+        "scroll": [
+          {
+            "dir": [
+              1,
+              0.3
+            ],
+            "speed": 0.02
+          },
+          {
+            "dir": [
+              -0.7,
+              -0.4
+            ],
+            "speed": 0.014
+          }
+        ],
+        "blend": "additive, two samples",
+        "depth_fade": "full at surface, ~70% at depthRaw 1.6 [INVENTED]"
+      },
+      "god_rays": {
+        "texture": "godray_beam_alpha.png",
+        "opacity": 0.42,
+        "count": 6,
+        "angle_deg": 8,
+        "width": "narrow",
+        "sway": "shafts sway with the surface phase",
+        "color": "#D7F2FF"
+      },
+      "particles": {
+        "marine_snow": {
+          "on_screen_max": 46,
+          "shape": "small round soft dot",
+          "color": "rgba(200,225,240,.30)"
+        },
+        "bubbles": {
+          "on_screen_max": 10,
+          "shape": "stroked circle"
+        },
+        "plankton": {
+          "on_screen_max": 12
+        },
+        "layer_total_max": 68
+      },
+      "landmarks": [
+        {
+          "name": "kelp beds",
+          "parallax": "mid",
+          "placement": "frame edges and lower band",
+          "count_per_screen_max": 3,
+          "animated": "sway"
+        },
+        {
+          "name": "rocks (the unused b63 rock sprite, L708)",
+          "parallax": "mid",
+          "placement": "frame edges",
+          "count_per_screen_max": 2
+        },
+        {
+          "name": "coral clusters on reef shelves",
+          "parallax": "far/mid",
+          "placement": "frame edges",
+          "count_per_screen_max": 2,
+          "note": "no saturated coral reds or oranges behind actors"
+        },
+        {
+          "name": "sand-coloured reef ledges",
+          "parallax": "far",
+          "placement": "frame edges",
+          "texture": "seabed_sand_albedo.png + seabed_sand_normal.png",
+          "count_per_screen_max": 2
+        },
+        {
+          "name": "small distant fish schools",
+          "parallax": "far",
+          "placement": "upper far band",
+          "count_per_screen_max": 1
+        }
+      ],
+      "start_scene": {
+        "species": [
+          "Hammerhead",
+          "Blacktip Reef",
+          "Grey Reef",
+          "Lemon",
+          "Nurse",
+          "Whale Shark"
+        ],
+        "start_depthRaw": 0.1,
+        "note": "keep the bright shallows the audit praised; add coral clusters, placed rocks, swaying kelp, crisp rays and caustics"
+      },
+      "silhouette_ceilings_dLstar": {
+        "far": 8,
+        "mid": 14,
+        "near_backdrop": 20,
+        "background_saturation": "low-to-mid; no saturated coral reds or oranges behind actors"
+      }
+    },
+    "layer_2_open_water_light_risk": {
+      "depthRaw": {
+        "min": 1.6,
+        "max": 2.8
+      },
+      "risk_label": "Light Optional Risk (a few predators)",
+      "water": {
+        "stops": [
+          {
+            "depthRaw": 1.6,
+            "color": "#1879B2",
+            "far_haze": "#3E8FBE"
+          },
+          {
+            "depthRaw": 2.8,
+            "color": "#10467E",
+            "far_haze": "#2A5E93"
+          }
+        ],
+        "beer_lambert_absorption_rgb_per_depthRaw": [
+          0.55,
+          0.2,
+          0.08
+        ],
+        "absorption_note": "[INVENTED] relative per-channel extinction",
+        "horizontal_variation_contrast": 0.05
+      },
+      "fog": {
+        "color": "#2A5E93",
+        "mode": "exp2",
+        "density": 0.0024,
+        "linear_near_far_screens": [
+          1.2,
+          3.8
+        ],
+        "build63_tint_reference": "rgba(8,40,80,.34) at 2.8 (game.js L45)"
+      },
+      "lights": {
+        "directional_sun": {
+          "color": "#DCEEFF",
+          "intensity": 0.55,
+          "direction": [
+            -0.45,
+            -1.0,
+            -0.3
+          ]
+        },
+        "hemisphere": {
+          "sky_color": "#3E8FBE",
+          "ground_color": "#1B3A5C",
+          "intensity": 0.5
+        }
+      },
+      "caustics": {
+        "texture": "caustics_tile.png",
+        "strength": 0.18,
+        "scale_tiles_per_screen": [
+          1.4,
+          2.2
+        ],
+        "scroll": [
+          {
+            "dir": [
+              1,
+              0.2
+            ],
+            "speed": 0.01
+          },
+          {
+            "dir": [
+              -0.6,
+              -0.3
+            ],
+            "speed": 0.007
+          }
+        ],
+        "note": "faint, broad, slow"
+      },
+      "god_rays": {
+        "texture": "godray_beam_alpha.png",
+        "opacity": 0.2,
+        "count": 4,
+        "angle_deg": 22,
+        "width": "wider, softer",
+        "fade_out_by_depthRaw": 2.6,
+        "color": "#CFE8FF"
+      },
+      "particles": {
+        "marine_snow": {
+          "on_screen_max": 56,
+          "shape": "small round soft dot"
+        },
+        "bubbles": {
+          "on_screen_max": 6
+        },
+        "murk": {
+          "on_screen_max": 20,
+          "shape": "soft round"
+        },
+        "layer_total_max": 82
+      },
+      "landmarks": [
+        {
+          "name": "reef drop-off edge",
+          "parallax": "mid",
+          "placement": "enters from one side of the frame, falling away",
+          "count_per_screen_max": 1,
+          "texture": "seabed_rock_albedo.png + seabed_rock_normal.png on the wall face"
+        },
+        {
+          "name": "kelp silhouettes at the drop-off lip",
+          "parallax": "mid",
+          "placement": "on the drop-off lip, frame edge",
+          "count_per_screen_max": 2
+        },
+        {
+          "name": "sunken buoy with chain",
+          "parallax": "mid",
+          "placement": "vertical landmark toward one frame edge",
+          "count_per_screen_max": 1
+        },
+        {
+          "name": "far canyon wall",
+          "parallax": "far",
+          "placement": "one side of the frame",
+          "count_per_screen_max": 1,
+          "texture": "seabed_rock_albedo.png"
+        },
+        {
+          "name": "soft angled sunbeams",
+          "parallax": "far",
+          "placement": "angled, not through the centre play band",
+          "count_per_screen_max": 4
+        },
+        {
+          "name": "drifting jelly curtains",
+          "parallax": "far",
+          "placement": "far layer",
+          "count_per_screen_max": 2,
+          "sprite_reference": "jelly sprite game.js L709"
+        },
+        {
+          "name": "distant whale-fall or rock arch",
+          "parallax": "far",
+          "placement": "far layer, frame edge",
+          "count_per_screen_max": 1,
+          "optional": true
+        }
+      ],
+      "start_scene": {
+        "species": [
+          "Great White",
+          "Tiger",
+          "Shortfin Mako",
+          "Blue",
+          "Bull",
+          "Oceanic Whitetip"
+        ],
+        "start_depthRaw": 2.1,
+        "fix": "Fixes Great White's flat blue Open Water start (Eve audit, M-717367): reef drop-off edge entering from one side, sunken buoy with chain as a vertical landmark, far canyon wall, soft angled sunbeams, jelly curtains in the far layer. Vast and oceanic, not empty. Centre band stays open."
+      },
+      "silhouette_ceilings_dLstar": {
+        "far": 7,
+        "mid": 12,
+        "near_backdrop": 18,
+        "background_saturation": "low; blue-grey silhouettes",
+        "light_beam_over_actor_max_dLstar": 6
+      }
+    },
+    "layer_3_deep_abyss": {
+      "depthRaw": {
+        "min": 2.8,
+        "max": null,
+        "note": "2.8 and below, forever; Build 63 Deep 2.8-3.8 and Abyss >= 3.8"
+      },
+      "risk_label": "Harder, larger scaled sharks",
+      "water": {
+        "stops": [
+          {
+            "depthRaw": 2.8,
+            "color": "#0C3A6E",
+            "far_haze": "#1E4477"
+          },
+          {
+            "depthRaw": 3.2,
+            "color": "#0A2A57",
+            "far_haze": "#1E4477"
+          },
+          {
+            "depthRaw": 3.8,
+            "color": "#071634",
+            "far_haze": "#12284A"
+          },
+          {
+            "depthRaw": 4.0,
+            "color": "#03070F",
+            "far_haze": "#0A1426",
+            "note": "unchanged CAP_COL, game.js L88"
+          }
+        ],
+        "beer_lambert_absorption_rgb_per_depthRaw": [
+          0.7,
+          0.26,
+          0.1
+        ],
+        "absorption_note": "[INVENTED] relative per-channel extinction"
+      },
+      "thermocline": {
+        "depthRaw_range": [
+          2.8,
+          3.2
+        ],
+        "look": "soft horizontal haze shelf, slightly lighter above and darker below, slow shimmer",
+        "shimmer_speed": 0.05,
+        "shelf_alpha": 0.22
+      },
+      "fog": {
+        "thermocline": {
+          "color": "#1E4477",
+          "mode": "exp2",
+          "density": 0.0036,
+          "linear_near_far_screens": [
+            0.9,
+            3.0
+          ]
+        },
+        "deep": {
+          "color": "#12284A",
+          "mode": "exp2",
+          "density": 0.0044,
+          "linear_near_far_screens": [
+            0.8,
+            2.6
+          ]
+        },
+        "abyss": {
+          "color": "#0A1426",
+          "mode": "exp2",
+          "density": 0.0052,
+          "linear_near_far_screens": [
+            0.7,
+            2.2
+          ]
+        },
+        "build63_tint_reference": "rgba(4,18,44,.50) at 4 (game.js L45)"
+      },
+      "lights": {
+        "directional_sun": {
+          "intensity": 0.0,
+          "note": "no sun light from Layer 3+"
+        },
+        "hemisphere": {
+          "sky_color": "#12284A",
+          "ground_color": "#03070F",
+          "intensity": 0.35
+        },
+        "rim_light": {
+          "color": "#3A5E8C",
+          "intensity": 0.25,
+          "note": "stark silhouette lighting on formations; stays dimmer than creature glow (L1143-1145)"
+        }
+      },
+      "caustics": {
+        "strength": 0.0
+      },
+      "god_rays": {
+        "opacity": 0.0,
+        "count": 0
+      },
+      "particles": {
+        "marine_snow": {
+          "on_screen_max": 70,
+          "shape": "small round soft dot",
+          "color": "rgba(110,130,150,.30)"
+        },
+        "murk": {
+          "on_screen_max": 30,
+          "shape": "soft round"
+        },
+        "bioluminescent_specks": {
+          "on_screen_max": 8,
+          "note": "faint specks on formations in the Abyss start; glow creatures remain the brightest accents"
+        },
+        "vent_plume_particles": {
+          "on_screen_max": 24,
+          "note": "counted inside the <= 300 environment particle share"
+        },
+        "layer_total_max": 132
+      },
+      "landmarks": [
+        {
+          "name": "trench walls",
+          "parallax": "far/mid",
+          "placement": "frame sides",
+          "count_per_screen_max": 2,
+          "texture": "seabed_rock_albedo.png + seabed_rock_normal.png"
+        },
+        {
+          "name": "rock spires grouped into ridges",
+          "parallax": "mid",
+          "placement": "frame edges",
+          "count_per_screen_max": 3,
+          "sprite_reference": "spire sprite game.js L710"
+        },
+        {
+          "name": "shipwreck hull half buried in silt haze",
+          "parallax": "far",
+          "placement": "far layer",
+          "count_per_screen_max": 1
+        },
+        {
+          "name": "ruined stone pillars",
+          "parallax": "mid",
+          "placement": "frame edges",
+          "count_per_screen_max": 2
+        },
+        {
+          "name": "hydrothermal vents",
+          "parallax": "mid",
+          "placement": "along trench-wall bases toward the frame edges, never in the centre play band",
+          "count_per_screen_max": 2,
+          "status": "RESTORED by CEO ruling M-717371 (visual landmark only)",
+          "plume": {
+            "kind": "subtle rising mineral / bubble plume",
+            "color": "#6E7F8C",
+            "alpha_max": 0.18,
+            "rise_speed_screens_per_s": 0.06,
+            "width_screens": 0.05,
+            "particles_per_vent_max": 12
+          },
+          "glow": {
+            "color": "#3E6F7A",
+            "intensity": 0.12,
+            "radius_screens": 0.08,
+            "note": "low intensity; must keep the vent and its glow inside the Layer 3+ background silhouette ceilings so apex predators stay crystal clear"
+          },
+          "history": "vents were removed in b48 (game.js L1175); Part 4 listed re-adding them as open question 3, now answered YES"
+        }
+      ],
+      "start_scenes": [
+        {
+          "zone": "Deep",
+          "species": [
+            "Thresher",
+            "Sixgill",
+            "Goblin",
+            "Megamouth",
+            "Cookiecutter"
+          ],
+          "start_depthRaw": 3.2,
+          "scene": "just under the thermocline shelf: trench wall, ridge of spires, wreck silhouette in the far layer, stark rim light; optional faint vent plume at a frame edge"
+        },
+        {
+          "zone": "Abyss",
+          "species": [
+            "Frilled",
+            "Velvet Lantern",
+            "Greenland"
+          ],
+          "start_depthRaw": 4.2,
+          "scene": "abyssal indigo with trench walls and pillars; faint bioluminescent specks on formations; far wreck outline; hydrothermal vent with low glow at a frame edge; glow creatures remain the brightest accents"
+        }
+      ],
+      "silhouette_ceilings_dLstar": {
+        "far": 6,
+        "mid": 10,
+        "near_backdrop": 16,
+        "background_saturation": "very low; formations read as dark shapes with a thin rim",
+        "vent_glow_rule": "vent glow stays within the near-backdrop ceiling of 16 dL* vs the water behind it"
+      }
+    }
+  },
+  "silhouette_protection_and_accessibility": {
+    "rules_from_part4_2_4": [
+      "No background element may have a hard bright edge longer than about 1/4 screen width behind the play area.",
+      "High-detail texture (caustics, noise) stays in the far and mid layers at low contrast; the near-backdrop is broad shapes only.",
+      "Landmarks sit toward the frame edges and in the far/mid layers; the centre band stays open.",
+      "Particles stay small and soft (round, not square) and never brighter than prey.",
+      "Each layer must still read by value and landmark shape, not hue alone, under deuteranopia, protanopia and tritanopia."
+    ],
+    "ceilings_by_layer": {
+      "layer_1_safe_sunlit": {
+        "far": 8,
+        "mid": 14,
+        "near_backdrop": 20,
+        "background_saturation": "low-to-mid; no saturated coral reds or oranges behind actors"
+      },
+      "layer_2_open_water_light_risk": {
+        "far": 7,
+        "mid": 12,
+        "near_backdrop": 18,
+        "background_saturation": "low; blue-grey silhouettes",
+        "light_beam_over_actor_max_dLstar": 6
+      },
+      "layer_3_deep_abyss": {
+        "far": 6,
+        "mid": 10,
+        "near_backdrop": 16,
+        "background_saturation": "very low; formations read as dark shapes with a thin rim",
+        "vent_glow_rule": "vent glow stays within the near-backdrop ceiling of 16 dL* vs the water behind it"
+      }
+    },
+    "colorblind_check": {
+      "method": "Python: sRGB -> linear -> CIELAB (D65) L*; CIEDE2000 between each layer water colour and each foreground actor colour, in normal vision and under Machado et al. 2009 severity-1.0 simulations for deuteranopia, protanopia and tritanopia.",
+      "actor_sources": "game.js L10 TIERS, L95-99 TYPES bodies/bellies, L647 FISH_PAL / DEEP_PAL",
+      "water_colors": {
+        "layer_1_top": {
+          "hex": "#2FB6DC",
+          "Lstar": 68.9,
+          "hsl_saturation": 0.712
+        },
+        "layer_1_low": {
+          "hex": "#1C86BC",
+          "Lstar": 52.9,
+          "hsl_saturation": 0.741
+        },
+        "layer_2_top": {
+          "hex": "#1879B2",
+          "Lstar": 48.4,
+          "hsl_saturation": 0.762
+        },
+        "layer_2_low": {
+          "hex": "#10467E",
+          "Lstar": 29.4,
+          "hsl_saturation": 0.775
+        },
+        "layer_3_thermocline_top": {
+          "hex": "#0C3A6E",
+          "Lstar": 24.4,
+          "hsl_saturation": 0.803
+        },
+        "layer_3_thermocline_low": {
+          "hex": "#0A2A57",
+          "Lstar": 17.5,
+          "hsl_saturation": 0.794
+        },
+        "layer_3_deep": {
+          "hex": "#071634",
+          "Lstar": 7.8,
+          "hsl_saturation": 0.763
+        },
+        "layer_3_abyss": {
+          "hex": "#03070F",
+          "Lstar": 1.9,
+          "hsl_saturation": 0.667
+        }
+      },
+      "actors": {
+        "layer_1_top": {
+          "prey_tier_small_yellow": {
+            "normal": 51.1,
+            "deuteranopia": 54.0,
+            "protanopia": 49.1,
+            "tritanopia": 44.8,
+            "dLstar": 17.0,
+            "min_dE_all_visions": 44.8
+          },
+          "prey_tier_green": {
+            "normal": 48.1,
+            "deuteranopia": 49.9,
+            "protanopia": 48.3,
+            "tritanopia": 11.0,
+            "dLstar": 11.8,
+            "min_dE_all_visions": 11.0
+          },
+          "prey_tier_purple": {
+            "normal": 34.6,
+            "deuteranopia": 10.3,
+            "protanopia": 17.0,
+            "tritanopia": 40.0,
+            "dLstar": -9.8,
+            "min_dE_all_visions": 10.3
+          },
+          "prey_tier_orange": {
+            "normal": 50.7,
+            "deuteranopia": 51.4,
+            "protanopia": 47.2,
+            "tritanopia": 62.3,
+            "dLstar": -2.9,
+            "min_dE_all_visions": 47.2
+          },
+          "fish_pink": {
+            "normal": 61.4,
+            "deuteranopia": 31.0,
+            "protanopia": 15.0,
+            "tritanopia": 72.3,
+            "dLstar": -1.2,
+            "min_dE_all_visions": 15.0
+          },
+          "fish_lightblue": {
+            "normal": 7.9,
+            "deuteranopia": 7.8,
+            "protanopia": 7.1,
+            "tritanopia": 6.8,
+            "dLstar": 10.0,
+            "min_dE_all_visions": 6.8
+          },
+          "fish_orange": {
+            "normal": 50.3,
+            "deuteranopia": 52.6,
+            "protanopia": 47.4,
+            "tritanopia": 56.0,
+            "dLstar": 4.7,
+            "min_dE_all_visions": 47.4
+          },
+          "fish_violet": {
+            "normal": 34.2,
+            "deuteranopia": 5.3,
+            "protanopia": 10.6,
+            "tritanopia": 43.2,
+            "dLstar": -1.3,
+            "min_dE_all_visions": 5.3
+          },
+          "great_white_body": {
+            "normal": 26.2,
+            "deuteranopia": 22.6,
+            "protanopia": 24.4,
+            "tritanopia": 27.0,
+            "dLstar": -23.3,
+            "min_dE_all_visions": 22.6
+          },
+          "great_white_belly": {
+            "normal": 26.7,
+            "deuteranopia": 26.2,
+            "protanopia": 21.0,
+            "tritanopia": 27.1,
+            "dLstar": 25.4,
+            "min_dE_all_visions": 21.0
+          },
+          "hammerhead_body": {
+            "normal": 25.9,
+            "deuteranopia": 25.3,
+            "protanopia": 26.8,
+            "tritanopia": 25.2,
+            "dLstar": -19.1,
+            "min_dE_all_visions": 25.2
+          },
+          "tiger_body": {
+            "normal": 34.6,
+            "deuteranopia": 34.8,
+            "protanopia": 34.7,
+            "tritanopia": 35.9,
+            "dLstar": -19.5,
+            "min_dE_all_visions": 34.6
+          },
+          "deep_fish_a": {
+            "normal": 23.2,
+            "deuteranopia": 12.9,
+            "protanopia": 15.2,
+            "tritanopia": 19.2,
+            "dLstar": -15.8,
+            "min_dE_all_visions": 12.9
+          },
+          "deep_fish_b": {
+            "normal": 36.1,
+            "deuteranopia": 13.0,
+            "protanopia": 18.1,
+            "tritanopia": 40.3,
+            "dLstar": -17.2,
+            "min_dE_all_visions": 13.0
+          },
+          "deep_fish_c": {
+            "normal": 18.5,
+            "deuteranopia": 18.3,
+            "protanopia": 19.8,
+            "tritanopia": 15.7,
+            "dLstar": -13.9,
+            "min_dE_all_visions": 15.7
+          }
+        },
+        "layer_1_low": {
+          "prey_tier_small_yellow": {
+            "normal": 61.6,
+            "deuteranopia": 61.9,
+            "protanopia": 56.6,
+            "tritanopia": 46.7,
+            "dLstar": 33.0,
+            "min_dE_all_visions": 46.7
+          },
+          "prey_tier_green": {
+            "normal": 58.5,
+            "deuteranopia": 56.9,
+            "protanopia": 55.8,
+            "tritanopia": 21.9,
+            "dLstar": 27.9,
+            "min_dE_all_visions": 21.9
+          },
+          "prey_tier_purple": {
+            "normal": 29.4,
+            "deuteranopia": 10.5,
+            "protanopia": 10.0,
+            "tritanopia": 36.8,
+            "dLstar": 6.3,
+            "min_dE_all_visions": 10.0
+          },
+          "prey_tier_orange": {
+            "normal": 51.7,
+            "deuteranopia": 56.8,
+            "protanopia": 49.9,
+            "tritanopia": 56.9,
+            "dLstar": 13.1,
+            "min_dE_all_visions": 49.9
+          },
+          "fish_pink": {
+            "normal": 50.9,
+            "deuteranopia": 37.6,
+            "protanopia": 16.2,
+            "tritanopia": 64.9,
+            "dLstar": 14.8,
+            "min_dE_all_visions": 16.2
+          },
+          "fish_lightblue": {
+            "normal": 21.9,
+            "deuteranopia": 21.7,
+            "protanopia": 20.6,
+            "tritanopia": 20.3,
+            "dLstar": 26.0,
+            "min_dE_all_visions": 20.3
+          },
+          "fish_orange": {
+            "normal": 52.4,
+            "deuteranopia": 59.1,
+            "protanopia": 52.4,
+            "tritanopia": 52.8,
+            "dLstar": 20.8,
+            "min_dE_all_visions": 52.4
+          },
+          "fish_violet": {
+            "normal": 31.6,
+            "deuteranopia": 15.7,
+            "protanopia": 11.5,
+            "tritanopia": 42.2,
+            "dLstar": 14.7,
+            "min_dE_all_visions": 11.5
+          },
+          "great_white_body": {
+            "normal": 14.7,
+            "deuteranopia": 13.8,
+            "protanopia": 14.9,
+            "tritanopia": 15.3,
+            "dLstar": -7.3,
+            "min_dE_all_visions": 13.8
+          },
+          "great_white_belly": {
+            "normal": 36.3,
+            "deuteranopia": 38.3,
+            "protanopia": 33.2,
+            "tritanopia": 34.9,
+            "dLstar": 41.4,
+            "min_dE_all_visions": 33.2
+          },
+          "hammerhead_body": {
+            "normal": 22.0,
+            "deuteranopia": 22.1,
+            "protanopia": 22.7,
+            "tritanopia": 15.7,
+            "dLstar": -3.1,
+            "min_dE_all_visions": 15.7
+          },
+          "tiger_body": {
+            "normal": 33.4,
+            "deuteranopia": 33.6,
+            "protanopia": 32.1,
+            "tritanopia": 29.8,
+            "dLstar": -3.4,
+            "min_dE_all_visions": 29.8
+          },
+          "deep_fish_a": {
+            "normal": 13.5,
+            "deuteranopia": 5.8,
+            "protanopia": 4.3,
+            "tritanopia": 9.1,
+            "dLstar": 0.3,
+            "min_dE_all_visions": 4.3
+          },
+          "deep_fish_b": {
+            "normal": 27.0,
+            "deuteranopia": 3.7,
+            "protanopia": 4.3,
+            "tritanopia": 35.5,
+            "dLstar": -1.1,
+            "min_dE_all_visions": 3.7
+          },
+          "deep_fish_c": {
+            "normal": 18.7,
+            "deuteranopia": 17.0,
+            "protanopia": 17.8,
+            "tritanopia": 5.7,
+            "dLstar": 2.2,
+            "min_dE_all_visions": 5.7
+          }
+        },
+        "layer_2_top": {
+          "prey_tier_small_yellow": {
+            "normal": 64.9,
+            "deuteranopia": 64.5,
+            "protanopia": 59.0,
+            "tritanopia": 48.1,
+            "dLstar": 37.5,
+            "min_dE_all_visions": 48.1
+          },
+          "prey_tier_green": {
+            "normal": 61.1,
+            "deuteranopia": 59.3,
+            "protanopia": 58.1,
+            "tritanopia": 25.9,
+            "dLstar": 32.4,
+            "min_dE_all_visions": 25.9
+          },
+          "prey_tier_purple": {
+            "normal": 29.1,
+            "deuteranopia": 14.3,
+            "protanopia": 11.5,
+            "tritanopia": 36.9,
+            "dLstar": 10.8,
+            "min_dE_all_visions": 11.5
+          },
+          "prey_tier_orange": {
+            "normal": 52.0,
+            "deuteranopia": 58.8,
+            "protanopia": 51.0,
+            "tritanopia": 66.3,
+            "dLstar": 17.6,
+            "min_dE_all_visions": 51.0
+          },
+          "fish_pink": {
+            "normal": 49.3,
+            "deuteranopia": 40.2,
+            "protanopia": 18.5,
+            "tritanopia": 63.3,
+            "dLstar": 19.4,
+            "min_dE_all_visions": 18.5
+          },
+          "fish_lightblue": {
+            "normal": 26.7,
+            "deuteranopia": 26.1,
+            "protanopia": 24.9,
+            "tritanopia": 24.6,
+            "dLstar": 30.5,
+            "min_dE_all_visions": 24.6
+          },
+          "fish_orange": {
+            "normal": 54.0,
+            "deuteranopia": 61.4,
+            "protanopia": 54.2,
+            "tritanopia": 52.7,
+            "dLstar": 25.3,
+            "min_dE_all_visions": 52.7
+          },
+          "fish_violet": {
+            "normal": 32.0,
+            "deuteranopia": 20.2,
+            "protanopia": 15.1,
+            "tritanopia": 42.8,
+            "dLstar": 19.2,
+            "min_dE_all_visions": 15.1
+          },
+          "great_white_body": {
+            "normal": 12.6,
+            "deuteranopia": 13.0,
+            "protanopia": 12.9,
+            "tritanopia": 12.2,
+            "dLstar": -2.7,
+            "min_dE_all_visions": 12.2
+          },
+          "great_white_belly": {
+            "normal": 39.9,
+            "deuteranopia": 42.1,
+            "protanopia": 37.1,
+            "tritanopia": 37.9,
+            "dLstar": 45.9,
+            "min_dE_all_visions": 37.1
+          },
+          "hammerhead_body": {
+            "normal": 22.5,
+            "deuteranopia": 22.6,
+            "protanopia": 22.5,
+            "tritanopia": 14.0,
+            "dLstar": 1.4,
+            "min_dE_all_visions": 14.0
+          },
+          "tiger_body": {
+            "normal": 34.0,
+            "deuteranopia": 34.2,
+            "protanopia": 32.0,
+            "tritanopia": 28.7,
+            "dLstar": 1.1,
+            "min_dE_all_visions": 28.7
+          },
+          "deep_fish_a": {
+            "normal": 12.8,
+            "deuteranopia": 8.5,
+            "protanopia": 5.4,
+            "tritanopia": 8.3,
+            "dLstar": 4.8,
+            "min_dE_all_visions": 5.4
+          },
+          "deep_fish_b": {
+            "normal": 25.1,
+            "deuteranopia": 6.8,
+            "protanopia": 0.6,
+            "tritanopia": 34.7,
+            "dLstar": 3.4,
+            "min_dE_all_visions": 0.6
+          },
+          "deep_fish_c": {
+            "normal": 20.8,
+            "deuteranopia": 18.7,
+            "protanopia": 18.9,
+            "tritanopia": 6.5,
+            "dLstar": 6.7,
+            "min_dE_all_visions": 6.5
+          }
+        },
+        "layer_2_low": {
+          "prey_tier_small_yellow": {
+            "normal": 73.0,
+            "deuteranopia": 77.3,
+            "protanopia": 71.1,
+            "tritanopia": 59.9,
+            "dLstar": 56.5,
+            "min_dE_all_visions": 59.9
+          },
+          "prey_tier_green": {
+            "normal": 72.9,
+            "deuteranopia": 72.0,
+            "protanopia": 70.3,
+            "tritanopia": 46.9,
+            "dLstar": 51.3,
+            "min_dE_all_visions": 46.9
+          },
+          "prey_tier_purple": {
+            "normal": 34.1,
+            "deuteranopia": 30.3,
+            "protanopia": 27.3,
+            "tritanopia": 42.1,
+            "dLstar": 29.7,
+            "min_dE_all_visions": 27.3
+          },
+          "prey_tier_orange": {
+            "normal": 58.7,
+            "deuteranopia": 68.7,
+            "protanopia": 56.9,
+            "tritanopia": 61.7,
+            "dLstar": 36.6,
+            "min_dE_all_visions": 56.9
+          },
+          "fish_pink": {
+            "normal": 52.6,
+            "deuteranopia": 54.6,
+            "protanopia": 33.1,
+            "tritanopia": 60.8,
+            "dLstar": 38.3,
+            "min_dE_all_visions": 33.1
+          },
+          "fish_lightblue": {
+            "normal": 49.9,
+            "deuteranopia": 48.1,
+            "protanopia": 46.4,
+            "tritanopia": 46.4,
+            "dLstar": 49.5,
+            "min_dE_all_visions": 46.4
+          },
+          "fish_orange": {
+            "normal": 65.5,
+            "deuteranopia": 73.1,
+            "protanopia": 63.9,
+            "tritanopia": 63.0,
+            "dLstar": 44.2,
+            "min_dE_all_visions": 63.0
+          },
+          "fish_violet": {
+            "normal": 42.2,
+            "deuteranopia": 40.0,
+            "protanopia": 35.7,
+            "tritanopia": 50.9,
+            "dLstar": 38.2,
+            "min_dE_all_visions": 35.7
+          },
+          "great_white_body": {
+            "normal": 17.2,
+            "deuteranopia": 18.9,
+            "protanopia": 17.4,
+            "tritanopia": 13.8,
+            "dLstar": 16.2,
+            "min_dE_all_visions": 13.8
+          },
+          "great_white_belly": {
+            "normal": 58.6,
+            "deuteranopia": 60.9,
+            "protanopia": 55.9,
+            "tritanopia": 55.0,
+            "dLstar": 64.9,
+            "min_dE_all_visions": 55.0
+          },
+          "hammerhead_body": {
+            "normal": 29.6,
+            "deuteranopia": 28.8,
+            "protanopia": 28.0,
+            "tritanopia": 18.8,
+            "dLstar": 20.4,
+            "min_dE_all_visions": 18.8
+          },
+          "tiger_body": {
+            "normal": 38.5,
+            "deuteranopia": 38.5,
+            "protanopia": 35.5,
+            "tritanopia": 29.3,
+            "dLstar": 20.0,
+            "min_dE_all_visions": 29.3
+          },
+          "deep_fish_a": {
+            "normal": 21.9,
+            "deuteranopia": 22.2,
+            "protanopia": 21.2,
+            "tritanopia": 20.1,
+            "dLstar": 23.8,
+            "min_dE_all_visions": 20.1
+          },
+          "deep_fish_b": {
+            "normal": 25.4,
+            "deuteranopia": 21.3,
+            "protanopia": 17.9,
+            "tritanopia": 34.4,
+            "dLstar": 22.3,
+            "min_dE_all_visions": 17.9
+          },
+          "deep_fish_c": {
+            "normal": 32.4,
+            "deuteranopia": 28.6,
+            "protanopia": 29.5,
+            "tritanopia": 22.1,
+            "dLstar": 25.6,
+            "min_dE_all_visions": 22.1
+          }
+        },
+        "layer_3_thermocline_top": {
+          "prey_tier_small_yellow": {
+            "normal": 77.6,
+            "deuteranopia": 81.5,
+            "protanopia": 75.2,
+            "tritanopia": 64.8,
+            "dLstar": 61.4,
+            "min_dE_all_visions": 64.8
+          },
+          "prey_tier_green": {
+            "normal": 76.8,
+            "deuteranopia": 75.9,
+            "protanopia": 74.4,
+            "tritanopia": 53.5,
+            "dLstar": 56.3,
+            "min_dE_all_visions": 53.5
+          },
+          "prey_tier_purple": {
+            "normal": 36.3,
+            "deuteranopia": 33.7,
+            "protanopia": 31.1,
+            "tritanopia": 43.6,
+            "dLstar": 34.7,
+            "min_dE_all_visions": 31.1
+          },
+          "prey_tier_orange": {
+            "normal": 60.3,
+            "deuteranopia": 70.3,
+            "protanopia": 58.0,
+            "tritanopia": 61.0,
+            "dLstar": 41.5,
+            "min_dE_all_visions": 58.0
+          },
+          "fish_pink": {
+            "normal": 54.2,
+            "deuteranopia": 57.2,
+            "protanopia": 36.2,
+            "tritanopia": 60.5,
+            "dLstar": 43.3,
+            "min_dE_all_visions": 36.2
+          },
+          "fish_lightblue": {
+            "normal": 56.5,
+            "deuteranopia": 53.6,
+            "protanopia": 53.2,
+            "tritanopia": 53.2,
+            "dLstar": 54.5,
+            "min_dE_all_visions": 53.2
+          },
+          "fish_orange": {
+            "normal": 68.6,
+            "deuteranopia": 76.3,
+            "protanopia": 66.0,
+            "tritanopia": 64.0,
+            "dLstar": 49.2,
+            "min_dE_all_visions": 64.0
+          },
+          "fish_violet": {
+            "normal": 44.9,
+            "deuteranopia": 43.3,
+            "protanopia": 39.9,
+            "tritanopia": 53.1,
+            "dLstar": 43.2,
+            "min_dE_all_visions": 39.9
+          },
+          "great_white_body": {
+            "normal": 20.2,
+            "deuteranopia": 21.3,
+            "protanopia": 20.0,
+            "tritanopia": 16.8,
+            "dLstar": 21.2,
+            "min_dE_all_visions": 16.8
+          },
+          "great_white_belly": {
+            "normal": 64.6,
+            "deuteranopia": 66.7,
+            "protanopia": 61.8,
+            "tritanopia": 60.8,
+            "dLstar": 69.9,
+            "min_dE_all_visions": 60.8
+          },
+          "hammerhead_body": {
+            "normal": 31.7,
+            "deuteranopia": 30.7,
+            "protanopia": 30.0,
+            "tritanopia": 21.7,
+            "dLstar": 25.4,
+            "min_dE_all_visions": 21.7
+          },
+          "tiger_body": {
+            "normal": 39.6,
+            "deuteranopia": 39.8,
+            "protanopia": 36.8,
+            "tritanopia": 30.5,
+            "dLstar": 25.0,
+            "min_dE_all_visions": 30.5
+          },
+          "deep_fish_a": {
+            "normal": 25.2,
+            "deuteranopia": 25.4,
+            "protanopia": 24.9,
+            "tritanopia": 23.7,
+            "dLstar": 28.7,
+            "min_dE_all_visions": 23.7
+          },
+          "deep_fish_b": {
+            "normal": 27.2,
+            "deuteranopia": 24.7,
+            "protanopia": 21.7,
+            "tritanopia": 35.1,
+            "dLstar": 27.3,
+            "min_dE_all_visions": 21.7
+          },
+          "deep_fish_c": {
+            "normal": 35.1,
+            "deuteranopia": 31.1,
+            "protanopia": 32.2,
+            "tritanopia": 25.9,
+            "dLstar": 30.6,
+            "min_dE_all_visions": 25.9
+          }
+        },
+        "layer_3_thermocline_low": {
+          "prey_tier_small_yellow": {
+            "normal": 84.5,
+            "deuteranopia": 87.7,
+            "protanopia": 81.5,
+            "tritanopia": 75.0,
+            "dLstar": 68.4,
+            "min_dE_all_visions": 75.0
+          },
+          "prey_tier_green": {
+            "normal": 81.4,
+            "deuteranopia": 79.4,
+            "protanopia": 80.7,
+            "tritanopia": 62.4,
+            "dLstar": 63.2,
+            "min_dE_all_visions": 62.4
+          },
+          "prey_tier_purple": {
+            "normal": 39.6,
+            "deuteranopia": 38.3,
+            "protanopia": 36.2,
+            "tritanopia": 45.7,
+            "dLstar": 41.6,
+            "min_dE_all_visions": 36.2
+          },
+          "prey_tier_orange": {
+            "normal": 62.0,
+            "deuteranopia": 71.6,
+            "protanopia": 59.3,
+            "tritanopia": 60.1,
+            "dLstar": 48.5,
+            "min_dE_all_visions": 59.3
+          },
+          "fish_pink": {
+            "normal": 56.0,
+            "deuteranopia": 59.7,
+            "protanopia": 40.1,
+            "tritanopia": 60.1,
+            "dLstar": 50.2,
+            "min_dE_all_visions": 40.1
+          },
+          "fish_lightblue": {
+            "normal": 63.7,
+            "deuteranopia": 58.3,
+            "protanopia": 62.8,
+            "tritanopia": 62.4,
+            "dLstar": 61.4,
+            "min_dE_all_visions": 58.3
+          },
+          "fish_orange": {
+            "normal": 71.1,
+            "deuteranopia": 78.5,
+            "protanopia": 67.8,
+            "tritanopia": 64.5,
+            "dLstar": 56.1,
+            "min_dE_all_visions": 64.5
+          },
+          "fish_violet": {
+            "normal": 48.1,
+            "deuteranopia": 47.5,
+            "protanopia": 44.7,
+            "tritanopia": 55.2,
+            "dLstar": 50.1,
+            "min_dE_all_visions": 44.7
+          },
+          "great_white_body": {
+            "normal": 24.4,
+            "deuteranopia": 24.5,
+            "protanopia": 23.9,
+            "tritanopia": 21.3,
+            "dLstar": 28.1,
+            "min_dE_all_visions": 21.3
+          },
+          "great_white_belly": {
+            "normal": 73.8,
+            "deuteranopia": 75.5,
+            "protanopia": 71.1,
+            "tritanopia": 70.0,
+            "dLstar": 76.8,
+            "min_dE_all_visions": 70.0
+          },
+          "hammerhead_body": {
+            "normal": 34.7,
+            "deuteranopia": 33.2,
+            "protanopia": 32.8,
+            "tritanopia": 25.8,
+            "dLstar": 32.3,
+            "min_dE_all_visions": 25.8
+          },
+          "tiger_body": {
+            "normal": 40.7,
+            "deuteranopia": 41.3,
+            "protanopia": 38.6,
+            "tritanopia": 32.5,
+            "dLstar": 31.9,
+            "min_dE_all_visions": 32.5
+          },
+          "deep_fish_a": {
+            "normal": 29.6,
+            "deuteranopia": 29.5,
+            "protanopia": 29.6,
+            "tritanopia": 28.6,
+            "dLstar": 35.7,
+            "min_dE_all_visions": 28.6
+          },
+          "deep_fish_b": {
+            "normal": 30.2,
+            "deuteranopia": 28.9,
+            "protanopia": 26.8,
+            "tritanopia": 36.5,
+            "dLstar": 34.2,
+            "min_dE_all_visions": 26.8
+          },
+          "deep_fish_c": {
+            "normal": 38.9,
+            "deuteranopia": 34.3,
+            "protanopia": 35.8,
+            "tritanopia": 31.0,
+            "dLstar": 37.5,
+            "min_dE_all_visions": 31.0
+          }
+        },
+        "layer_3_deep": {
+          "prey_tier_small_yellow": {
+            "normal": 89.0,
+            "deuteranopia": 91.9,
+            "protanopia": 85.2,
+            "tritanopia": 79.5,
+            "dLstar": 78.0,
+            "min_dE_all_visions": 79.5
+          },
+          "prey_tier_green": {
+            "normal": 82.9,
+            "deuteranopia": 80.1,
+            "protanopia": 84.1,
+            "tritanopia": 68.9,
+            "dLstar": 72.9,
+            "min_dE_all_visions": 68.9
+          },
+          "prey_tier_purple": {
+            "normal": 45.0,
+            "deuteranopia": 44.4,
+            "protanopia": 43.1,
+            "tritanopia": 48.8,
+            "dLstar": 51.3,
+            "min_dE_all_visions": 43.1
+          },
+          "prey_tier_orange": {
+            "normal": 63.7,
+            "deuteranopia": 71.7,
+            "protanopia": 59.8,
+            "tritanopia": 59.1,
+            "dLstar": 58.1,
+            "min_dE_all_visions": 59.1
+          },
+          "fish_pink": {
+            "normal": 58.7,
+            "deuteranopia": 62.0,
+            "protanopia": 44.8,
+            "tritanopia": 59.6,
+            "dLstar": 59.9,
+            "min_dE_all_visions": 44.8
+          },
+          "fish_lightblue": {
+            "normal": 69.2,
+            "deuteranopia": 63.1,
+            "protanopia": 70.2,
+            "tritanopia": 69.2,
+            "dLstar": 71.1,
+            "min_dE_all_visions": 63.1
+          },
+          "fish_orange": {
+            "normal": 72.6,
+            "deuteranopia": 78.8,
+            "protanopia": 68.7,
+            "tritanopia": 65.0,
+            "dLstar": 65.8,
+            "min_dE_all_visions": 65.0
+          },
+          "fish_violet": {
+            "normal": 53.1,
+            "deuteranopia": 53.0,
+            "protanopia": 51.1,
+            "tritanopia": 57.9,
+            "dLstar": 59.8,
+            "min_dE_all_visions": 51.1
+          },
+          "great_white_body": {
+            "normal": 30.0,
+            "deuteranopia": 28.8,
+            "protanopia": 28.9,
+            "tritanopia": 27.7,
+            "dLstar": 37.8,
+            "min_dE_all_visions": 27.7
+          },
+          "great_white_belly": {
+            "normal": 87.4,
+            "deuteranopia": 88.1,
+            "protanopia": 85.6,
+            "tritanopia": 85.1,
+            "dLstar": 86.4,
+            "min_dE_all_visions": 85.1
+          },
+          "hammerhead_body": {
+            "normal": 38.1,
+            "deuteranopia": 36.0,
+            "protanopia": 36.2,
+            "tritanopia": 31.6,
+            "dLstar": 42.0,
+            "min_dE_all_visions": 31.6
+          },
+          "tiger_body": {
+            "normal": 42.4,
+            "deuteranopia": 42.4,
+            "protanopia": 40.4,
+            "tritanopia": 35.6,
+            "dLstar": 41.6,
+            "min_dE_all_visions": 35.6
+          },
+          "deep_fish_a": {
+            "normal": 35.5,
+            "deuteranopia": 35.0,
+            "protanopia": 35.9,
+            "tritanopia": 35.2,
+            "dLstar": 45.3,
+            "min_dE_all_visions": 35.0
+          },
+          "deep_fish_b": {
+            "normal": 35.1,
+            "deuteranopia": 34.7,
+            "protanopia": 33.6,
+            "tritanopia": 39.1,
+            "dLstar": 43.9,
+            "min_dE_all_visions": 33.6
+          },
+          "deep_fish_c": {
+            "normal": 43.5,
+            "deuteranopia": 38.1,
+            "protanopia": 40.2,
+            "tritanopia": 37.8,
+            "dLstar": 47.2,
+            "min_dE_all_visions": 37.8
+          }
+        },
+        "layer_3_abyss": {
+          "prey_tier_small_yellow": {
+            "normal": 84.4,
+            "deuteranopia": 86.9,
+            "protanopia": 80.9,
+            "tritanopia": 77.6,
+            "dLstar": 84.0,
+            "min_dE_all_visions": 77.6
+          },
+          "prey_tier_green": {
+            "normal": 78.1,
+            "deuteranopia": 74.9,
+            "protanopia": 79.9,
+            "tritanopia": 72.9,
+            "dLstar": 78.9,
+            "min_dE_all_visions": 72.9
+          },
+          "prey_tier_purple": {
+            "normal": 50.0,
+            "deuteranopia": 50.5,
+            "protanopia": 50.0,
+            "tritanopia": 49.4,
+            "dLstar": 57.3,
+            "min_dE_all_visions": 49.4
+          },
+          "prey_tier_orange": {
+            "normal": 60.9,
+            "deuteranopia": 65.0,
+            "protanopia": 53.5,
+            "tritanopia": 52.8,
+            "dLstar": 64.1,
+            "min_dE_all_visions": 52.8
+          },
+          "fish_pink": {
+            "normal": 60.2,
+            "deuteranopia": 59.9,
+            "protanopia": 47.2,
+            "tritanopia": 54.7,
+            "dLstar": 65.9,
+            "min_dE_all_visions": 47.2
+          },
+          "fish_lightblue": {
+            "normal": 71.2,
+            "deuteranopia": 67.2,
+            "protanopia": 74.2,
+            "tritanopia": 73.5,
+            "dLstar": 77.0,
+            "min_dE_all_visions": 67.2
+          },
+          "fish_orange": {
+            "normal": 68.9,
+            "deuteranopia": 72.7,
+            "protanopia": 63.4,
+            "tritanopia": 60.9,
+            "dLstar": 71.8,
+            "min_dE_all_visions": 60.9
+          },
+          "fish_violet": {
+            "normal": 57.7,
+            "deuteranopia": 58.1,
+            "protanopia": 57.1,
+            "tritanopia": 57.8,
+            "dLstar": 65.7,
+            "min_dE_all_visions": 57.1
+          },
+          "great_white_body": {
+            "normal": 32.1,
+            "deuteranopia": 31.7,
+            "protanopia": 32.6,
+            "tritanopia": 32.9,
+            "dLstar": 43.8,
+            "min_dE_all_visions": 31.7
+          },
+          "great_white_belly": {
+            "normal": 91.4,
+            "deuteranopia": 91.3,
+            "protanopia": 91.5,
+            "tritanopia": 91.4,
+            "dLstar": 92.4,
+            "min_dE_all_visions": 91.3
+          },
+          "hammerhead_body": {
+            "normal": 36.7,
+            "deuteranopia": 35.3,
+            "protanopia": 36.2,
+            "tritanopia": 35.9,
+            "dLstar": 47.9,
+            "min_dE_all_visions": 35.3
+          },
+          "tiger_body": {
+            "normal": 37.8,
+            "deuteranopia": 37.9,
+            "protanopia": 37.2,
+            "tritanopia": 36.0,
+            "dLstar": 47.6,
+            "min_dE_all_visions": 36.0
+          },
+          "deep_fish_a": {
+            "normal": 40.6,
+            "deuteranopia": 40.0,
+            "protanopia": 41.6,
+            "tritanopia": 40.7,
+            "dLstar": 51.3,
+            "min_dE_all_visions": 40.0
+          },
+          "deep_fish_b": {
+            "normal": 41.3,
+            "deuteranopia": 40.3,
+            "protanopia": 40.3,
+            "tritanopia": 39.5,
+            "dLstar": 49.9,
+            "min_dE_all_visions": 39.5
+          },
+          "deep_fish_c": {
+            "normal": 43.4,
+            "deuteranopia": 39.5,
+            "protanopia": 41.8,
+            "tritanopia": 43.5,
+            "dLstar": 53.2,
+            "min_dE_all_visions": 39.5
+          }
+        }
+      },
+      "layer_to_layer_separation": {
+        "layer_1_low vs layer_2_top": {
+          "normal": 5.0,
+          "deuteranopia": 4.4,
+          "protanopia": 4.5,
+          "tritanopia": 4.5,
+          "dLstar": -4.5
+        },
+        "layer_1_top vs layer_2_top": {
+          "normal": 21.1,
+          "deuteranopia": 18.9,
+          "protanopia": 18.4,
+          "tritanopia": 18.1,
+          "dLstar": -20.6
+        },
+        "layer_2_low vs layer_3_thermocline_top": {
+          "normal": 4.2,
+          "deuteranopia": 3.7,
+          "protanopia": 4.1,
+          "tritanopia": 4.2,
+          "dLstar": -5.0
+        },
+        "layer_2_top vs layer_3_deep": {
+          "normal": 34.8,
+          "deuteranopia": 30.2,
+          "protanopia": 33.5,
+          "tritanopia": 34.7,
+          "dLstar": -40.5
+        }
+      },
+      "worst_case_per_water": {
+        "layer_1_top": {
+          "worst_actor": "fish_violet",
+          "worst_min_dE": 5.3
+        },
+        "layer_1_low": {
+          "worst_actor": "deep_fish_b",
+          "worst_min_dE": 3.7
+        },
+        "layer_2_top": {
+          "worst_actor": "deep_fish_b",
+          "worst_min_dE": 0.6
+        },
+        "layer_2_low": {
+          "worst_actor": "great_white_body",
+          "worst_min_dE": 13.8
+        },
+        "layer_3_thermocline_top": {
+          "worst_actor": "great_white_body",
+          "worst_min_dE": 16.8
+        },
+        "layer_3_thermocline_low": {
+          "worst_actor": "great_white_body",
+          "worst_min_dE": 21.3
+        },
+        "layer_3_deep": {
+          "worst_actor": "great_white_body",
+          "worst_min_dE": 27.7
+        },
+        "layer_3_abyss": {
+          "worst_actor": "great_white_body",
+          "worst_min_dE": 31.7
+        }
+      },
+      "findings": [
+        "Layer 3+ water colours separate strongly from every checked actor (worst min dE 16.8 or more).",
+        "Weak spots in the upper water: fish_violet #c48bff vs Layer 1 top #2FB6DC drops to dE 5.3 under deuteranopia (dL* -1.3); deep_fish_b #8a6fb0 vs Layer 2 top #1879B2 drops to dE 0.6 under protanopia; Great White body #5d6e7e is within dL* 3 of Layer 2 top water (dL* -2.7), though its belly #eceff1 is dL* +45.9.",
+        "Adjacent layer border colours are close by design (Layer 1 low vs Layer 2 top dE about 4-5; Layer 2 low vs thermocline top dE about 4), so the layer read at a border must come from light strength, landmark family and haze, not hue alone (Part 4 glance test).",
+        "These weak spots are actor-vs-water colours owned by character art / Engineering, reported here, not changed."
+      ]
+    }
+  },
+  "title_guardrail": {
+    "rule": "Permanent: the title screen keeps the front-facing shark with its open jaws around the SHARK ATTACK title letters. Any underwater backdrop or lighting upgrade behind the title must frame and support that composition, never replace, cover or compete with it.",
+    "grounding": [
+      {
+        "source": "game.js L896-900",
+        "quote": "b50 (Jeremy): the whole SHARK ATTACK title always stays whole (nothing is ever cut out of it). The shark swims in BEHIND the words, turns to face the camera, grows into a head-on pose with its open jaws around the title, snaps once, then HOLDS that pose"
+      },
+      {
+        "source": "/workspace/eve-admin/audit-team/reports/shark-attack-d747732/screenshots/mobile-844x390-flow4.png",
+        "sha256": "a26f63c268f58e5f5587620560b008a3da5fd8bb0943b3b87bc4e0d741da28db",
+        "seen": "dark front-facing shark, jaws open around the orange-yellow SHARK / ATTACK letters; sky and sun above the wavy waterline; bright blue water below with square specks, a kelp strand at the right and a distant island at the left; menu buttons below"
+      }
+    ],
+    "allowed_behind_title": "Layer 1 touches only: gentle underside light, soft god rays at the sides, low-contrast far kelp or rock at the frame edges.",
+    "keep_clear": "calm, low-detail area behind the shark's head and the letters; no landmark, bright ray or caustic crosses the mouth or the letters.",
+    "do_not_change": "title art, bite/snap animation, letter shapes or colours; buttons and update/install controls stay readable.",
+    "texture_use": "godray_beam_alpha.png only at low opacity at the sides; caustics_tile.png not behind the mouth or letters."
+  },
+  "not_owned_here": "Placement seeds, budgets and performance sign-off belong to Engineering / Performance; risk labels belong to Rules & Systems (Part 4 \u00a74.2)."
+}

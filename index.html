@@ -1,64 +1,237 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b5f8a"><meta name="mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="63"><title>Shark Attack</title><link rel="stylesheet" href="slimesplash/splash.css?v=1"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
-<style>
-html,body{margin:0;height:100%;background:#06324a;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,"Segoe UI",Roboto,sans-serif}
-#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
-.ui{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;pointer-events:none}
-.ui.hide,.hide{display:none!important}
-.btn{pointer-events:auto;min-width:48px;min-height:48px;border:4px solid #082a3d;border-radius:18px;background:#ffcc33;color:#082a3d;font:900 26px system-ui,sans-serif;padding:10px 28px;box-shadow:0 6px 0 #082a3d;margin:8px;cursor:pointer}
-.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #082a3d}
-.big{font-size:34px;padding:16px 44px}
-.sm{font-size:18px;padding:8px 14px;background:#e8f7ff}
-#titleUi{padding-bottom:calc(env(safe-area-inset-bottom) + 6vh)}
-.row{display:flex;gap:6px}
-#overUi,#credUi{justify-content:center}
-.card{pointer-events:auto;background:#e8f7ff;border:5px solid #082a3d;border-radius:24px;padding:18px 20px;margin:12px;max-width:440px;color:#082a3d;text-align:center;box-shadow:0 8px 0 #082a3d}
-.card h2{margin:4px 0 8px;font-size:30px}.card p{margin:6px 0;font-size:16px;line-height:1.35}
-#final{font-size:64px;font-weight:900;color:#e2463c;margin:4px 0}
-#credUi .card{text-align:left;max-height:78vh;overflow:auto}#credUi .card p{font-size:14px}
-#tap{justify-content:center;pointer-events:auto;background:rgba(6,50,74,.55)}
-#tap div{color:#fff;font:900 34px system-ui,sans-serif;text-shadow:0 4px 0 #082a3d;animation:p 1.2s infinite alternate}
-#sndOff{color:#fff;font:800 18px system-ui,sans-serif;text-shadow:0 2px 0 #082a3d;margin:10px 0 0;pointer-events:none}
-#updr{position:fixed;right:calc(env(safe-area-inset-right) + 8px);top:calc(env(safe-area-inset-top) + 8px);z-index:9;min-height:44px;padding:6px 12px;font:800 14px system-ui,sans-serif;background:#ffcc33;color:#082a3d;border:3px solid #082a3d;border-radius:12px}#updr.hide{display:none}
-#upd{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);background:#ffcc33;color:#082a3d;border:3px solid #082a3d;border-radius:12px;padding:4px 14px;font:900 18px system-ui,sans-serif;pointer-events:none;z-index:8}
-@keyframes p{to{transform:scale(1.08)}}
-#note{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 4px);text-align:center;color:#cfefff;font-size:12px;pointer-events:none}
-.modes{display:flex;gap:8px;margin:4px 0 2px}.mode{pointer-events:auto;flex:1;min-height:48px;border:4px solid #082a3d;border-radius:14px;background:#fff;color:#082a3d;font:inherit;font-weight:800;font-size:16px;box-shadow:0 4px 0 #082a3d}.mode.sel{background:#ffd23f}
-#pickUi{justify-content:center}.pickcard{padding:12px;max-height:92vh;overflow:auto}
-.pick{pointer-events:auto;display:flex;align-items:center;gap:8px;width:100%;min-height:96px;margin:8px 0;padding:8px;border:4px solid #082a3d;border-radius:18px;background:#fff;color:#082a3d;text-align:left;font:inherit;box-shadow:0 5px 0 #082a3d;cursor:pointer}
-.pick.sel{background:#fff6cc}.pv{flex:none}.pinfo{flex:1;display:flex;flex-direction:column;gap:3px}.pinfo b{font-size:21px}.pdesc{font-size:14px;line-height:1.25}
-.bar{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800}.bar i{font-style:normal;width:46px}.bar em{display:block;height:10px;border-radius:5px;background:#ff9f1c;border:2px solid #082a3d;max-width:calc(100% - 56px)}
-#reason.gulp{font-size:52px;color:#e2463c;text-shadow:0 3px 0 #082a3d}#reason.caught{font-size:52px;color:#ff9a1e;text-shadow:0 3px 0 #082a3d}
-#rot{position:fixed;inset:0;background:#06324a;color:#fff;font:800 24px system-ui;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:9}
-@media (orientation:portrait){#rot{display:flex}}
-@media (orientation:landscape) and (max-height:520px){.pickcard{max-width:96vw;width:96vw;max-height:96vh;padding:6px 10px;overflow:hidden}.pickcard h2{margin:0 0 2px;font-size:20px}#pickList{pointer-events:auto;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;touch-action:pan-x}.pick{flex:none;width:168px;min-height:48px;flex-direction:column;margin:4px 0;padding:6px;text-align:center;scroll-snap-align:center}.pinfo b{font-size:16px}.pdesc{font-size:11px;line-height:1.2}.pzone{font-size:11px;font-weight:800;opacity:.75}.pv{height:auto;max-width:118px!important}.modes{margin:2px 0}.modes .mode,#pickBack{min-height:48px}#pickBack{margin-top:2px}.pick .bar{font-size:11px;gap:4px}.pick .bar em{height:7px}.pick .bar i{width:40px}.pinfo{gap:1px}.pinfo b{line-height:1.1}
-.card{max-width:min(720px,92vw);padding:10px 16px;margin:6px}.card h2{font-size:24px;margin:2px 0 4px}#final{font-size:46px;margin:0}#reason.gulp,#reason.caught{font-size:36px}
-#credUi .card{max-height:94vh;columns:2;column-gap:22px;overflow-wrap:anywhere;padding:8px 14px}#credUi .card p{font-size:12px;margin:3px 0}#credUi .card h2,#credUi .card .btn{column-span:all}#titleUi{padding-bottom:calc(env(safe-area-inset-bottom) + 3vh)}.big{font-size:28px;padding:10px 36px}}
-#updb{font-size:15px;padding:5px 14px;min-height:44px;margin:2px}#updb.ready{background:#ffcc33;font-size:17px}#instb{font-size:15px;padding:5px 14px;min-height:44px;margin:2px}#insth{color:#fff;font:800 14px system-ui,sans-serif;text-shadow:0 2px 0 #082a3d;margin-top:2px;min-height:18px;line-height:18px;white-space:nowrap}#insth.hide{display:block!important;visibility:hidden}/* b51: the hint line keeps its space so tapping Install never moves the menu or the title */
-@media (orientation:landscape) and (max-height:430px){#titleUi .btn{margin:3px}#titleUi .big{font-size:24px;padding:6px 30px}#titleUi .sm{font-size:15px;padding:4px 10px;min-height:48px;white-space:nowrap}#titleUi{padding-bottom:calc(env(safe-area-inset-bottom) + 4px)}}
-#boost{position:fixed;left:calc(env(safe-area-inset-left) + 14px);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:6;width:64px;height:64px;border-radius:50%;padding:0;border:3px solid #082a3d;box-shadow:0 4px 0 #082a3d;cursor:pointer;touch-action:none;color:#082a3d;font:900 12px system-ui,sans-serif;letter-spacing:.5px;background:conic-gradient(#ffcc33 var(--p,100%),#5d6b76 0);display:flex;align-items:center;justify-content:center}
-#boost span{display:flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;background:#e8f7ff}#boost.cd{opacity:.6}#boost.on span{background:#ffcc33}
-</style></head><body>
-<script src="slimesplash/splash.js?v=1" data-base="slimesplash/" data-sound="1" data-keep-above="#updr,#upd"></script>
-<canvas id="c"></canvas>
-<div id="titleUi" class="ui hide"><button id="start" class="btn big">Start</button><div class="row"><button id="snd" class="btn sm">🔊 Sound on</button><button id="songs" class="btn sm">🎵 Songs on</button><button id="fx" class="btn sm">🔔 Effects on</button><button id="calm" class="btn sm">🌊 Shake on</button><button id="cred" class="btn sm">Credits</button></div><div class="row" id="row2"><button id="updb" class="btn sm hide">🔄 Check for update</button><button id="instb" class="btn sm">📲 Install app</button></div><div id="insth" class="hide"></div></div>
-<div id="overUi" class="ui hide"><div class="card"><h2 id="reason">Time's up!</h2><div>Your score</div><div id="final">0</div><p id="stats"></p><p id="bestTxt">Best: 0</p><button id="again" class="btn big">Play again</button><br><button id="home" class="btn sm">Home</button><p id="roundNote" style="font-size:12px;opacity:.75"></p></div></div>
-<div id="pickUi" class="ui hide"><div class="card pickcard"><h2>Pick your shark</h2><div class="modes"><button id="mode_timed" class="mode">⏱ Timed (60 s)</button><button id="mode_endless" class="mode">♾️ Endless</button></div><div id="pickList"></div><button id="pickBack" class="btn sm">Back</button></div></div>
-<div id="credUi" class="ui hide"><div class="card"><h2>Credits</h2>
-<p style="font-size:20px;font-weight:900;margin-top:2px">A Slimetrail production</p><p style="font-size:12px;opacity:.8">The piano sound comes from the VSCO-2 Community Edition upright piano samples (CC0 public domain). No credit is required.</p>
-<p><b>Art, sound effects and code:</b> original, made for this game. Sound effects (chomp, bubbles, gulp…) are synthesized live in the browser.</p>
-<p><b>Music:</b> the title music and the swim song are our own compositions, made with VSCO-2 Community Edition piano samples (CC0) plus our own synth. <b>Logo sound:</b> made by Slimetrail.</p>
-<p>No ads, no tracking, works offline.</p>
-<button id="credBack" class="btn sm">Back</button></div></div>
-<div id="tap" class="ui hide"><div>Tap to start</div><p id="sndOff" class="hide">🔇 Sound is off</p></div>
-<button id="updr" type="button" class="hide">⬆️ Update ready - tap to reload</button>
-<button id="boost" type="button" class="hide" aria-label="Boost"><span>BOOST</span></button>
-<div id="note" class="hide"></div>
-<div id="upd" class="hide">Updated!</div>
-<div id="rot"><div>🦈🔄<br>Turn your phone sideways<br><small>Shark Attack plays in landscape</small></div></div>
-<script src="game.js?v=63"></script>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#05131f">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob:">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="build" content="64">
+  <title>Shark Attack</title>
+  <link rel="stylesheet" href="slimesplash/splash.css?v=1">
+  <link rel="stylesheet" href="app.css?v=64">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.min.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <script src="slimesplash/splash.js?v=1" data-base="slimesplash/" data-sound="1"></script>
+  <canvas id="c" aria-label="Shark Attack 3D Ocean"></canvas>
+
+  <!-- Title Screen (wires assets-v2/ui/title_shark_attack_v2.png over live front-facing 3D shark stage) -->
+  <section id="titleUi" class="ui">
+    <div class="title-emblem-wrap">
+      <img src="assets-v2/ui/title_shark_attack_v2.png" alt="SHARK ATTACK" class="title-emblem">
+    </div>
+    <div class="title-controls">
+      <button id="titlePlayBtn" type="button" class="btn btn-primary title-cta">PLAY</button>
+      <div class="title-row">
+        <button id="titleSoundBtn" type="button" class="btn btn-sm">Sound: ON</button>
+        <button id="titleCreditsBtn" type="button" class="btn btn-sm">Credits</button>
+        <button id="updb" type="button" class="btn btn-sm">Update</button>
+        <button id="instb" type="button" class="btn btn-sm hide">Install App</button>
+      </div>
+      <div id="titleStatusMsg" class="title-status" aria-live="polite"></div>
+      <div class="title-credits">Designed and created by SlimeTrail Productions</div>
+    </div>
+  </section>
+
+  <!-- Pick Screen (60s TIMED / ENDLESS / OCEAN HUNT + flex .pickcard + scrollable #pickList + pinned 48px Back footer) -->
+  <section id="pickUi" class="ui hide" aria-label="Choose Your Shark">
+    <div class="pickcard">
+      <header class="pick-header">
+        <div class="pick-brand">SHARK ATTACK</div>
+        <div id="pickModeTabs" class="pick-modes" role="tablist" aria-label="Game Modes"></div>
+        <div id="pickUnlockedBadge" class="unlocked-badge">3 / 20 UNLOCKED</div>
+      </header>
+
+      <div id="pickList" role="listbox" aria-label="Shark Species"></div>
+
+      <footer class="pick-footer">
+        <div class="pick-detail">
+          <div id="pickDetailName" class="pick-detail-title">Great White</div>
+          <div id="pickDetailDesc" class="pick-detail-desc"></div>
+          <div class="stat-bars">
+            <div class="stat-bar">SPD <span class="stat-track"><span id="pickBarSpeed" class="stat-fill speed"></span></span></div>
+            <div class="stat-bar">SIZE <span class="stat-track"><span id="pickBarSize" class="stat-fill size"></span></span></div>
+            <div class="stat-bar">LEAP <span class="stat-track"><span id="pickBarJump" class="stat-fill jump"></span></span></div>
+          </div>
+        </div>
+        <div class="pick-mode-info">
+          <strong id="pickModeLabel">60s TIMED</strong>
+          <small id="pickModeTagline">Eat the most in 60 seconds</small>
+        </div>
+        <div class="pick-actions">
+          <button id="pickBack" type="button" class="btn">Back</button>
+          <button id="pickStartBtn" type="button" class="btn btn-primary">START HUNT</button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- In-Run HUD -->
+  <section id="hudUi" class="ui hide" aria-label="Gameplay HUD">
+    <button id="pauseBtn" type="button" aria-label="Pause">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <rect x="5" y="4" width="5" height="16" rx="1.5"></rect>
+        <rect x="14" y="4" width="5" height="16" rx="1.5"></rect>
+      </svg>
+    </button>
+
+    <div class="hud-top">
+      <div class="hud-top-left">
+        <div class="hud-glass hud-score-box">
+          <span class="hud-kicker">SCORE</span>
+          <span id="hudScoreVal" class="hud-score-val">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-glass hud-growth-box">
+          <div class="hud-growth-head">
+            <span id="hudLvlLabel">SIZE 1</span>
+            <span id="hudSizeMeta">2.0 m</span>
+          </div>
+          <div class="hud-growth-track">
+            <div id="hudGrowthFill" class="hud-growth-fill" style="width:0%"></div>
+            <div id="hudL17Marker" class="hud-l17-marker" title="Level 17 Predator Gate"></div>
+          </div>
+        </div>
+        <div class="hud-glass hud-bars-mini">
+          <div class="mini-gauge">HP <span class="mini-track"><span id="hudHpFill" class="mini-fill-hp" style="width:100%"></span></span></div>
+          <div class="mini-gauge">BOOST <span class="mini-track"><span id="hudBoostFill" class="mini-fill-boost" style="width:100%"></span></span></div>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div id="hudTimerBox" class="hud-glass hud-timer-box">
+          <div id="hudTimerLabel" class="hud-kicker">TIME</div>
+          <div id="hudTimerVal" class="hud-timer-val">60s</div>
+        </div>
+        <div id="hudWarnBadge" class="hud-warn hide">PREDATOR NEAR</div>
+      </div>
+    </div>
+
+    <!-- Colorblind-Safe 3-Layer Depth Indicator -->
+    <aside class="hud-depth-rail" aria-label="Ocean Depth Layer">
+      <div id="depthCallout" class="hud-glass depth-callout" data-layer="1">
+        <strong id="depthCalloutTitle">L1 · SHALLOWS</strong>
+        <small id="depthCalloutSub">SAFE · 0 PREDATORS</small>
+      </div>
+      <div class="hud-glass depth-stack">
+        <div id="depthL1" class="depth-tile l1 active" title="Layer 1: Sunlit Shallows (Safe)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M3 16c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2v2c-2 0-2-2-4-2s-2 2-4 2-2-2-4-2-2 2-4 2z"></path>
+          </svg>
+        </div>
+        <div id="depthL2" class="depth-tile l2" title="Layer 2: Mid-Water (Light Risk)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <polygon points="12,3 21,12 12,21 3,12"></polygon>
+          </svg>
+        </div>
+        <div id="depthL3" class="depth-tile l3" title="Layer 3+: Apex Deep (Danger)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L2 20h20L12 2zm0 5l5.5 10h-11L12 7zm-1 4v3h2v-3h-2zm0 4v2h2v-2h-2z"></path>
+          </svg>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Tanker Breach Meter (strictly gated on Tanker Size >= 300 m) -->
+    <div class="hud-bottom">
+      <div id="hudBreachCue" class="hud-breach-cue hide">Swim down, then surge UP fast for a FULL BREACH!</div>
+      <div id="hudHuntStrip" class="hud-glass hud-hunt-strip hide"></div>
+      <div id="hudTankerBox" class="hud-glass hud-tanker-box locked">
+        <div class="hud-tanker-head">
+          <span>TANKER BREACH</span>
+          <span id="hudTankerStatus" class="hud-tanker-status">LOCKED · 2 / 300m</span>
+        </div>
+        <div class="hud-tanker-track">
+          <div id="hudTankerFill" class="hud-tanker-fill" style="width:1%"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Touch Boost / Hold-to-Breach Button -->
+  <button id="boost" type="button" class="hide" aria-label="Boost or hold to arm Full Breach"><span>BOOST</span></button>
+
+  <!-- Pause Menu -->
+  <section id="pauseUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="Paused">
+    <div class="modal-card">
+      <h2>PAUSED</h2>
+      <div class="pause-stack">
+        <button id="pauseResumeBtn" type="button" class="btn btn-primary">Resume</button>
+        <button id="pauseHowToBtn" type="button" class="btn">How to Play</button>
+        <button id="pauseSoundBtn" type="button" class="btn">Sound: ON</button>
+        <button id="pauseUpdateBtn" type="button" class="btn">Check for Update</button>
+        <button id="pauseQuitBtn" type="button" class="btn">Quit to Title</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resume 3-2-1 Countdown -->
+  <section id="countdownUi" class="ui modal-backdrop hide" aria-live="assertive">
+    <div id="countdownNum" class="countdown-num">3</div>
+  </section>
+
+  <!-- 3-Run Input-Adaptive Onboarding Overlay -->
+  <section id="onboardUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="How to Play">
+    <div class="modal-card">
+      <h2>HOW TO HUNT</h2>
+      <ul id="onboardList" class="onboard-list"></ul>
+      <div class="modal-row">
+        <button id="onboardGotItBtn" type="button" class="btn btn-primary">Got it</button>
+        <button id="onboardDismissBtn" type="button" class="btn">Don't show again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Run-End / Stage-Complete Summary -->
+  <section id="overUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="Run Summary">
+    <div class="modal-card">
+      <h2 id="overReason">Time's up!</h2>
+      <div class="hud-kicker">FINAL SCORE</div>
+      <div id="overScore" class="over-score">0</div>
+      <p id="overBest">Best: 0</p>
+      <p id="overStats"></p>
+      <div id="overUnlocks" class="over-unlocks hide"></div>
+      <div class="modal-row">
+        <button id="overAgainBtn" type="button" class="btn btn-primary">Play Again</button>
+        <button id="overPickBtn" type="button" class="btn">Change Shark</button>
+        <button id="overTitleBtn" type="button" class="btn">Title</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Credits Modal -->
+  <section id="credUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="Credits">
+    <div class="modal-card">
+      <h2>CREDITS</h2>
+      <p style="font-size:17px;font-weight:900;color:#7fe8ff">Designed and created by SlimeTrail Productions</p>
+      <p style="font-size:13px;color:#98bacd">Original 3D ocean simulation, procedural WebAudio sound effects, and touch/keyboard/gamepad controls.</p>
+      <p style="font-size:13px;color:#98bacd">Zero ads. Zero tracking. Works offline.</p>
+      <div class="modal-row">
+        <button id="credBackBtn" type="button" class="btn btn-primary">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Portrait Lock -->
+  <div id="rot">
+    <div>Turn your phone sideways<br><small>Shark Attack plays in landscape</small></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

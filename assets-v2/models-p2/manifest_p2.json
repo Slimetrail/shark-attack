@@ -1,0 +1,527 @@
+{
+  "work_order": "WO-SA-ART-3D-2",
+  "project": "Shark Attack",
+  "phase": "Phase 2 \u2014 Shark Archetypes & Deep Layer 3+ Predators",
+  "coordinate_convention": {
+    "gltf_standard": "glTF 2.0 Y-up right-handed",
+    "forward_axis": "+X",
+    "up_axis": "+Y",
+    "right_axis": "+Z",
+    "units": "meters (1 unit = 1 m)",
+    "origin": "centered at (0, 0, 0)",
+    "swim_undulation_axis": "lengthwise X edge-loops for vertex-shader lateral Z undulation"
+  },
+  "s24_budget_anchor": "M-952517 (0.25x S24 Ultra sustained 60 fps 20-min ceiling)",
+  "scale_ladder_verified_strictly_increasing": true,
+  "scale_ladder_with_phase1_ref": [
+    {
+      "filename": "predator_anglerfish.glb",
+      "phase": "phase-2",
+      "length_x_m": 1.6
+    },
+    {
+      "filename": "shark_goblin.glb",
+      "phase": "phase-2",
+      "length_x_m": 3.8
+    },
+    {
+      "filename": "shark_hammerhead.glb",
+      "phase": "phase-2",
+      "length_x_m": 4
+    },
+    {
+      "filename": "shark_great_white.glb",
+      "phase": "phase-1-ref",
+      "length_x_m": 4.5
+    },
+    {
+      "filename": "shark_thresher.glb",
+      "phase": "phase-2",
+      "length_x_m": 5.0
+    },
+    {
+      "filename": "predator_orca.glb",
+      "phase": "phase-2",
+      "length_x_m": 7.5
+    },
+    {
+      "filename": "shark_whale.glb",
+      "phase": "phase-2",
+      "length_x_m": 10
+    }
+  ],
+  "pack_summary": {
+    "asset_count": 6,
+    "total_tris": 22672,
+    "total_bytes": 2206400,
+    "all_single_draw_call": true,
+    "all_meshes_watertight_manifold": true,
+    "all_textures_rgba8_lte_512": true
+  },
+  "assets": [
+    {
+      "filename": "shark_hammerhead.glb",
+      "archetype_coverage": "Hammerhead variants",
+      "description": "Hammerhead shark \u2014 iconic wide cephalofoil T-head with lateral eye stalks & nostrils, tall sweeping sickle-curved 1st dorsal fin, swept pectorals, heterocercal caudal fin, 5 gill slits/side, olive-bronze countershading PBR",
+      "target_length_m": 4.0,
+      "bbox_m": {
+        "min": [
+          -2,
+          -0.834,
+          -1.1084
+        ],
+        "max": [
+          2,
+          0.834,
+          1.1084
+        ],
+        "size": [
+          4,
+          1.668,
+          2.2168
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "tri_count": 4396,
+      "tri_budget": [
+        3500,
+        5000
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_shark_hammerhead"
+      ],
+      "emissive": false,
+      "emissive_notes": null,
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "shark_hammerhead_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 93457
+          },
+          {
+            "name": "shark_hammerhead_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 61961
+          },
+          {
+            "name": "shark_hammerhead_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 90783
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 362632,
+      "sha256": "fc33770c9479ad8f46bcbe81f474af373122613f73c034e1a3e881df1fd65317"
+    },
+    {
+      "filename": "shark_thresher.glb",
+      "archetype_coverage": "Thresher / Mako sleek pelagic variants",
+      "description": "Thresher shark \u2014 sleek compact pelagic torpedo body + dramatic long scythe/whip upper caudal fin (~half total length), long curved falcate pectorals, large pelagic eyes, metallic deep blue-bronze back & silver-white belly PBR",
+      "target_length_m": 5.0,
+      "bbox_m": {
+        "min": [
+          -2.5,
+          -0.6154,
+          -1.3863
+        ],
+        "max": [
+          2.5,
+          0.6154,
+          1.3863
+        ],
+        "size": [
+          5.0,
+          1.2308,
+          2.7726
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "tri_count": 4048,
+      "tri_budget": [
+        3500,
+        5000
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_shark_thresher"
+      ],
+      "emissive": false,
+      "emissive_notes": null,
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "shark_thresher_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 76455
+          },
+          {
+            "name": "shark_thresher_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 36972
+          },
+          {
+            "name": "shark_thresher_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 83677
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 296940,
+      "sha256": "936a4518361bd222a57db98dcdbbe76302ed6a33367f4079b9fe3d568a48e579"
+    },
+    {
+      "filename": "shark_whale.glb",
+      "archetype_coverage": "Whale / Basking / Megamouth filter-feeder variants",
+      "description": "Whale shark \u2014 broad flattened terminal filter-feeder head & wide cavernous mouth, 3 sculpted longitudinal dermal ridges per flank, 5 massive gill slits/side, dark slate-blue back with crisp white spots & checkerboard stripes PBR",
+      "target_length_m": 10.0,
+      "bbox_m": {
+        "min": [
+          -5,
+          -1.8859,
+          -3.1706
+        ],
+        "max": [
+          5,
+          1.8859,
+          3.1706
+        ],
+        "size": [
+          10,
+          3.7718,
+          6.3412
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "tri_count": 3512,
+      "tri_budget": [
+        3500,
+        5500
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_shark_whale"
+      ],
+      "emissive": false,
+      "emissive_notes": null,
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "shark_whale_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 123273
+          },
+          {
+            "name": "shark_whale_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 77635
+          },
+          {
+            "name": "shark_whale_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 138628
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 420004,
+      "sha256": "f384e2de0e360de51ae7794960806d519fa06f2cbf640044734bf81514d0f3b8"
+    },
+    {
+      "filename": "shark_goblin.glb",
+      "archetype_coverage": "Goblin / Sawshark / Deep-sea variants",
+      "description": "Goblin shark \u2014 protruding elongated flat blade-like rostrum/snout, distinct recessed/protruding hinged jaw with long slender nail teeth, rounded low dorsals & pelvics, long low-angle caudal fin, pinkish-slate deep-sea PBR skin",
+      "target_length_m": 3.8,
+      "bbox_m": {
+        "min": [
+          -1.9,
+          -0.3855,
+          -0.6834
+        ],
+        "max": [
+          1.9,
+          0.3855,
+          0.6834
+        ],
+        "size": [
+          3.8,
+          0.771,
+          1.3668
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "tri_count": 3520,
+      "tri_budget": [
+        3500,
+        5000
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_shark_goblin"
+      ],
+      "emissive": false,
+      "emissive_notes": null,
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "shark_goblin_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 127005
+          },
+          {
+            "name": "shark_goblin_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 71108
+          },
+          {
+            "name": "shark_goblin_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 92098
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 391284,
+      "sha256": "cf861755c5a36eb6462404a0d004b216ded069bf6de5abd92eda58db63d8cf34"
+    },
+    {
+      "filename": "predator_anglerfish.glb",
+      "archetype_coverage": "Layer 3+ deep abyssal predator",
+      "description": "Abyssal anglerfish \u2014 bulbous rugged dark-obsidian body, cavernous upturned jaw with inward-curving needle teeth, tiny deep-sea eyes, ragged fan fins, arched dorsal illicium stalk + glowing cyan-teal bioluminescent emissive esca lure",
+      "target_length_m": 1.6,
+      "bbox_m": {
+        "min": [
+          -0.8,
+          -0.5981,
+          -0.613
+        ],
+        "max": [
+          0.8,
+          0.5981,
+          0.613
+        ],
+        "size": [
+          1.6,
+          1.1962,
+          1.226
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "tri_count": 3260,
+      "tri_budget": [
+        2500,
+        4000
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_predator_anglerfish"
+      ],
+      "emissive": true,
+      "emissive_notes": "bioluminescent cyan-teal esca lure UV region only; emissiveFactor=[1,1,1]",
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "predator_anglerfish_emissive",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 7681
+          },
+          {
+            "name": "predator_anglerfish_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 224688
+          },
+          {
+            "name": "predator_anglerfish_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 88101
+          },
+          {
+            "name": "predator_anglerfish_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 76250
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 495972,
+      "sha256": "f468414f1e12d7cd84cebeda1c0816a5828be2f2d9054f4bf2a8c76a256900d6"
+    },
+    {
+      "filename": "predator_orca.glb",
+      "archetype_coverage": "Layer 3+ apex cetacean predator",
+      "description": "Apex orca \u2014 streamlined cetacean body, high-contrast jet-black & crisp-white countershading with white post-ocular eye patch & grey saddle patch, tall vertical triangular dorsal fin, broad paddle flippers, horizontal tail flukes",
+      "target_length_m": 7.5,
+      "bbox_m": {
+        "min": [
+          -3.75,
+          -1.5329,
+          -2.0413
+        ],
+        "max": [
+          3.75,
+          1.5329,
+          2.0413
+        ],
+        "size": [
+          7.5,
+          3.0658,
+          4.0826
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "tri_count": 3936,
+      "tri_budget": [
+        3500,
+        5000
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_predator_orca"
+      ],
+      "emissive": false,
+      "emissive_notes": null,
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "predator_orca_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 39869
+          },
+          {
+            "name": "predator_orca_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 36473
+          },
+          {
+            "name": "predator_orca_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 66687
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 239568,
+      "sha256": "96b6edf038bad8f5d3fa72f005e7ee36e16e01490f155a14864294d068a5f381"
+    }
+  ]
+}

@@ -1,0 +1,642 @@
+{
+  "work_order": "WO-SA-ART-3D-1",
+  "project": "Shark Attack \u2014 Phase 1 S24-Baseline 3D PBR Marine & Vessel GLB Pack",
+  "references": [
+    "M-717370",
+    "M-717368",
+    "M-952517",
+    "M-882717",
+    "M-792428"
+  ],
+  "coordinate_convention": {
+    "gltf_yup": true,
+    "forward_axis": "+X",
+    "up_axis": "+Y",
+    "right_axis": "+Z",
+    "units": "meters",
+    "scale": "1 unit = 1 meter"
+  },
+  "scale_ladder": {
+    "strictly_monotonic": true,
+    "surfer_strictly_smaller_than_sailboat": true,
+    "ordered_lengths_m": [
+      {
+        "filename": "prey_school_fish.glb",
+        "length_x_m": 0.35
+      },
+      {
+        "filename": "prey_turtle.glb",
+        "length_x_m": 1.1
+      },
+      {
+        "filename": "prey_tuna.glb",
+        "length_x_m": 1.4
+      },
+      {
+        "filename": "surfer.glb",
+        "length_x_m": 2.2
+      },
+      {
+        "filename": "shark_great_white.glb",
+        "length_x_m": 4.5
+      },
+      {
+        "filename": "vessel_sailboat.glb",
+        "length_x_m": 9.0
+      },
+      {
+        "filename": "vessel_cargo.glb",
+        "length_x_m": 140
+      },
+      {
+        "filename": "vessel_tanker.glb",
+        "length_x_m": 300
+      }
+    ]
+  },
+  "pack_summary": {
+    "asset_count": 8,
+    "total_tris": 17652,
+    "total_bytes": 2623356,
+    "all_meshes_watertight_manifold": true,
+    "all_textures_rgba8_lte_512": true
+  },
+  "assets": [
+    {
+      "filename": "shark_great_white.glb",
+      "description": "Hero Great White Shark \u2014 sculpted torpedo body, falcate dorsal, pectoral/pelvic/anal/heterocercal caudal fins, 5 sculpted gill slits/side, recessed jaw + tooth rows, wet-skin countershading PBR",
+      "target_length_m": 4.5,
+      "bbox_m": {
+        "min": [
+          -2.25,
+          -0.9071,
+          -1.2812
+        ],
+        "max": [
+          2.25,
+          0.9071,
+          1.2812
+        ],
+        "size": [
+          4.5,
+          1.8142,
+          2.5624
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "tri_count": 4152,
+      "tri_budget": [
+        3500,
+        5500
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_shark_great_white"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "shark_great_white_normal",
+            "bytes": 228876
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "shark_great_white_orm",
+            "bytes": 88497
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "shark_great_white_albedo",
+            "bytes": 106975
+          }
+        ]
+      },
+      "mesh_audit": {
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 543032,
+      "sha256": "e7697da698bfb845481810e9b44916bac54b5bfa1324635e660fe7a604dad19a"
+    },
+    {
+      "filename": "prey_school_fish.glb",
+      "description": "Instancing-ready schooling sardine/reef fish \u2014 sleek fusiform silhouette, forked tail, iridescent silver-blue countershading PBR",
+      "target_length_m": 0.35,
+      "bbox_m": {
+        "min": [
+          -0.175,
+          -0.0603,
+          -0.0491
+        ],
+        "max": [
+          0.175,
+          0.0603,
+          0.0491
+        ],
+        "size": [
+          0.35,
+          0.1205,
+          0.0981
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "tri_count": 320,
+      "tri_budget": [
+        200,
+        350
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_prey_school_fish"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "width": 256,
+            "height": 256,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "prey_school_fish_normal",
+            "bytes": 52315
+          },
+          {
+            "width": 256,
+            "height": 256,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "prey_school_fish_orm",
+            "bytes": 16408
+          },
+          {
+            "width": 256,
+            "height": 256,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "prey_school_fish_albedo",
+            "bytes": 28919
+          }
+        ]
+      },
+      "mesh_audit": {
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 106880,
+      "sha256": "579e071203c5db8ee195fffe6f1d11932d7383d0cf26b8b2934353c1a644962b"
+    },
+    {
+      "filename": "prey_tuna.glb",
+      "description": "Mid-tier pelagic tuna \u2014 muscular spindle body, lunate tail, dorsal/ventral finlets, metallic blue-steel back & barred silver flanks PBR",
+      "target_length_m": 1.4,
+      "bbox_m": {
+        "min": [
+          -0.7,
+          -0.3149,
+          -0.3829
+        ],
+        "max": [
+          0.7,
+          0.3149,
+          0.3829
+        ],
+        "size": [
+          1.4,
+          0.6298,
+          0.7657
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "tri_count": 864,
+      "tri_budget": [
+        600,
+        900
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_prey_tuna"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "prey_tuna_normal",
+            "bytes": 175900
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "prey_tuna_orm",
+            "bytes": 88516
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "prey_tuna_albedo",
+            "bytes": 67461
+          }
+        ]
+      },
+      "mesh_audit": {
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 356244,
+      "sha256": "25ce7409679b834b40290b4fd83b871383ec961d3a29449e3e27b3eb80cd2232"
+    },
+    {
+      "filename": "prey_turtle.glb",
+      "description": "Sea turtle \u2014 domed scute-plate carapace, flatter plastron, sweeping front & rear flippers, sculpted head & neck, olive-amber PBR",
+      "target_length_m": 1.1,
+      "bbox_m": {
+        "min": [
+          -0.55,
+          -0.1318,
+          -0.6956
+        ],
+        "max": [
+          0.55,
+          0.1318,
+          0.6956
+        ],
+        "size": [
+          1.1,
+          0.2635,
+          1.3911
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X",
+      "swim_undulation_ready": true,
+      "tri_count": 1024,
+      "tri_budget": [
+        900,
+        1400
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_prey_turtle"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "prey_turtle_normal",
+            "bytes": 186366
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "prey_turtle_orm",
+            "bytes": 79744
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "prey_turtle_albedo",
+            "bytes": 150263
+          }
+        ]
+      },
+      "mesh_audit": {
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 447212,
+      "sha256": "0cf909a2a745bff4ea86e2d2b1d6ad4b7bb89c3dd0449fb98dbedbb35880d922"
+    },
+    {
+      "filename": "surfer.glb",
+      "description": "Surfer on 2.20m surfboard \u2014 pointed rocker shortboard with thruster fins & stringer stripe + grounded athletic surfer in wetsuit crouch stance",
+      "target_length_m": 2.2,
+      "bbox_m": {
+        "min": [
+          -1.1,
+          -0.1134,
+          -0.4504
+        ],
+        "max": [
+          1.1,
+          1.628,
+          0.4504
+        ],
+        "size": [
+          2.2,
+          1.7414,
+          0.9009
+        ]
+      },
+      "pivot_convention": "X=0, Z=0 horizontal center; waterline at Y=0 (draft < 0, freeboard/superstructure > 0)",
+      "swim_undulation_ready": false,
+      "tri_count": 1404,
+      "tri_budget": [
+        1200,
+        1800
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_surfer"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "surfer_normal",
+            "bytes": 95202
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "surfer_orm",
+            "bytes": 79402
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "surfer_albedo",
+            "bytes": 52049
+          }
+        ]
+      },
+      "mesh_audit": {
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 273772,
+      "sha256": "b66edda8e9aad72b3017cddc62038e093e750dc71abd92cfe055019998e422b6"
+    },
+    {
+      "filename": "vessel_sailboat.glb",
+      "description": "9.0m sloop sailboat \u2014 navy/white fiberglass hull with keel & rudder, teak deck, cabin coachroof + portholes, aluminum mast/boom & billowed watertight mainsail + jib",
+      "target_length_m": 9.0,
+      "bbox_m": {
+        "min": [
+          -4.5,
+          -1.75,
+          -1.32
+        ],
+        "max": [
+          4.5,
+          11.4005,
+          1.32
+        ],
+        "size": [
+          9.0,
+          13.1505,
+          2.6399
+        ]
+      },
+      "pivot_convention": "X=0, Z=0 horizontal center; waterline at Y=0 (draft < 0, freeboard/superstructure > 0)",
+      "swim_undulation_ready": false,
+      "tri_count": 1696,
+      "tri_budget": [
+        1500,
+        2500
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_vessel_sailboat"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "vessel_sailboat_normal",
+            "bytes": 30730
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "vessel_sailboat_orm",
+            "bytes": 43232
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "vessel_sailboat_albedo",
+            "bytes": 56128
+          }
+        ]
+      },
+      "mesh_audit": {
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 181072,
+      "sha256": "846a12a0eefa77f03b92c5375b56bd8be98b7a89849d364fcac39d9d14e298df"
+    },
+    {
+      "filename": "vessel_cargo.glb",
+      "description": "140.0m mid-size cargo vessel \u2014 flared steel hull with bulbous bow, stepped multi-tone corrugated shipping containers, 3 deck cranes, aft white bridge & radar mast",
+      "target_length_m": 140.0,
+      "bbox_m": {
+        "min": [
+          -70,
+          -6.3959,
+          -11.7093
+        ],
+        "max": [
+          70,
+          38.3859,
+          11.7093
+        ],
+        "size": [
+          140,
+          44.7817,
+          23.4187
+        ]
+      },
+      "pivot_convention": "X=0, Z=0 horizontal center; waterline at Y=0 (draft < 0, freeboard/superstructure > 0)",
+      "swim_undulation_ready": false,
+      "tri_count": 3264,
+      "tri_budget": [
+        2500,
+        4000
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_vessel_cargo"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "vessel_cargo_normal",
+            "bytes": 48624
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "vessel_cargo_orm",
+            "bytes": 36230
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "vessel_cargo_albedo",
+            "bytes": 79751
+          }
+        ]
+      },
+      "mesh_audit": {
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 308704,
+      "sha256": "f413ad30a59a22396857bee967bdc613ec06c7f00470a767108d02864019a449"
+    },
+    {
+      "filename": "vessel_tanker.glb",
+      "description": "300.0m endgame VLCC oil tanker \u2014 massive supertanker hull with bulbous bow, red-oxide deck, 6 manifold pipe runs, catwalk, tank hatches, cranes, helipad, towering aft bridge & raked funnel",
+      "target_length_m": 300.0,
+      "bbox_m": {
+        "min": [
+          -150,
+          -15.8678,
+          -25.8116
+        ],
+        "max": [
+          150,
+          67.4609,
+          25.8116
+        ],
+        "size": [
+          300,
+          83.3286,
+          51.6231
+        ]
+      },
+      "pivot_convention": "X=0, Z=0 horizontal center; waterline at Y=0 (draft < 0, freeboard/superstructure > 0)",
+      "swim_undulation_ready": false,
+      "tri_count": 4928,
+      "tri_budget": [
+        3500,
+        6000
+      ],
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_vessel_tanker"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "vessel_tanker_normal",
+            "bytes": 88677
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "vessel_tanker_orm",
+            "bytes": 53219
+          },
+          {
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "name": "vessel_tanker_albedo",
+            "bytes": 86826
+          }
+        ]
+      },
+      "mesh_audit": {
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 406440,
+      "sha256": "697c946846e1be34cf02c324077c22a7eaf48a23a420dc01dd48fad5a7bb6607"
+    }
+  ]
+}
