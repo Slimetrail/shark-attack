@@ -477,13 +477,16 @@ html, body {
 
 .hud-top-left {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 132px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 0 0 auto;
 }
 
 .hud-score-box {
-  padding: 5px 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -497,19 +500,21 @@ html, body {
 }
 
 .hud-score-val {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 900;
   color: var(--text-main);
 }
 
-/* 48x48px top-left Pause button per WO-SA-BUILD-1B & sa-input-hud-spec.md §3.3 */
+/* 48x48px circular Pause button, top-left beside SCORE (Build 64 Version 1) */
 #pauseBtn {
   pointer-events: auto;
-  position: fixed;
-  left: calc(var(--safe-l) + 12px);
-  top: calc(var(--safe-t) + 56px);
+  position: relative;
+  flex: 0 0 auto;
   width: 48px;
   height: 48px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
   border-radius: 50%;
   border: 1.5px solid var(--rim-bright);
   background: linear-gradient(180deg, rgba(20, 48, 70, 0.9), rgba(7, 20, 34, 0.95));
@@ -518,122 +523,72 @@ html, body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: none;
   z-index: 6;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
 .hud-center {
-  flex: 1 1 auto;
-  max-width: 340px;
+  flex: 0 1 260px;
+  width: 260px;
+  max-width: 34vw;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
 .hud-growth-box {
-  padding: 6px 10px;
+  padding: 4px 10px 5px;
 }
 
 .hud-growth-head {
   display: flex;
-  justify-content: space-between;
-  font-size: 12px;
+  justify-content: center;
+  font-size: 11px;
   font-weight: 900;
-  margin-bottom: 4px;
-}
-
-.hud-growth-track {
-  position: relative;
-  height: 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: visible;
-}
-
-.hud-growth-fill {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #42b9e8, #8cf0ff);
-  transition: width 0.12s linear;
-}
-
-.hud-l17-marker {
-  position: absolute;
-  left: 72%;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  background: #ffd56b;
-}
-
-.hud-l17-marker::after {
-  content: "L17 GATE";
-  position: absolute;
-  top: 15px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 9px;
-  font-weight: 900;
-  color: #ffd56b;
+  letter-spacing: 0.3px;
   white-space: nowrap;
+  margin-bottom: 3px;
 }
 
-.hud-l17-marker.crossed {
-  background: var(--crimson);
-}
-
-.hud-l17-marker.crossed::after {
-  color: var(--crimson);
-  content: "L17 ACTIVE";
-}
-
-.hud-bars-mini {
-  display: flex;
-  gap: 8px;
-  padding: 4px 10px;
-}
-
-.mini-gauge {
-  flex: 1;
+/* Thin HP strip under the SIZE bar */
+.hud-hp-strip {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
-  font-weight: 800;
+  margin-top: 3px;
 }
 
-.mini-track {
-  flex: 1;
-  height: 6px;
+.hud-hp-kicker {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+}
+
+.hud-hp-strip .mini-track {
+  flex: 1 1 auto;
+  display: block;
+  height: 4px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 
-.mini-fill-hp { height: 100%; background: linear-gradient(90deg, #d8365d, #ff6b8b); }
-.mini-fill-boost { height: 100%; background: linear-gradient(90deg, #d98c1e, #ffd56b); }
+.mini-fill-hp {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d8365d, #ff6b8b);
+}
 
 .hud-top-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
-  min-width: 96px;
-}
-
-.hud-timer-box {
-  padding: 5px 12px;
-  text-align: right;
-}
-
-.hud-timer-box.urgent {
-  border-color: var(--crimson);
-  color: #ff9ab2;
-}
-
-.hud-timer-val {
-  font-size: 20px;
-  font-weight: 900;
+  flex: 0 0 auto;
+  min-width: 0;
 }
 
 .hud-warn {
@@ -648,6 +603,7 @@ html, body {
 
 /* Colorblind-Safe 3-Layer Depth Indicator (Right Rail) */
 .hud-depth-rail {
+  display: none !important; /* Version 1: right-side layer rail hidden so the ocean stays open */
   position: fixed;
   right: calc(var(--safe-r) + 12px);
   top: 50%;
@@ -722,8 +678,8 @@ html, body {
 /* Bottom Tanker Breach Meter (Gated Strictly on Tanker Size >= 300 m) */
 .hud-bottom {
   position: fixed;
-  left: calc(var(--safe-l) + 90px);
-  right: calc(var(--safe-r) + 70px);
+  left: calc(var(--safe-l) + 96px);
+  right: calc(var(--safe-r) + 144px);
   bottom: calc(var(--safe-b) + 12px);
   display: flex;
   flex-direction: column;
@@ -741,6 +697,7 @@ html, body {
 }
 
 .hud-hunt-strip {
+  display: none !important; /* Version 1: stage objective pill hidden during normal play */
   padding: 4px 10px;
   font-size: 11px;
   color: var(--text-main);
@@ -971,5 +928,125 @@ html, body {
   .mode-tab {
     min-height: 40px;
     padding: 4px 10px;
+  }
+}
+
+/* ==== Build 64 Version 1 (WO-SA-B64-V1B): minimal HUD, visible build label, virtual tilt pad ==== */
+.title-build {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--seafoam);
+  opacity: 0.9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* Compact milestone toast (level-up / tanker-ready only) */
+.hud-toast {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rim-bright);
+  background: rgba(6, 20, 34, 0.82);
+  color: var(--seafoam);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Virtual tilt steering controller, bottom-right corner */
+.tilt-pad {
+  position: fixed;
+  right: calc(var(--safe-r) + 16px);
+  bottom: calc(var(--safe-b) + 14px);
+  width: 112px;
+  height: 112px;
+  z-index: 6;
+  border-radius: 50%;
+  border: 1.5px solid var(--rim);
+  background: radial-gradient(circle at 50% 42%, rgba(22, 52, 76, 0.62), rgba(6, 18, 30, 0.72));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Inner crosshair ring */
+.tilt-pad::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  border: 1px solid rgba(127, 232, 255, 0.18);
+  pointer-events: none;
+}
+
+.tilt-pad::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(127, 232, 255, 0.22), transparent 35%, transparent 65%, rgba(127, 232, 255, 0.22));
+  pointer-events: none;
+}
+
+/* Subtle directional chevrons */
+.tilt-chev {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid rgba(127, 232, 255, 0.55);
+  border-right: 2px solid rgba(127, 232, 255, 0.55);
+  pointer-events: none;
+}
+.tilt-chev-up { left: 50%; top: 7px; margin-left: -4px; transform: rotate(-45deg); }
+.tilt-chev-right { right: 7px; top: 50%; margin-top: -4px; transform: rotate(45deg); }
+.tilt-chev-down { left: 50%; bottom: 7px; margin-left: -4px; transform: rotate(135deg); }
+.tilt-chev-left { left: 7px; top: 50%; margin-top: -4px; transform: rotate(-135deg); }
+
+/* Thumb knob, centered; input.js may translate it with transform */
+.tilt-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  border: 1.5px solid var(--rim-bright);
+  background: radial-gradient(circle at 50% 35%, rgba(40, 86, 116, 0.95), rgba(9, 26, 42, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 10px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  touch-action: none;
+  will-change: transform;
+}
+
+/* Short landscape phones (699x360): slightly smaller pad, still >= 96px */
+@media (orientation: landscape) and (max-height: 370px) {
+  .tilt-pad {
+    width: 100px;
+    height: 100px;
+    right: calc(var(--safe-r) + 12px);
+    bottom: calc(var(--safe-b) + 10px);
+  }
+  .tilt-pad::before {
+    width: 68px;
+    height: 68px;
+    margin: -34px 0 0 -34px;
+  }
+  .hud-bottom {
+    right: calc(var(--safe-r) + 128px);
+    bottom: calc(var(--safe-b) + 10px);
   }
 }

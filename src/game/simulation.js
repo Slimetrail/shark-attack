@@ -22,14 +22,26 @@ import {
 import { getMode, getHuntStage, evaluateHuntStage } from "./modes.js";
 
 const DEPTH_M_PER_H = UNIT_SCALE.depthMPerScreenHeight; // 60 m per 1.0 depthRaw
+// WO-SA-B64-V1A-3 (t2856u): locked solid ocean floor Y shared with Engine Architecture (-141.0 m).
+export const SEABED_FLOOR_Y = -(DEPTH_M_PER_H * 2.35);
 const BOOST_MULT = 2.2;
 const BOOST_DURATION_S = 1.2;
 const BOOST_COOLDOWN_S = 4.0;
 const STEER_VK = 0.45;
-const STEER_VDEAD = 0.18;
+const STEER_VDEAD = 0.10;
 const LAUNCH_MIN_UP_SIN = 0.35; // upward velocity sin > 0.35 (world +Y is up)
 const LAUNCH_MIN_SPEED_FRAC = 0.45;
 const LAUNCH_MIN_POWER = 0.22;
+// WO-SA-B64-V1A (t2849u): target active prey near the camera per layer (instanced pools allow
+// prey_school_fish 64 + prey_tuna 24 + prey_turtle 16 + plankton 48 = 152).
+export const PREY_TARGET_BY_LAYER = Object.freeze({ 1: 32, 2: 24, 3: 18 });
+const PREY_POOL_CAPS = Object.freeze({ prey_school_fish: 64, prey_tuna: 24, prey_turtle: 16, plankton: 48 });
+const VESSEL_POOL_CAPS = Object.freeze({ surfer: 6, swimmer: 6, sailboat: 4, large_ship: 3, tanker: 2 });
+const SURFACE_TARGET_CRAFT = 5;
+// Cargo / tanker become visible iconic surface targets well before they are edible.
+const CARGO_VISIBLE_FROM_M = 40;
+const TANKER_VISIBLE_FROM_M = 90;
+
 export const MIN_BREACH_APEX_FRAC = 0.08; // Resolution-relative 0.08 * H (never hardcoded 31.2px)
 
 export function requiredTankerApexFrac(speciesLeap = 1.0) {
@@ -88,12 +100,14 @@ export class GameSimulation {
     this.phase = startInTitle ? "title" : "play";
     this.events = [];
 
-    const startDepthRaw = sp.startDepthRaw; // Guaranteed Layer 1 (0.15 - 0.25)
-    const startY = -(startDepthRaw * DEPTH_M_PER_H);
     const startLenM = lengthAtLevel(sp, 0);
+    const startDepthRaw = sp.startDepthRaw; // Layer 1 baseline
+    // WO-SA-B64-V1A-2: spawn shallow enough that sunlit surface (y=0) + surfers + sailboat are in frame at t=0s
+    const startY = -Math.min(startDepthRaw * DEPTH_M_PER_H, Math.max(2.4, startLenM * 1.2));
 
     this.timeS = 0;
-    this.timeLeftS = mode.timeLimitS;
+    // WO-SA-B64-V1A (t2850u): no countdown timer — null keeps every HUD path on elapsed time.
+    this.timeLeftS = null;
     this.score = 0;
     this.endReason = "";
     this.hitstopS = 0;
@@ -212,28 +226,53 @@ export class GameSimulation {
 
   _seedInitialWorld() {
     const spanX = this.camera.framing.horizontalSpanM;
-    // Seed Layer 1 safe food floor (>= 4)
-    for (let i = 0; i < 8; i++) {
-      const side = i % 2 === 0 ? 1 : -1;
-      const x = this.player.x + side * randRange(this._rng, spanX * 0.25, spanX * 0.95);
-      const depthRaw = randRange(this._rng, 0.08, 1.35);
-      this._spawnPreyAt(x, -(depthRaw * DEPTH_M_PER_H), 1);
+    const spanY = this.camera.framing.verticalSpanM;
+    const px = this.player.x;
+    const py = this.player.y;
+
+    // WO-SA-B64-V1A (t2849u): lively prey schools visible from t = 0 s.
+    // Place them inside the actual starting camera rectangle (camera is centred on the player),
+    // kept in Layer 1 and below the surface, so the screen is never empty at spawn.
+    const halfW = spanX * 0.46;
+    const topY = Math.min(-0.8, py + spanY * 0.42);
+    const botY = Math.max(-(DEPTH_LAYERS.L1_MAX - 0.08) * DEPTH_M_PER_H, Math.max(py - spanY * 0.44, py - Math.max(3.5, spanY * 0.4)));
+    // WO-SA-B64-V1A-3 (t2856u): guarantee 4 sea turtles visibly inside the starting viewport at t = 0s.
+    const startingTurtles = 4;
+    for (let t = 0; t < startingTurtles; t++) {
+      const frac = (t + 0.5) / startingTurtles;
+      const tx = px + (frac * 2 - 1) * (halfW * 0.85);
+      const ty = clamp(botY + (0.25 + ((t * 0.31) % 0.6)) * (topY - botY), botY, topY);
+      this._spawnPreyAt(tx, ty, 1, "turtle");
     }
-    // Seed surface craft (surfer/swimmer + sailboat)
-    this._spawnSurfaceVessel(this.player.x + spanX * 0.65, "surfer");
-    this._spawnSurfaceVessel(this.player.x - spanX * 0.75, "sailboat");
+
+    const target = PREY_TARGET_BY_LAYER[1] - startingTurtles;
+    const schoolCount = 6;
+    for (let i = 0; i < target; i++) {
+      const school = i % schoolCount;
+      // School centres spread across the view, alternating left/right of the player
+      const cx = px + ((school + 0.5) / schoolCount) * (2 * halfW) - halfW;
+      const cy = botY + ((school * 0.37 + 0.2) % 1) * (topY - botY);
+      const x = clamp(cx + randRange(this._rng, -halfW * 0.16, halfW * 0.16), px - spanX * 0.5, px + spanX * 0.5);
+      const y = clamp(cy + randRange(this._rng, -spanY * 0.07, spanY * 0.07), botY, topY);
+      this._spawnPreyAt(x, y, 1);
+    }
+
+    // Surface craft: 2 surfers + 1 sailboat cruising at y = 0 inside/near the starting view.
+    this._spawnSurfaceVessel(px - spanX * 0.3, "surfer");
+    this._spawnSurfaceVessel(px + spanX * 0.34, "surfer");
+    this._spawnSurfaceVessel(px + spanX * 0.08, "sailboat");
+    this._spawnSurfaceVessel(px - spanX * 0.02, "swimmer");
   }
 
   _pickPreyRungForLayer(layer) {
-    const pLen = this.player.lengthM;
     if (layer === 1) {
-      const pool = ["plankton", "small_fish", "medium_fish"];
-      if (pLen >= 1.5) pool.push("turtle");
+      // Sea turtles active in Layer 1 for every shark size (L1 size clamp keeps them safe & edible)
+      const pool = ["plankton", "small_fish", "medium_fish", "turtle"];
       const id = pool[Math.floor(this._rng() * pool.length)];
       return SCALE_LADDER.byId[id];
     }
     if (layer === 2) {
-      const pool = ["medium_fish", "turtle", "large_fish", "tuna"];
+      const pool = ["medium_fish", "turtle", "large_fish", "tuna", "turtle"];
       const id = pool[Math.floor(this._rng() * pool.length)];
       return SCALE_LADDER.byId[id];
     }
@@ -242,8 +281,25 @@ export class GameSimulation {
     return SCALE_LADDER.byId[id];
   }
 
-  _spawnPreyAt(x, y, layer) {
-    const rung = this._pickPreyRungForLayer(layer);
+  _preyPoolKey(rungId) {
+    if (rungId === "plankton") return "plankton";
+    if (rungId === "tuna" || rungId === "large_fish") return "prey_tuna";
+    if (rungId === "turtle") return "prey_turtle";
+    return "prey_school_fish";
+  }
+
+  _spawnPreyAt(x, y, layer, forcedRungId = null) {
+    let rung = forcedRungId && SCALE_LADDER.byId[forcedRungId]
+      ? SCALE_LADDER.byId[forcedRungId]
+      : this._pickPreyRungForLayer(layer);
+    y = Math.max(SEABED_FLOOR_Y + 1.0, y);
+    // Respect entities3d.js instanced pool maxes (overflow would silently drop meshes)
+    const poolKey = this._preyPoolKey(rung.id);
+    const used = this.prey.filter((e) => this._preyPoolKey(e.rungId) === poolKey).length;
+    if (used >= PREY_POOL_CAPS[poolKey]) {
+      rung = SCALE_LADDER.byId.small_fish;
+      if (this.prey.filter((e) => this._preyPoolKey(e.rungId) === "prey_school_fish").length >= 64) return;
+    }
     let lenM = rung.lengthM;
     let radM = rung.collisionRadiusM;
     // Strict Layer 1 invariant: any AI creature in Layer 1 is clamped <= 0.84 * player length
@@ -384,10 +440,12 @@ export class GameSimulation {
     }
 
     const radiusM = lenM * 0.22;
-    let spawnY = y;
+    let spawnY = Math.max(SEABED_FLOOR_Y + 1.0, y);
     if (lethal || kind === "predator_anglerfish" || kind === "predator_orca") {
       const leashCenterY = -(PREDATOR_RULES.L1_LEASH_DEPTH * DEPTH_M_PER_H) - radiusM;
       if (spawnY > leashCenterY) spawnY = leashCenterY;
+      const floorCenterY = SEABED_FLOOR_Y + 1.0;
+      if (spawnY < floorCenterY) spawnY = floorCenterY;
     }
 
     const dir = -side;
@@ -413,18 +471,22 @@ export class GameSimulation {
     });
   }
 
+  _countVessels(id) {
+    return this.vessels.filter((v) => v.rungId === id).length;
+  }
+
   _pickSurfaceVesselTier() {
-    const pLen = this.player.lengthM;
-    const tiers = ["swimmer", "surfer", "sailboat"];
-    if (pLen >= SCALE_LADDER.sailboat * 0.8) tiers.push("sailboat");
-    if (pLen >= SCALE_LADDER.large_ship * 0.65) tiers.push("large_ship");
-    if (pLen >= SCALE_LADDER.tanker * 0.7) tiers.push("tanker");
-    return tiers[Math.floor(this._rng() * tiers.length)];
+    // Surfers, swimmers and sailboats cruise at every size; cargo/tanker are maintained separately.
+    const tiers = ["swimmer", "surfer", "surfer", "sailboat"];
+    const open = tiers.filter((t) => this._countVessels(t) < VESSEL_POOL_CAPS[t]);
+    const list = open.length ? open : ["surfer"];
+    return list[Math.floor(this._rng() * list.length)];
   }
 
   _spawnSurfaceVessel(x, tierId = null) {
     const id = tierId || this._pickSurfaceVesselTier();
     const rung = SCALE_LADDER.byId[id] || SCALE_LADDER.byId.surfer;
+    if (this._countVessels(id) >= (VESSEL_POOL_CAPS[id] || 6)) return;
     // Anti-cheese: at most 1 edible top-tier vessel on screen
     if (id === "tanker" || id === "large_ship") {
       if (this.vessels.some((v) => v.rungId === id)) return;
@@ -467,14 +529,8 @@ export class GameSimulation {
       this.cameraShake = Math.max(0, this.cameraShake - dt * 3.5);
     }
 
-    // Timer check for 60s Timed mode
-    if (this.mode.timeLimitS != null) {
-      this.timeLeftS = Math.max(0, this.timeLeftS - dt);
-      if (this.timeLeftS <= 0) {
-        this._endRun("Time's up!");
-        return;
-      }
-    }
+    // WO-SA-B64-V1A (t2850u): countdown timer removed — no timer ever ends a run.
+    // Runs end only when the player is eaten (or an Ocean Hunt stage completes).
 
     this._updatePlayer(dt, input || {});
     this._updateSpawns(dt);
@@ -541,19 +597,23 @@ export class GameSimulation {
 
       const drive = clamp(Number(input.drive) || 0, 0, 1);
       if (input.steerActive && drive > 0 && p.stunS <= 0) {
-        const len = Math.hypot(dirX, dirY) || 1;
-        dirX /= len;
-        dirY /= len;
+        // Clamp vector to unit circle without amplifying tiny vertical nudges into full upward thrust
+        const len = Math.hypot(dirX, dirY);
+        if (len > 1) {
+          dirX /= len;
+          dirY /= len;
+        }
         const targetVx = dirX * effectiveTop * drive;
         const targetVy = dirY * effectiveTop * drive;
         const accel = clamp(dt * 6.5 * (sp.acc || 1.0), 0, 1);
         p.vx += (targetVx - p.vx) * accel;
         p.vy += (targetVy - p.vy) * accel;
       } else {
-        // Gentle idle drift decay
-        const decay = Math.exp(-dt * 2.8);
-        p.vx *= decay;
-        p.vy *= decay;
+        // Strictly neutral buoyancy underwater (WO-SA-B64-V1A-4): zero upward drift, brisk vertical stop
+        p.vx *= Math.exp(-dt * 3.2);
+        p.vy *= Math.exp(-dt * 8.0);
+        if (Math.abs(p.vx) < 0.02) p.vx = 0;
+        if (Math.abs(p.vy) < 0.02) p.vy = 0;
       }
 
       // Track vertical run-up for breach power calculation (specMath §4.1)
@@ -575,6 +635,13 @@ export class GameSimulation {
 
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+
+      // WO-SA-B64-V1A-3 (t2856u): solid ocean floor clamp (zero seabed pass-through)
+      const minPlayerY = SEABED_FLOOR_Y + Math.max(1.5, p.radiusM * 1.4);
+      if (p.y < minPlayerY) {
+        p.y = minPlayerY;
+        if (p.vy < 0) p.vy = 0;
+      }
 
       // Update facing and swim animation
       if (Math.abs(p.vx) > 0.2) p.facing = p.vx >= 0 ? 1 : -1;
@@ -658,14 +725,25 @@ export class GameSimulation {
       this.vesselRespawnCooldownS = Math.max(0, this.vesselRespawnCooldownS - dt);
     }
 
-    if (this.spawnTimerS < 0.45) return;
+    if (this.spawnTimerS < 0.25) return;
     this.spawnTimerS = 0;
 
     const spanX = this.camera.framing.horizontalSpanM;
     const cullX = spanX * 1.9;
 
     // Cull far entities
-    this.prey = this.prey.filter((e) => Math.abs(e.x - this.player.x) <= cullX);
+    this.prey = this.prey.filter(
+      (e) => Math.abs(e.x - this.player.x) <= cullX && Math.abs(e.y - this.player.y) <= Math.max(cullX, this.camera.framing.verticalSpanM * 1.9)
+    );
+    {
+      const behindDir = this.player.vx < -0.3 ? 1 : -1;
+      const behindLimit = spanX * 0.85;
+      this.prey = this.prey.filter((e) => !((e.x - this.player.x) * behindDir > behindLimit));
+      // Keep surface craft from piling up far behind (respects pool caps)
+      this.vessels = this.vessels.filter(
+        (v) => v.rungId === "large_ship" || v.rungId === "tanker" || !((v.x - this.player.x) * behindDir > spanX * 1.0)
+      );
+    }
     this.sharks = this.sharks.filter((s) => Math.abs(s.x - this.player.x) <= cullX);
     this.vessels = this.vessels.filter((v) => Math.abs(v.x - this.player.x) <= cullX * 1.3);
 
@@ -677,12 +755,22 @@ export class GameSimulation {
           ? PREDATOR_RULES.foodFloorPerScreen.L2
           : PREDATOR_RULES.foodFloorPerScreen.L3;
 
-    const nearbyPrey = this.prey.filter((e) => Math.abs(e.x - this.player.x) <= spanX).length;
-    if (nearbyPrey < foodFloor + 2) {
-      const side = this._rng() < 0.5 ? 1 : -1;
-      const x = this.player.x + side * randRange(this._rng, spanX * 0.55, spanX * 1.15);
-      let dMin = 0.08;
-      let dMax = DEPTH_LAYERS.L1_MAX - 0.1;
+    // WO-SA-B64-V1A (t2849u): high prey density with brisk respawns just off-screen.
+    void foodFloor;
+    const preyTarget = PREY_TARGET_BY_LAYER[playerLayer] || PREY_TARGET_BY_LAYER[1];
+    const spanY = this.camera.framing.verticalSpanM;
+    // Count prey actually inside the camera rectangle (camera follows the player)
+    const camX = this.camera.x;
+    const camY = this.camera.y;
+    const nearbyPrey = this.prey.filter(
+      (e) => Math.abs(e.x - camX) <= spanX * 0.5 && Math.abs(e.y - camY) <= spanY * 0.5
+    ).length;
+    if (nearbyPrey < preyTarget && this.prey.length < 120) {
+      const deficit = preyTarget - nearbyPrey;
+      const batch = Math.min(10, Math.max(1, Math.ceil(deficit / 2)), 120 - this.prey.length);
+      const travelDir = this.player.vx < -0.3 ? -1 : 1;
+      let dMin = 0.06;
+      let dMax = DEPTH_LAYERS.L1_MAX - 0.08;
       if (playerLayer === 2) {
         dMin = DEPTH_LAYERS.L1_MAX + 0.05;
         dMax = DEPTH_LAYERS.L2_MAX - 0.05;
@@ -690,23 +778,69 @@ export class GameSimulation {
         dMin = DEPTH_LAYERS.L2_MAX + 0.1;
         dMax = Math.max(DEPTH_LAYERS.L2_MAX + 1.5, this.getDepthRaw() + 0.8);
       }
-      this._spawnPreyAt(x, -(randRange(this._rng, dMin, dMax) * DEPTH_M_PER_H), playerLayer);
+      for (let i = 0; i < batch; i++) {
+        let x;
+        let y;
+        if (nearbyPrey < preyTarget * 0.7 && i % 2 === 0) {
+          // Screen getting sparse: top up just inside the view edges (never dead centre on the shark)
+          const side = this._rng() < 0.7 ? travelDir : -travelDir;
+          x = camX + side * spanX * randRange(this._rng, 0.3, 0.48);
+          y = camY + randRange(this._rng, -spanY * 0.45, spanY * 0.45);
+        } else if (i % 3 === 2) {
+          // Some drift in from above/below the view so vertical travel stays lively too
+          x = this.player.x + randRange(this._rng, -spanX * 0.5, spanX * 0.5);
+          const above = this._rng() < 0.5;
+          y = this.player.y + (above ? 1 : -1) * spanY * randRange(this._rng, 0.55, 0.8);
+        } else {
+          const side = this._rng() < 0.65 ? travelDir : -travelDir;
+          x = camX + side * randRange(this._rng, spanX * 0.52, spanX * 0.72);
+          y = camY + randRange(this._rng, -spanY * 0.45, spanY * 0.45);
+        }
+        y = Math.min(-0.8, y);
+        const dRaw = this.getDepthRaw(y);
+        if (playerLayer !== 1 || dRaw <= dMax) {
+          if (playerLayer === 1 && dRaw < dMin) y = -(dMin * DEPTH_M_PER_H);
+        }
+        if (playerLayer >= 2) {
+          const dd = clamp(this.getDepthRaw(y), dMin, dMax);
+          y = -(dd * DEPTH_M_PER_H);
+        }
+        this._spawnPreyAt(x, y, playerLayer);
+      }
     }
 
-    // Spawn AI sharks & Layer 3+ deep/apex predators (strict Layer 1 = 0 lethal predators!)
+    // Spawn AI sharks & deep/apex predators (strict Layer 1 = 0 lethal predators!)
+    const deepSpawnLayer = (playerLayer >= 3 || this.getDepthRaw() >= 1.95) ? 3 : playerLayer;
     const needsL3Deep =
-      playerLayer >= 3 &&
+      deepSpawnLayer >= 3 &&
       (!this.sharks.some((s) => s.kind === "predator_anglerfish") ||
         !this.sharks.some((s) => s.kind === "predator_orca"));
     if (this.sharks.length < 7 && (needsL3Deep || this._rng() < 0.55)) {
-      this._spawnAiShark(playerLayer);
+      this._spawnAiShark(deepSpawnLayer);
     }
 
-    // Maintain surface vessels (>= 2 craft)
-    if (this.vessels.length < 3 && this.vesselRespawnCooldownS <= 0) {
+    // Maintain surface vessels (WO-SA-B64-V1A: ~4-5 craft; surfers + sailboats at every size)
+    const travelDir = this.player.vx < -0.3 ? -1 : 1;
+    const smallCraft = this.vessels.filter((v) => v.rungId !== "large_ship" && v.rungId !== "tanker");
+    const inViewCraft = smallCraft.filter((v) => Math.abs(v.x - this.camera.x) <= spanX * 0.5).length;
+    if (inViewCraft < SURFACE_TARGET_CRAFT - 1) {
+      // Spawn ahead of travel just off-screen so craft cruise into view
+      const side = this._rng() < 0.75 ? travelDir : -travelDir;
+      const x = this.camera.x + side * randRange(this._rng, spanX * 0.54, spanX * 0.8);
+      const wantSail = this._rng() < 0.3 || !smallCraft.some((v) => v.rungId === "sailboat" && Math.abs(v.x - this.camera.x) <= spanX);
+      this._spawnSurfaceVessel(x, wantSail ? "sailboat" : null);
+    }
+
+    // Cargo ships & tankers: visible surface targets from mid size upward. Visibility only —
+    // eating still requires the unchanged airborne breach gates (tanker: >= 300 m full breach).
+    const pLen = this.player.lengthM;
+    if (pLen >= CARGO_VISIBLE_FROM_M && this._countVessels("large_ship") === 0) {
       const side = this._rng() < 0.5 ? 1 : -1;
-      const x = this.player.x + side * randRange(this._rng, spanX * 0.65, spanX * 1.15);
-      this._spawnSurfaceVessel(x);
+      this._spawnSurfaceVessel(this.player.x + side * spanX * 0.42, "large_ship");
+    }
+    if (pLen >= TANKER_VISIBLE_FROM_M && this._countVessels("tanker") === 0 && this.vesselRespawnCooldownS <= 0) {
+      const side = this._rng() < 0.5 ? 1 : -1;
+      this._spawnSurfaceVessel(this.player.x + side * spanX * 0.3, "tanker");
     }
   }
 
@@ -717,7 +851,28 @@ export class GameSimulation {
       e.x += e.vx * dt;
       e.y += e.vy * dt;
       e.swimPhase += dt * 6;
+      // WO-SA-B64-V1A: prey schools slowly follow the player's depth band (max ~2.2 m/s) so diving
+      // or surfacing never leaves the screen empty; they stay inside their own layer band.
+      {
+        const dy = this.player.y - e.y;
+        if (Math.abs(dy) > 0.5) {
+          const follow = Math.sign(dy) * Math.min(2.2, Math.abs(dy) * 0.6);
+          e.y += follow * dt;
+        }
+        if (e.layer === 2) {
+          e.y = Math.min(-(DEPTH_LAYERS.L1_MAX + 0.02) * DEPTH_M_PER_H, e.y);
+          e.y = Math.max(-(DEPTH_LAYERS.L2_MAX - 0.02) * DEPTH_M_PER_H, e.y);
+        } else if (e.layer >= 3) {
+          e.y = Math.min(-(DEPTH_LAYERS.L2_MAX + 0.05) * DEPTH_M_PER_H, e.y);
+        } else {
+          e.y = Math.max(-(DEPTH_LAYERS.L1_MAX - 0.05) * DEPTH_M_PER_H, e.y);
+        }
+      }
       if (e.y > -0.5) e.y = -0.5;
+      if (e.y < SEABED_FLOOR_Y + 1.0) {
+        e.y = SEABED_FLOOR_Y + 1.0;
+        if (e.vy < 0) e.vy = 0;
+      }
 
       // Enforce Layer 1 size clamp continuously if player shrinks/grows or entity drifts into Layer 1
       if (getDepthLayer(this.getDepthRaw(e.y)) === 1) {
@@ -798,6 +953,10 @@ export class GameSimulation {
       } else if (s.y > -1.0) {
         s.y = -1.0;
         if (s.vy > 0) s.vy = 0;
+      }
+      if (s.y < SEABED_FLOOR_Y + 1.0) {
+        s.y = SEABED_FLOOR_Y + 1.0;
+        if (s.vy < 0) s.vy = 0;
       }
 
       // Collision check (1:1 visual-to-hitbox parity)

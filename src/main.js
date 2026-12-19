@@ -32,6 +32,8 @@ let resizeRaf = 0;
 const input = new InputManager({
   canvas,
   boostEl,
+  tiltPadEl: document.getElementById("tilt-pad"),
+  tiltKnobEl: document.getElementById("tilt-knob"),
   isPlayOrPaused: () => screen === "play",
 });
 

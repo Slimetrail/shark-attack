@@ -8,6 +8,7 @@
 export const BREACH_HOLD_MS = 250;
 export const GAMEPAD_DEADZONE = 0.15;
 export const TOUCH_STEER_FULL_FRAC = 0.25;
+export const TILT_DEADZONE = 0.08; // WO-SA-B64-V1A radial deadzone for #tilt-pad
 
 const KEY_UP = new Set(["KeyW", "ArrowUp"]);
 const KEY_DOWN = new Set(["KeyS", "ArrowDown"]);
@@ -34,6 +35,11 @@ export class InputManager {
   constructor(opts = {}) {
     this._canvas = opts.canvas || null;
     this._boostEl = opts.boostEl || null;
+    // Virtual tilt pad (Phone Platform DOM contract: #tilt-pad / #tilt-knob). Optional; no-op if absent.
+    const docRef = opts.document || (typeof globalThis !== "undefined" ? globalThis.document : null);
+    const byId = (id) => (docRef && typeof docRef.getElementById === "function" ? docRef.getElementById(id) : null);
+    this._tiltPad = opts.tiltPadEl || byId("tilt-pad") || null;
+    this._tiltKnob = opts.tiltKnobEl || byId("tilt-knob") || null;
     this._win = opts.window || (typeof globalThis !== "undefined" ? globalThis.window : null);
     this._doc = opts.document || (typeof globalThis !== "undefined" ? globalThis.document : null);
     this._now = opts.now || (() => (typeof performance !== "undefined" ? performance.now() : Date.now()));
@@ -63,6 +69,12 @@ export class InputManager {
     this._boostId = null;
     this._touchBoostDownAt = null;
     this._touchBreachHeld = false;
+
+    // Virtual tilt pad state (own pointer id, isolated from canvas steer & boost)
+    this._tiltId = null;
+    this._tiltMoveX = 0;
+    this._tiltMoveY = 0; // screen convention: +Y = down (simulation flips to world up)
+    this._tiltDrive = 0;
 
     // Keyboard state
     this._keys = new Set();
@@ -113,6 +125,16 @@ export class InputManager {
       if (this._doc && this._doc.hidden) this.flush();
     };
     this._handlers.onGamepadDisconnected = (e) => this.handleGamepadDisconnected(e);
+    this._handlers.onTiltDown = (e) => this.handleTiltPointerDown(e);
+    this._handlers.onTiltMove = (e) => this.handleTiltPointerMove(e);
+    this._handlers.onTiltUp = (e) => this.handleTiltPointerEnd(e);
+    // Window-level pointerup/pointercancel fallback so an off-element release on S24 never leaves steering stuck
+    this._handlers.onWinPointerEnd = (e) => {
+      if (!e || e.pointerId === undefined || e.pointerId === null) return;
+      if (this._tiltId !== null && e.pointerId === this._tiltId) this._clearTilt();
+      if (this._steerId !== null && e.pointerId === this._steerId) this._clearTouchSteer();
+      if (this._boostId !== null && e.pointerId === this._boostId) this._clearTouchBoost();
+    };
 
     if (this._canvas && this._canvas.addEventListener) {
       this._canvas.addEventListener("pointerdown", this._handlers.onCanvasDown);
@@ -129,10 +151,21 @@ export class InputManager {
       this._boostEl.addEventListener("lostpointercapture", this._handlers.onBoostUp);
     }
 
+    if (this._tiltPad && this._tiltPad.addEventListener) {
+      this._tiltPad.addEventListener("pointerdown", this._handlers.onTiltDown);
+      this._tiltPad.addEventListener("pointermove", this._handlers.onTiltMove);
+      this._tiltPad.addEventListener("pointerup", this._handlers.onTiltUp);
+      this._tiltPad.addEventListener("pointercancel", this._handlers.onTiltUp);
+      this._tiltPad.addEventListener("lostpointercapture", this._handlers.onTiltUp);
+    }
+    this._resetTiltKnob();
+
     if (this._win && this._win.addEventListener) {
       this._win.addEventListener("keydown", this._handlers.onKeyDown);
       this._win.addEventListener("keyup", this._handlers.onKeyUp);
       this._win.addEventListener("blur", this._handlers.onBlur);
+      this._win.addEventListener("pointerup", this._handlers.onWinPointerEnd);
+      this._win.addEventListener("pointercancel", this._handlers.onWinPointerEnd);
       this._win.addEventListener("gamepaddisconnected", this._handlers.onGamepadDisconnected);
     }
 
@@ -160,10 +193,20 @@ export class InputManager {
       this._boostEl.removeEventListener("lostpointercapture", this._handlers.onBoostUp);
     }
 
+    if (this._tiltPad && this._tiltPad.removeEventListener) {
+      this._tiltPad.removeEventListener("pointerdown", this._handlers.onTiltDown);
+      this._tiltPad.removeEventListener("pointermove", this._handlers.onTiltMove);
+      this._tiltPad.removeEventListener("pointerup", this._handlers.onTiltUp);
+      this._tiltPad.removeEventListener("pointercancel", this._handlers.onTiltUp);
+      this._tiltPad.removeEventListener("lostpointercapture", this._handlers.onTiltUp);
+    }
+
     if (this._win && this._win.removeEventListener) {
       this._win.removeEventListener("keydown", this._handlers.onKeyDown);
       this._win.removeEventListener("keyup", this._handlers.onKeyUp);
       this._win.removeEventListener("blur", this._handlers.onBlur);
+      this._win.removeEventListener("pointerup", this._handlers.onWinPointerEnd);
+      this._win.removeEventListener("pointercancel", this._handlers.onWinPointerEnd);
       this._win.removeEventListener("gamepaddisconnected", this._handlers.onGamepadDisconnected);
     }
 
@@ -242,6 +285,90 @@ export class InputManager {
     this._breachEdge = false;
     this._pauseEdge = false;
     this._prevBreachHeld = false;
+    this._clearTilt();
+  }
+
+  // ---- Virtual tilt pad (#tilt-pad / #tilt-knob) ----
+
+  _resetTiltKnob() {
+    if (this._tiltKnob && this._tiltKnob.style) {
+      this._tiltKnob.style.transform = "translate3d(0px, 0px, 0)";
+    }
+  }
+
+  _clearTilt() {
+    this._tiltId = null;
+    this._tiltMoveX = 0;
+    this._tiltMoveY = 0;
+    this._tiltDrive = 0;
+    this._resetTiltKnob();
+  }
+
+  _applyTiltFromPointer(e) {
+    const pad = this._tiltPad;
+    if (!pad || typeof pad.getBoundingClientRect !== "function") return;
+    const rect = pad.getBoundingClientRect();
+    const w = rect.width || pad.offsetWidth || 112;
+    const h = rect.height || pad.offsetHeight || 112;
+    const cx = rect.left + w / 2;
+    const cy = rect.top + h / 2;
+    const knob = this._tiltKnob;
+    const knobW = knob ? knob.offsetWidth || 46 : 46;
+    const radius = Math.max(12, Math.min(w, h) / 2 - knobW / 2);
+    let dx = (Number(e.clientX) || 0) - cx;
+    let dy = (Number(e.clientY) || 0) - cy;
+    const dist = Math.hypot(dx, dy);
+    let nx = dx / radius;
+    let ny = dy / radius;
+    const mag = Math.hypot(nx, ny);
+    if (mag > 1) {
+      nx /= mag;
+      ny /= mag;
+    }
+    if (knob && knob.style) {
+      const kx = nx * radius;
+      const ky = ny * radius;
+      knob.style.transform = `translate3d(${kx.toFixed(2)}px, ${ky.toFixed(2)}px, 0)`;
+    }
+    const m = Math.min(1, mag);
+    if (m <= TILT_DEADZONE || dist === 0) {
+      this._tiltMoveX = 0;
+      this._tiltMoveY = 0;
+      this._tiltDrive = 0;
+      return;
+    }
+    const scaled = (m - TILT_DEADZONE) / (1 - TILT_DEADZONE);
+    this._tiltMoveX = (nx / Math.max(m, 1e-6)) * scaled;
+    this._tiltMoveY = (ny / Math.max(m, 1e-6)) * scaled;
+    this._tiltDrive = scaled;
+  }
+
+  handleTiltPointerDown(e) {
+    if (!e || e.pointerId === undefined || e.pointerId === null) return;
+    if (this._tiltId !== null) return; // second finger on the pad is ignored
+    if (typeof e.stopPropagation === "function") e.stopPropagation();
+    if (typeof e.preventDefault === "function") e.preventDefault();
+    this._tiltId = e.pointerId;
+    this.activeSource = "touch";
+    if (this._tiltPad && typeof this._tiltPad.setPointerCapture === "function") {
+      try {
+        this._tiltPad.setPointerCapture(e.pointerId);
+      } catch {
+        // Synthetic or detached pointer
+      }
+    }
+    this._applyTiltFromPointer(e);
+  }
+
+  handleTiltPointerMove(e) {
+    if (this._tiltId === null || !e || e.pointerId !== this._tiltId) return;
+    this._applyTiltFromPointer(e);
+  }
+
+  handleTiltPointerEnd(e) {
+    if (this._tiltId === null) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== this._tiltId) return;
+    this._clearTilt();
   }
 
   // ---- Touch / Pointer handlers ----
@@ -251,6 +378,7 @@ export class InputManager {
     // Second finger on canvas never steals or resets the active drag
     if (this._steerId !== null) return;
     if (this._boostId !== null && e.pointerId === this._boostId) return;
+    if (this._tiltId !== null && e.pointerId === this._tiltId) return;
 
     this._switchSource("touch");
     this._steerId = e.pointerId;
@@ -514,7 +642,14 @@ export class InputManager {
     let steerActive = false;
     let breachHeld = false;
 
-    if (this.activeSource === "touch") {
+    if (this._tiltId !== null) {
+      // Virtual tilt pad takes priority while a finger holds it
+      moveX = this._tiltMoveX;
+      moveY = this._tiltMoveY;
+      drive = this._tiltDrive;
+      steerActive = drive > 0;
+      breachHeld = this._touchBreachHeld;
+    } else if (this.activeSource === "touch") {
       moveX = this._touchMoveX;
       moveY = this._touchMoveY;
       drive = this._touchDrive;

@@ -1,13 +1,14 @@
 // Shark Attack — Game Modes & Ocean Hunt Stage Progression (WO-SA-BUILD-1B)
-// 3 modes: 60s TIMED, ENDLESS, OCEAN HUNT.
+// 3 modes: FREE PLAY (untimed, id "timed" kept for save compatibility), ENDLESS, OCEAN HUNT.
+// WO-SA-B64-V1A (t2850u): NO mode has a countdown timer that ends a run — every timeLimitS is null.
 
 export const MODES = Object.freeze({
   timed: Object.freeze({
     id: "timed",
-    label: "60s TIMED",
-    shortLabel: "60s TIMED",
-    tagline: "Eat the most in 60 seconds",
-    timeLimitS: 60,
+    label: "FREE PLAY",
+    shortLabel: "FREE PLAY",
+    tagline: "Eat, grow and explore with no time limit",
+    timeLimitS: null,
     incomeMult: 1.06,
     hasStages: false,
   }),

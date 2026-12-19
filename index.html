@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="build" content="64">
+  <meta name="build" content="64.1">
   <title>Shark Attack</title>
   <link rel="stylesheet" href="slimesplash/splash.css?v=1">
   <link rel="stylesheet" href="app.css?v=64">
@@ -42,10 +42,11 @@
       </div>
       <div id="titleStatusMsg" class="title-status" aria-live="polite"></div>
       <div class="title-credits">Designed and created by SlimeTrail Productions</div>
+      <div id="titleBuildLabel" class="title-build">Build 64 · Version 1</div>
     </div>
   </section>
 
-  <!-- Pick Screen (60s TIMED / ENDLESS / OCEAN HUNT + flex .pickcard + scrollable #pickList + pinned 48px Back footer) -->
+  <!-- Pick Screen (ENDLESS / OCEAN HUNT, timed mode removed in V1 + flex .pickcard + scrollable #pickList + pinned 48px Back footer) -->
   <section id="pickUi" class="ui hide" aria-label="Choose Your Shark">
     <div class="pickcard">
       <header class="pick-header">
@@ -67,8 +68,8 @@
           </div>
         </div>
         <div class="pick-mode-info">
-          <strong id="pickModeLabel">60s TIMED</strong>
-          <small id="pickModeTagline">Eat the most in 60 seconds</small>
+          <strong id="pickModeLabel">OCEAN HUNT</strong>
+          <small id="pickModeTagline">Complete stage hunts to unlock all 20 sharks</small>
         </div>
         <div class="pick-actions">
           <button id="pickBack" type="button" class="btn">Back</button>
@@ -78,88 +79,62 @@
     </div>
   </section>
 
-  <!-- In-Run HUD -->
+  <!-- In-Run HUD (Build 64 · Version 1: minimal HUD, no timer, virtual tilt pad) -->
   <section id="hudUi" class="ui hide" aria-label="Gameplay HUD">
-    <button id="pauseBtn" type="button" aria-label="Pause">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <rect x="5" y="4" width="5" height="16" rx="1.5"></rect>
-        <rect x="14" y="4" width="5" height="16" rx="1.5"></rect>
-      </svg>
-    </button>
-
     <div class="hud-top">
       <div class="hud-top-left">
         <div class="hud-glass hud-score-box">
           <span class="hud-kicker">SCORE</span>
           <span id="hudScoreVal" class="hud-score-val">0</span>
         </div>
+        <button id="pauseBtn" type="button" aria-label="Pause">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="5" y="4" width="5" height="16" rx="1.5"></rect>
+            <rect x="14" y="4" width="5" height="16" rx="1.5"></rect>
+          </svg>
+        </button>
       </div>
 
       <div class="hud-center">
         <div class="hud-glass hud-growth-box">
           <div class="hud-growth-head">
-            <span id="hudLvlLabel">SIZE 1</span>
-            <span id="hudSizeMeta">2.0 m</span>
+            <span id="hudSizeLine"><span id="hudLvlLabel">SIZE 1</span> · <span id="hudSizeMeta">2.0 m</span></span>
           </div>
-          <div class="hud-growth-track">
-            <div id="hudGrowthFill" class="hud-growth-fill" style="width:0%"></div>
-            <div id="hudL17Marker" class="hud-l17-marker" title="Level 17 Predator Gate"></div>
+          <div class="hud-hp-strip">
+            <span class="hud-hp-kicker">HP</span>
+            <span class="mini-track"><span id="hudHpFill" class="mini-fill-hp" style="width:100%"></span></span>
           </div>
-        </div>
-        <div class="hud-glass hud-bars-mini">
-          <div class="mini-gauge">HP <span class="mini-track"><span id="hudHpFill" class="mini-fill-hp" style="width:100%"></span></span></div>
-          <div class="mini-gauge">BOOST <span class="mini-track"><span id="hudBoostFill" class="mini-fill-boost" style="width:100%"></span></span></div>
         </div>
       </div>
 
       <div class="hud-top-right">
-        <div id="hudTimerBox" class="hud-glass hud-timer-box">
-          <div id="hudTimerLabel" class="hud-kicker">TIME</div>
-          <div id="hudTimerVal" class="hud-timer-val">60s</div>
-        </div>
         <div id="hudWarnBadge" class="hud-warn hide">PREDATOR NEAR</div>
       </div>
     </div>
 
-    <!-- Colorblind-Safe 3-Layer Depth Indicator -->
-    <aside class="hud-depth-rail" aria-label="Ocean Depth Layer">
-      <div id="depthCallout" class="hud-glass depth-callout" data-layer="1">
-        <strong id="depthCalloutTitle">L1 · SHALLOWS</strong>
-        <small id="depthCalloutSub">SAFE · 0 PREDATORS</small>
-      </div>
-      <div class="hud-glass depth-stack">
-        <div id="depthL1" class="depth-tile l1 active" title="Layer 1: Sunlit Shallows (Safe)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <circle cx="12" cy="8" r="4"></circle>
-            <path d="M3 16c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2v2c-2 0-2-2-4-2s-2 2-4 2-2-2-4-2-2 2-4 2z"></path>
-          </svg>
-        </div>
-        <div id="depthL2" class="depth-tile l2" title="Layer 2: Mid-Water (Light Risk)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <polygon points="12,3 21,12 12,21 3,12"></polygon>
-          </svg>
-        </div>
-        <div id="depthL3" class="depth-tile l3" title="Layer 3+: Apex Deep (Danger)">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2L2 20h20L12 2zm0 5l5.5 10h-11L12 7zm-1 4v3h2v-3h-2zm0 4v2h2v-2h-2z"></path>
-          </svg>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Bottom Tanker Breach Meter (strictly gated on Tanker Size >= 300 m) -->
+    <!-- Bottom-center: hidden during normal play; tanker bar appears only at Tanker Size (>= 300 m) -->
     <div class="hud-bottom">
+      <div id="hudToast" class="hud-toast hide" role="status" aria-live="polite"></div>
       <div id="hudBreachCue" class="hud-breach-cue hide">Swim down, then surge UP fast for a FULL BREACH!</div>
-      <div id="hudHuntStrip" class="hud-glass hud-hunt-strip hide"></div>
-      <div id="hudTankerBox" class="hud-glass hud-tanker-box locked">
+      <div id="hudHuntStrip" class="hud-glass hud-hunt-strip hide" hidden></div>
+      <div id="hudTankerBox" class="hud-glass hud-tanker-box hide">
         <div class="hud-tanker-head">
           <span>TANKER BREACH</span>
-          <span id="hudTankerStatus" class="hud-tanker-status">LOCKED · 2 / 300m</span>
+          <span id="hudTankerStatus" class="hud-tanker-status">ARMING 0%</span>
         </div>
         <div class="hud-tanker-track">
-          <div id="hudTankerFill" class="hud-tanker-fill" style="width:1%"></div>
+          <div id="hudTankerFill" class="hud-tanker-fill" style="width:0%"></div>
         </div>
       </div>
+    </div>
+
+    <!-- Virtual ("fake") tilt steering controller, bottom-right. DOM contract shared with src/game/input.js -->
+    <div id="tilt-pad" class="tilt-pad" aria-label="Virtual tilt steering controller">
+      <span class="tilt-chev tilt-chev-up" aria-hidden="true"></span>
+      <span class="tilt-chev tilt-chev-down" aria-hidden="true"></span>
+      <span class="tilt-chev tilt-chev-left" aria-hidden="true"></span>
+      <span class="tilt-chev tilt-chev-right" aria-hidden="true"></span>
+      <div id="tilt-knob" class="tilt-knob"></div>
     </div>
   </section>
 
@@ -200,7 +175,7 @@
   <!-- Run-End / Stage-Complete Summary -->
   <section id="overUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="Run Summary">
     <div class="modal-card">
-      <h2 id="overReason">Time's up!</h2>
+      <h2 id="overReason">Run Complete</h2>
       <div class="hud-kicker">FINAL SCORE</div>
       <div id="overScore" class="over-score">0</div>
       <p id="overBest">Best: 0</p>

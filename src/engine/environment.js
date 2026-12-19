@@ -4,8 +4,10 @@
  */
 
 import * as THREE from '../../vendor/three/three.module.min.js';
-import { mergeVertices } from '../../vendor/three/BufferGeometryUtils.js';
 import { getDepthBlend, UNIT_SCALE } from '../config/depth-config.js';
+
+// WO-SA-B64-V1C: locked solid ocean floor Y shared with src/game/simulation.js (-141.0 m).
+export const SEABED_FLOOR_Y = -UNIT_SCALE.depthMPerScreenHeight * 2.35;
 
 const DEFAULT_ZONES = {
   l1WaterTop: '#2FB6DC',
@@ -156,28 +158,112 @@ export function createEnvironment(scene, lights, assetLoader) {
   waterMesh.position.set(0, 0, 0);
   root.add(waterMesh);
 
-  // 3. Seabed sand shelf (Layer 1/2) & deep basalt floor (Layer 3) — 2 draw calls total
-  const seabedGeo = new THREE.PlaneGeometry(1600, 500, 24, 8);
+  // 3. WO-SA-B64-V1C (t2856u): ONE unified solid ocean floor at the locked simulation floor clamp.
+  // The old mid-water sand shelf at -93 m (depthRaw 1.55) and the 28 instanced shelf boulders are gone:
+  // the shark can dive past -93 m, so that shelf and its rocks read as floating geometry.
+  // SEABED_FLOOR_Y = -141.0 m, identical to src/game/simulation.js SEABED_FLOOR_Y (player centre is
+  // clamped to SEABED_FLOOR_Y + max(1.5, radius), so the body stays above the floor).
+  // Floor relief is strictly <= 0 (dips only), so no terrain ever rises above the clamp plane.
+  const seabedGeo = new THREE.PlaneGeometry(1600, 500, 96, 30);
   seabedGeo.rotateX(-Math.PI / 2);
-  // Subtle organic undulation baked into seabed vertices once
   const sbPos = seabedGeo.attributes.position;
+  const sbCol = new Float32Array(sbPos.count * 3);
+  const sbMask = new Float32Array(sbPos.count);
   for (let i = 0; i < sbPos.count; i++) {
     const x = sbPos.getX(i);
     const z = sbPos.getZ(i);
-    sbPos.setY(i, Math.sin(x * 0.03) * 1.8 + Math.cos(z * 0.045) * 1.4);
+    // Rocky outcrop mask: broad patches where the floor turns to cracked rock (0 = sand, 1 = rock)
+    const rockMask = THREE.MathUtils.smoothstep(
+      Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.037 - 0.4) + 0.45 * Math.sin(x * 0.053 - z * 0.029),
+      0.05, 0.55
+    );
+    // Sand ripples/dunes + embedded rock ridges; every term is a dip <= 0 from the clamp plane
+    const ripple = (Math.sin(x * 0.16 + z * 0.05) * 0.5 + 0.5) * 0.35;
+    const dune = (Math.sin(x * 0.03) * 0.5 + 0.5) * 1.6 + (Math.cos(z * 0.045) * 0.5 + 0.5) * 1.2;
+    const ridge = (Math.sin(x * 0.09 + z * 0.07) * 0.5 + 0.5) * 2.6 + (Math.cos(x * 0.17 - z * 0.11) * 0.5 + 0.5) * 1.1;
+    const relief = -((1 - rockMask) * (dune + ripple) + rockMask * ridge);
+    sbPos.setY(i, Math.min(0, relief));
+    sbMask[i] = rockMask;
+    // Vertex tint: warm sand <-> cool rock (multiplies the blended albedo)
+    sbCol[i * 3 + 0] = 1.0 + (0.80 - 1.0) * rockMask;
+    sbCol[i * 3 + 1] = 0.97 + (0.82 - 0.97) * rockMask;
+    sbCol[i * 3 + 2] = 0.90 + (0.86 - 0.90) * rockMask;
   }
+  seabedGeo.setAttribute('color', new THREE.BufferAttribute(sbCol, 3));
+  seabedGeo.setAttribute('aRockMask', new THREE.BufferAttribute(sbMask, 1));
   seabedGeo.computeVertexNormals();
 
   const sandMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#C8BA92'),
+    color: new THREE.Color('#FFFFFF'),
+    vertexColors: true,
     roughness: 0.9,
     metalness: 0.02,
   });
-  const sandFloor = new THREE.Mesh(seabedGeo, sandMat);
-  sandFloor.position.set(0, -UNIT_SCALE.depthMPerScreenHeight * 1.55, -25);
-  root.add(sandFloor);
+  // Rock PBR maps blended into the same floor material (0 extra draw calls). Bound in initFromAssets.
+  const floorUniforms = {
+    uRockMap: { value: null },
+    uRockNormal: { value: null },
+    uHasRockMap: { value: 0 },
+    uHasRockNormal: { value: 0 },
+  };
+  sandMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uRockMap = floorUniforms.uRockMap;
+    shader.uniforms.uRockNormal = floorUniforms.uRockNormal;
+    shader.uniforms.uHasRockMap = floorUniforms.uHasRockMap;
+    shader.uniforms.uHasRockNormal = floorUniforms.uHasRockNormal;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>' + `
 
-  // Additive caustics projection plane slightly above sand shelf (1 draw call)
+        attribute float aRockMask;
+        varying float vSaRockMask;
+        varying vec3 vSaFloorPos;`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>' + `
+
+        vSaRockMask = aRockMask;
+        vSaFloorPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>' + `
+
+        uniform sampler2D uRockMap;
+        uniform sampler2D uRockNormal;
+        uniform float uHasRockMap;
+        uniform float uHasRockNormal;
+        varying float vSaRockMask;
+        varying vec3 vSaFloorPos;`)
+      .replace('#include <map_fragment>', `
+
+        #ifdef USE_MAP
+          vec4 sampledDiffuseColor = texture2D(map, vMapUv);
+          if (uHasRockMap > 0.5) {
+            // World-space top-down projection of seabed_rock_albedo (~9 m per tile)
+            vec4 rockCol = texture2D(uRockMap, vSaFloorPos.xz * 0.11);
+            sampledDiffuseColor = mix(sampledDiffuseColor, rockCol, vSaRockMask);
+          }
+          diffuseColor *= sampledDiffuseColor;
+        #endif`)
+      .replace('#include <normal_fragment_maps>', `
+
+        #ifdef USE_NORMALMAP_TANGENTSPACE
+          vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0;
+          mapN.xy *= normalScale;
+          if (uHasRockNormal > 0.5) {
+            vec3 rockN = texture2D(uRockNormal, vSaFloorPos.xz * 0.11).xyz * 2.0 - 1.0;
+            rockN.xy *= 0.9;
+            mapN = normalize(mix(mapN, rockN, vSaRockMask));
+          }
+          normal = normalize(tbn * mapN);
+        #endif`);
+  };
+  sandMat.customProgramCacheKey = () => 'sa_unified_seabed_sand_rock_v1';
+
+  const seabedFloor = new THREE.Mesh(seabedGeo, sandMat);
+  seabedFloor.name = 'SA_UnifiedSeabed';
+  seabedFloor.position.set(0, SEABED_FLOOR_Y, -25);
+  root.add(seabedFloor);
+
+  // Additive caustics projection lying on the unified floor (1 draw call). Relief only dips below
+  // SEABED_FLOOR_Y, so +0.12 m keeps the shimmer just above the highest floor point and far below
+  // the player clamp (SEABED_FLOOR_Y + 1.5 m).
   const causticsGeo = new THREE.PlaneGeometry(1200, 380, 1, 1);
   causticsGeo.rotateX(-Math.PI / 2);
   const causticsMat = new THREE.MeshBasicMaterial({
@@ -188,83 +274,14 @@ export function createEnvironment(scene, lights, assetLoader) {
     depthWrite: false,
   });
   const causticsMesh = new THREE.Mesh(causticsGeo, causticsMat);
-  causticsMesh.position.set(0, -UNIT_SCALE.depthMPerScreenHeight * 1.52, -25);
+  causticsMesh.position.set(0, SEABED_FLOOR_Y + 0.12, -25);
   root.add(causticsMesh);
 
-  // 4. Instanced rock formations + deep hydrothermal vents (2 draw calls total)
-  const ROCK_COUNT = 28;
-  // WO-SA-FIX-2: smooth-shaded rounded boulders (welded vertices -> averaged normals, flatShading false)
-  // instead of the faceted Dodecahedron; near-white tint lets seabed_rock_albedo read at its true colour.
-  const rockGeo = mergeVertices(new THREE.IcosahedronGeometry(3.2, 3));
-  rockGeo.computeVertexNormals();
-  const rockMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#E6E2DA'),
-    flatShading: false,
-    roughness: 0.88,
-    metalness: 0.06,
-  });
-  // WO-SA-FIX-2: world-space triplanar projection of seabed_rock_albedo. The sphere UVs pinch at the
-  // poles and stretch the cracked-rock texture into horizontal bands; triplanar keeps it as rock.
-  rockMat.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>' + `
-        varying vec3 vSaRockPos;
-        varying vec3 vSaRockNrm;`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>' + `
-        {
-          vec4 rp = vec4(transformed, 1.0);
-          vec3 rn = objectNormal;
-          #ifdef USE_INSTANCING
-            rp = instanceMatrix * rp;
-            rn = mat3(instanceMatrix) * rn;
-          #endif
-          vSaRockPos = (modelMatrix * rp).xyz;
-          vSaRockNrm = normalize(mat3(modelMatrix) * rn);
-        }`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>' + `
-        varying vec3 vSaRockPos;
-        varying vec3 vSaRockNrm;`)
-      .replace('#include <map_fragment>', `
-        #ifdef USE_MAP
-          vec3 saBw = pow(abs(normalize(vSaRockNrm)), vec3(4.0));
-          saBw /= max(1e-4, saBw.x + saBw.y + saBw.z);
-          float saSc = 0.11; // ~9 m per texture tile
-          vec4 saCx = texture2D(map, vSaRockPos.zy * saSc);
-          vec4 saCy = texture2D(map, vSaRockPos.xz * saSc);
-          vec4 saCz = texture2D(map, vSaRockPos.xy * saSc);
-          vec4 sampledDiffuseColor = saCx * saBw.x + saCy * saBw.y + saCz * saBw.z;
-          diffuseColor *= sampledDiffuseColor;
-        #endif`);
-  };
-  rockMat.customProgramCacheKey = () => 'sa_rock_triplanar_v1';
-  const rockInst = new THREE.InstancedMesh(rockGeo, rockMat, ROCK_COUNT);
-  rockInst.frustumCulled = false;
-  const SEABED_Y = -UNIT_SCALE.depthMPerScreenHeight * 1.55; // sand shelf centre Y (-93 m)
-  for (let i = 0; i < ROCK_COUNT; i++) {
-    const rx = ((i * 53.7) % 260) - 130;
-    // Background only: every boulder sits behind the gameplay plane (z <= -12), never mid-water foreground
-    const rz = -12 - ((i * 7.1) % 34);
-    // Boulder-sized (radius ~2-6 m), not hill-sized: reads as a rocky reef on the shelf
-    const sx = 0.7 + (i % 5) * 0.28;
-    const sy = 0.55 + (i % 4) * 0.18; // squat boulders resting on the shelf
-    const sz = 0.7 + (i % 3) * 0.25;
-    // Anchored ON the seabed: follow the baked shelf undulation, sink slightly so the base is buried
-    const floorY = SEABED_Y + Math.sin(rx * 0.03) * 1.8 + Math.cos(rz * 0.045) * 1.4;
-    const ry = floorY + 3.2 * sy * 0.45;
-    _pos.set(rx, ry, rz);
-    _euler.set((i % 7) * 0.2, (i % 11) * 0.5, 0);
-    _quat.setFromEuler(_euler);
-    _scl.set(sx, sy, sz);
-    _mat4.compose(_pos, _quat, _scl);
-    rockInst.setMatrixAt(i, _mat4);
-  }
-  rockInst.instanceMatrix.needsUpdate = true;
-  root.add(rockInst);
-
-  // Hydrothermal vents in Layer 3 (depthRaw >= 2.8 => Y <= -168 m) — 1 draw call
+  // 4. Hydrothermal vents standing ON the unified seabed in the -Z background (1 draw call).
+  // Base of each vent is embedded 0.4 m into the floor at SEABED_FLOOR_Y; nothing floats mid-water.
   const VENT_COUNT = 10;
-  const ventGeo = new THREE.CylinderGeometry(0.9, 2.6, 8.5, 7, 1, false);
+  const VENT_H = 8.5;
+  const ventGeo = new THREE.CylinderGeometry(0.9, 2.6, VENT_H, 7, 1, false);
   const ventMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color('#1B2432'),
     emissive: new THREE.Color('#3B2A1E'),
@@ -276,16 +293,170 @@ export function createEnvironment(scene, lights, assetLoader) {
   ventInst.frustumCulled = false;
   for (let i = 0; i < VENT_COUNT; i++) {
     const vx = ((i * 37.3) % 220) - 110;
-    const vy = -176 - (i % 4) * 18;
     const vz = -16 - (i % 5) * 5;
+    const sy = 1 + (i % 2) * 0.45;
+    const vy = SEABED_FLOOR_Y - 0.4 + (VENT_H * sy) * 0.5;
     _pos.set(vx, vy, vz);
     _quat.identity();
-    _scl.set(1 + (i % 3) * 0.35, 1 + (i % 2) * 0.45, 1 + (i % 3) * 0.35);
+    _scl.set(1 + (i % 3) * 0.35, sy, 1 + (i % 3) * 0.35);
     _mat4.compose(_pos, _quat, _scl);
     ventInst.setMatrixAt(i, _mat4);
   }
   ventInst.instanceMatrix.needsUpdate = true;
   root.add(ventInst);
+
+
+  // 4b. WO-SA-B64-V1C-3 (t2866u): multi-layer underwater parallax backdrop BEHIND z = 0.
+  // Two distant reef / seamount ridge silhouettes (z = -35 at 0.35x, z = -70 at 0.15x camera X),
+  // built as vertical curtains whose BASE vertices sit exactly on SEABED_FLOOR_Y and whose peaks rise
+  // from the floor — anchored to the bottom, never floating rocks. Atmospheric haze comes from scene fog.
+  // 1 InstancedMesh = 1 draw call for both ridges.
+  const RIDGE_LAYERS = [
+    { z: -35, parallax: 0.35, hMin: 62, hMax: 112 },
+    { z: -70, parallax: 0.15, hMin: 84, hMax: 132 },
+  ];
+  const RIDGE_HALF_W = 900;
+  const RIDGE_SEG = 180;
+  const ridgeGeo = (() => {
+    const verts = [];
+    const cols = [];
+    const idx = [];
+    for (let i = 0; i <= RIDGE_SEG; i++) {
+      const x = -RIDGE_HALF_W + (2 * RIDGE_HALF_W * i) / RIDGE_SEG;
+      // Layered sine profile -> seamount / reef ridge skyline (normalised 0..1)
+      const h = 0.5 + 0.28 * Math.sin(x * 0.017 + 0.6) + 0.14 * Math.sin(x * 0.041 - 1.2) + 0.08 * Math.sin(x * 0.093 + 2.0);
+      verts.push(x, 0, 0, h);          // bottom vertex (on floor), h stored in z slot temporarily
+      verts.push(x, 1, 0, h);          // top vertex placeholder (scaled per instance by y)
+      cols.push(0, 1);                 // bottom darker -> top lighter (haze gradient)
+    }
+    for (let i = 0; i < RIDGE_SEG; i++) {
+      const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
+      idx.push(a, c, b, b, c, d);
+    }
+    // bake heights: y = h for top vertices (per-layer amplitude applied by instance scale.y)
+    const pos = new Float32Array((RIDGE_SEG + 1) * 2 * 3);
+    const hArr = new Float32Array((RIDGE_SEG + 1) * 2);
+    for (let i = 0; i <= RIDGE_SEG; i++) {
+      const h = verts[i * 8 + 3];
+      pos[i * 6 + 0] = verts[i * 8 + 0]; pos[i * 6 + 1] = -0.6; pos[i * 6 + 2] = 0; // base slightly embedded
+      pos[i * 6 + 3] = verts[i * 8 + 4]; pos[i * 6 + 4] = 0.55 + 0.45 * Math.max(0, Math.min(1, h)); // ridge skyline, never down to floor pos[i * 6 + 5] = 0;
+      hArr[i * 2] = 0; hArr[i * 2 + 1] = 1;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aTop', new THREE.BufferAttribute(hArr, 1));
+    g.setIndex(idx);
+    return g;
+  })();
+  const ridgeUniforms = { uTint: { value: new THREE.Color('#2E6E96') } };
+  const ridgeMat = new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, ridgeUniforms]),
+    vertexShader: `
+
+      attribute float aTop;
+      varying float vTop;
+      #include <fog_pars_vertex>
+      void main() {
+        vTop = aTop;
+        vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `
+
+      uniform vec3 uTint;
+      uniform float uRidgeAlpha;
+      varying float vTop;
+      #include <fog_pars_fragment>
+      void main() {
+        vec3 col = uTint * mix(0.62, 1.12, vTop);
+        gl_FragColor = vec4(col, uRidgeAlpha * mix(1.0, 0.82, vTop));
+        #include <fog_fragment>
+      }`,
+    transparent: true,
+    depthWrite: false,
+    fog: true,
+    side: THREE.DoubleSide,
+  });
+  ridgeMat.uniforms.uRidgeAlpha = { value: 1.0 };
+  // Per-instance alpha/tint via instanceColor is not available for alpha; use two draws? Keep 1 draw:
+  // both ridges share alpha ~0.7; distant ridge gets lighter tint baked into geometry colour attribute.
+  {
+    const tintArr = new Float32Array((RIDGE_SEG + 1) * 2 * 3);
+    for (let i = 0; i < tintArr.length; i++) tintArr[i] = 1;
+    ridgeGeo.setAttribute('color', new THREE.BufferAttribute(tintArr, 3));
+  }
+  const ridgeInst = new THREE.InstancedMesh(ridgeGeo, ridgeMat, RIDGE_LAYERS.length);
+  ridgeInst.frustumCulled = false;
+  ridgeInst.name = 'SA_ParallaxRidges';
+  ridgeInst.renderOrder = -5;
+  root.add(ridgeInst);
+
+  // 4c. Distant parallax decorative fish schools behind the shark, z in [-45, -18].
+  // 1 InstancedMesh = 1 extra draw call. Purely visual; zero per-frame allocations.
+  const BG_FISH_COUNT = 42;
+  const bgFishGeo = (() => {
+    // Flat low-poly fish silhouette in XY (nose +X): body diamond + tail
+    const v = [
+      0.50, 0.00, 0.0,   0.18, 0.15, 0.0,  -0.22, 0.10, 0.0,
+      0.50, 0.00, 0.0,  -0.22, 0.10, 0.0,  -0.30, 0.00, 0.0,
+      0.50, 0.00, 0.0,  -0.30, 0.00, 0.0,  -0.22, -0.10, 0.0,
+      0.50, 0.00, 0.0,  -0.22, -0.10, 0.0,  0.18, -0.15, 0.0,
+      -0.28, 0.00, 0.0, -0.50, 0.17, 0.0,  -0.42, 0.00, 0.0,
+      -0.28, 0.00, 0.0, -0.42, 0.00, 0.0,  -0.50, -0.17, 0.0,
+    ];
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    g.computeVertexNormals();
+    return g;
+  })();
+  const bgFishMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color('#FFFFFF'),
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+    fog: true,
+    side: THREE.DoubleSide,
+  });
+  const bgFish = new THREE.InstancedMesh(bgFishGeo, bgFishMat, BG_FISH_COUNT);
+  bgFish.frustumCulled = false;
+  bgFish.name = 'SA_ParallaxBgFish';
+  bgFish.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(BG_FISH_COUNT * 3), 3);
+  // Per-fish constants (typed arrays, allocated once)
+  const bgFx = new Float32Array(BG_FISH_COUNT);
+  const bgFy = new Float32Array(BG_FISH_COUNT);
+  const bgFz = new Float32Array(BG_FISH_COUNT);
+  const bgFvx = new Float32Array(BG_FISH_COUNT);
+  const bgFsize = new Float32Array(BG_FISH_COUNT);
+  const bgFphase = new Float32Array(BG_FISH_COUNT);
+  const bgFpar = new Float32Array(BG_FISH_COUNT);
+  const SCHOOLS = 6;
+  const bgSchoolY = new Float32Array(SCHOOLS);   // relative to camera Y (fraction of span)
+  const bgSchoolZ = new Float32Array(SCHOOLS);
+  for (let sIdx = 0; sIdx < SCHOOLS; sIdx++) {
+    bgSchoolY[sIdx] = -0.32 + ((sIdx * 0.37) % 0.64);
+    bgSchoolZ[sIdx] = -18 - ((sIdx * 5.3) % 27);
+  }
+  const _bgTintA = new THREE.Color('#1E4F78');
+  const _bgTintB = new THREE.Color('#3E7CA8');
+  const _bgCol = new THREE.Color();
+  for (let i = 0; i < BG_FISH_COUNT; i++) {
+    const sIdx = i % SCHOOLS;
+    bgFx[i] = (((i * 7.31) % 1) - 0.5) * 2 * 9 + (sIdx - SCHOOLS / 2) * 14;
+    bgFy[i] = (((i * 3.77) % 1) - 0.5) * 3.2;
+    bgFz[i] = bgSchoolZ[sIdx] + (((i * 1.91) % 1) - 0.5) * 3.0;
+    const dir = sIdx % 2 === 0 ? 1 : -1;
+    bgFvx[i] = dir * (1.1 + ((i * 0.53) % 0.8));
+    bgFsize[i] = 0.9 + ((i * 0.29) % 0.7);
+    bgFphase[i] = (i * 1.37) % 6.283;
+    // deeper fish scroll slower (parallax 0.55 near -18 -> 0.25 near -45)
+    bgFpar[i] = 0.55 - 0.30 * ((-bgFz[i] - 18) / 27);
+    const depthT = (-bgFz[i] - 18) / 27;
+    _bgCol.copy(_bgTintA).lerp(_bgTintB, depthT);
+    bgFish.setColorAt(i, _bgCol);
+  }
+  bgFish.instanceColor.needsUpdate = true;
+  root.add(bgFish);
 
   // 5. Volumetric-look god-ray beams (InstancedMesh of 6 beams = 1 draw call, strictly below Y = 0)
   const MAX_RAYS = 6;
@@ -335,10 +506,13 @@ export function createEnvironment(scene, lights, assetLoader) {
   const AMB_COUNT = 80;
   const ambPositions = new Float32Array(AMB_COUNT * 3);
   const ambVel = new Float32Array(AMB_COUNT * 3);
+  // WO-SA-B64-V1C-3: first half = foreground bubbles z in [+2.5, +6] (in front of the shark),
+  // second half = background bubbles z in [-18, -3] (behind the shark). Same round 32x32 sprite.
+  const AMB_FORE_COUNT = AMB_COUNT >> 1;
   for (let i = 0; i < AMB_COUNT; i++) {
     ambPositions[i * 3 + 0] = (Math.random() - 0.5) * 70;
     ambPositions[i * 3 + 1] = -Math.random() * 55;
-    ambPositions[i * 3 + 2] = (Math.random() - 0.5) * 28 - 4;
+    ambPositions[i * 3 + 2] = i < AMB_FORE_COUNT ? 2.5 + Math.random() * 3.5 : -18 + Math.random() * 15;
     ambVel[i * 3 + 0] = (Math.random() - 0.5) * 0.4;
     ambVel[i * 3 + 1] = 0.4 + Math.random() * 1.1;
     ambVel[i * 3 + 2] = 0;
@@ -387,6 +561,11 @@ export function createEnvironment(scene, lights, assetLoader) {
   const ambAttr = new THREE.BufferAttribute(ambPositions, 3);
   ambAttr.setUsage(THREE.DynamicDrawUsage);
   ambGeo.setAttribute('position', ambAttr);
+  {
+    const sizes = new Float32Array(AMB_COUNT);
+    for (let i = 0; i < AMB_COUNT; i++) sizes[i] = i < AMB_FORE_COUNT ? 1.45 : 0.85;
+    ambGeo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+  }
   const ambMat = new THREE.PointsMaterial({
     color: new THREE.Color('#D4F2FF'),
     map: bubbleTex,
@@ -397,6 +576,14 @@ export function createEnvironment(scene, lights, assetLoader) {
     alphaTest: 0.01,
     sizeAttenuation: true,
   });
+  // Per-particle size (foreground bubbles larger, background smaller) — still round sprite, 1 draw call
+  ambMat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>' + `
+      attribute float aSize;`)
+      .replace('gl_PointSize = size;', 'gl_PointSize = size * aSize;');
+  };
+  ambMat.customProgramCacheKey = () => 'sa_ambient_bubbles_asize_v1';
   const ambPoints = new THREE.Points(ambGeo, ambMat);
   ambPoints.frustumCulled = false;
   root.add(ambPoints);
@@ -522,15 +709,12 @@ export function createEnvironment(scene, lights, assetLoader) {
       sandMat.needsUpdate = true;
     }
     if (tex.seabed_rock_albedo) {
-      tex.seabed_rock_albedo.repeat.set(2, 2);
-      rockMat.map = tex.seabed_rock_albedo;
-      rockMat.needsUpdate = true;
+      floorUniforms.uRockMap.value = tex.seabed_rock_albedo;
+      floorUniforms.uHasRockMap.value = 1;
     }
     if (tex.seabed_rock_normal) {
-      tex.seabed_rock_normal.repeat.set(2, 2);
-      rockMat.normalMap = tex.seabed_rock_normal;
-      rockMat.normalScale.set(0.9, 0.9);
-      rockMat.needsUpdate = true;
+      floorUniforms.uRockNormal.value = tex.seabed_rock_normal;
+      floorUniforms.uHasRockNormal.value = 1;
     }
     if (tex.caustics_tile) {
       tex.caustics_tile.repeat.set(28, 10);
@@ -681,7 +865,7 @@ export function createEnvironment(scene, lights, assetLoader) {
       waterMat.normalMap.offset.set(time * 0.035, time * 0.02);
     }
 
-    sandFloor.position.x = camX;
+    seabedFloor.position.x = camX;
     causticsMesh.position.x = camX;
     const causticStrength = qualityCaustics && !titleMode ? (0.48 * blend.l1 + 0.16 * blend.l2) : 0;
     causticsMesh.visible = causticStrength > 0.02;
@@ -705,7 +889,8 @@ export function createEnvironment(scene, lights, assetLoader) {
           ? (i < activeRays / 2 ? -12 - i * 4.2 : 12 + (i - activeRays / 2) * 4.2)
           : ((i - (activeRays - 1) * 0.5) * (verticalSpanM * 0.38));
         const sway = Math.sin(time * 0.65 + i * 1.3) * 1.4;
-        _pos.set(camX + spread + sway, -0.2, -14 - (i % 3) * 4);
+        // WO-SA-B64-V1C-3: deep caustic sunbeams sit behind z = 0 at parallax depth (-16..-30)
+        _pos.set(camX + spread + sway, -0.2, -16 - (i % 3) * 7);
         _euler.set(0, 0, -0.14 + Math.sin(time * 0.4 + i) * 0.03);
         _quat.setFromEuler(_euler);
         const sScale = Math.max(1.0, verticalSpanM / 18);
@@ -714,6 +899,66 @@ export function createEnvironment(scene, lights, assetLoader) {
         rayInst.setMatrixAt(i, _mat4);
       }
       rayInst.instanceMatrix.needsUpdate = true;
+    }
+
+    // WO-SA-B64-V1C-3: parallax ridges anchored on SEABED_FLOOR_Y, scrolling at 0.35x / 0.15x camera X
+    {
+      const ridgeVisible = !titleMode;
+      ridgeInst.visible = ridgeVisible;
+      if (ridgeVisible) {
+        for (let li = 0; li < RIDGE_LAYERS.length; li++) {
+          const L = RIDGE_LAYERS[li];
+          // Position so the ridge slides at 'parallax' speed relative to the camera; wrap within its wide span
+          const span = RIDGE_HALF_W;
+          let rx = camX * (1 - L.parallax);
+          rx = rx - Math.round(rx / span) * span * 0 + 0;
+          _pos.set(camX - (camX * L.parallax - Math.round((camX * L.parallax) / (span * 1.0)) * span * 1.0) * 0 + (rx - camX) * 0 + 0, SEABED_FLOOR_Y, L.z);
+          // Simpler exact form: world x = camX - camX * parallax (wrapped to keep curtain centred on camera)
+          let off = -(camX * L.parallax);
+          off = off - Math.round(off / (span * 0.5)) * (span * 0.5);
+          _pos.set(camX + off, SEABED_FLOOR_Y, L.z);
+          _quat.identity();
+          _scl.set(1, L.hMax, 1); // peaks reach SEABED_FLOOR_Y + hMax (near -29 m, far -9 m)
+          _mat4.compose(_pos, _quat, _scl);
+          ridgeInst.setMatrixAt(li, _mat4);
+        }
+        ridgeInst.instanceMatrix.needsUpdate = true;
+      }
+    }
+
+    // WO-SA-B64-V1C-3: distant background fish schools (gentle swimming, tail sway via z-scale wobble)
+    {
+      bgFish.visible = !titleMode;
+      if (!titleMode) {
+        const fSpanX = Math.max(60, verticalSpanM * 3.2);
+        const fSpanY = Math.max(26, verticalSpanM * 1.4);
+        for (let i = 0; i < BG_FISH_COUNT; i++) {
+          bgFx[i] += bgFvx[i] * safeDt;
+          const half = fSpanX * 0.5;
+          if (bgFx[i] > half) bgFx[i] -= fSpanX;
+          if (bgFx[i] < -half) bgFx[i] += fSpanX;
+          const sIdx = i % SCHOOLS;
+          let fy = camY + bgSchoolY[sIdx] * fSpanY * 0.8 + bgFy[i] + Math.sin(time * 0.7 + bgFphase[i]) * 0.35;
+          if (fy > -1.0) fy = -1.0;
+          if (fy < SEABED_FLOOR_Y + 2.0) fy = SEABED_FLOOR_Y + 2.0;
+          // parallax: school x relative to camera scaled by depth factor
+          let wx = bgFx[i] + camX * (1 - bgFpar[i]);
+          // keep wrapped around camera
+          let rel = wx - camX;
+          if (rel > half) { bgFx[i] -= fSpanX; wx -= fSpanX; }
+          if (rel < -half) { bgFx[i] += fSpanX; wx += fSpanX; }
+          const dir = bgFvx[i] >= 0 ? 1 : -1;
+          const sway = Math.sin(time * 6.0 + bgFphase[i]) * 0.18;
+          _pos.set(wx, fy, bgFz[i]);
+          _euler.set(0, dir > 0 ? 0 : Math.PI, sway * dir, 'YXZ');
+          _quat.setFromEuler(_euler);
+          const depthScale = 1.0 + (-bgFz[i] - 18) * 0.025;
+          _scl.set(bgFsize[i] * depthScale, bgFsize[i] * depthScale, 1);
+          _mat4.compose(_pos, _quat, _scl);
+          bgFish.setMatrixAt(i, _mat4);
+        }
+        bgFish.instanceMatrix.needsUpdate = true;
+      }
     }
 
     // Update ambient bubbles/marine snow around camera (zero GC)
@@ -762,10 +1007,14 @@ export function createEnvironment(scene, lights, assetLoader) {
     sandMat.dispose();
     causticsGeo.dispose();
     causticsMat.dispose();
-    rockGeo.dispose();
-    rockMat.dispose();
     ventGeo.dispose();
     ventMat.dispose();
+    ridgeGeo.dispose();
+    ridgeMat.dispose();
+    bgFishGeo.dispose();
+    bgFishMat.dispose();
+    bgFish.dispose();
+    ridgeInst.dispose();
     rayGeo.dispose();
     rayMat.dispose();
     ambGeo.dispose();

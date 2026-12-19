@@ -1,4 +1,5 @@
 // Shark Attack — Pause, 3-Run Adaptive Onboarding, Run-End & Credits Overlays (WO-SA-BUILD-1B)
+// Build 64 · Version 1: no timed-mode buttons or countdown/timer readouts (callers may still pass mode/time fields; ignored).
 
 export function getOnboardingLines(activeSource = "touch") {
   const steerLine =
@@ -105,8 +106,10 @@ export class OverlaysView {
     if (this._onboardEl) this._onboardEl.classList.add("hide");
   }
 
-  showRunEnd({ reason, score, bestScore, isNewBest, hudSize, lengthM, eaten, tankers, newlyUnlocked = [] }) {
-    if (this._overReason) this._overReason.textContent = reason || "Run Complete";
+  showRunEnd({ reason, score, bestScore, isNewBest, hudSize, lengthM, eaten, tankers, newlyUnlocked = [] } = {}) {
+    // Version 1: timed mode is removed, so a timed-out reason never shows a timer readout.
+    const safeReason = reason && /time/i.test(String(reason)) ? "Run Complete" : reason;
+    if (this._overReason) this._overReason.textContent = safeReason || "Run Complete";
     if (this._overScore) this._overScore.textContent = Number(score || 0).toLocaleString();
     if (this._overBest) {
       this._overBest.textContent = isNewBest

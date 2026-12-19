@@ -2,7 +2,7 @@
 // Replaces the Build 63 worker (version.json + "check"/"status"/"apply" messages, which the 3D src/main.js never sends).
 // Update protocol = exactly what src/main.js uses: the new worker installs and WAITS; the title-screen Update button
 // posts {type:"SKIP_WAITING"} to registration.waiting, then calls location.reload(). Only then does the new worker activate.
-const CACHE = "shark-attack-v64-3d";
+const CACHE = "shark-attack-v64-1-3d";
 // Old Shark Attack caches on this origin: Build 63 "sharkattack-v*" (+ "sharkattack-vmeta") and any earlier "shark-attack-*".
 const OWN_CACHE = /^(sharkattack-|shark-attack-)/;
 

@@ -59,10 +59,80 @@ const _scl = new THREE.Vector3();
 const _euler = new THREE.Euler();
 
 /**
- * Inject GPU vertex-shader swim-tail undulation + jaw chomp into a MeshStandardMaterial.
- * Expects mesh nose along +X and tail along -X, length normalized around ~lenM.
+ * WO-SA-B64-V1C / V1C-2: GPU vertex-shader swim deformation + jaw chomp (onBeforeCompile, PBR kept).
+ * Model space: nose +X, tail -X, lateral Z, vertical Y; length normalized around [-halfLen, +halfLen].
+ *
+ * Swim modes (each gets its own material.customProgramCacheKey, + '_inst' for InstancedMesh):
+ *   tail_s_curve   - head-anchored travelling S-curve lateral wave, amplitude grows head -> tail
+ *   flipper_flap   - vertical flipper flap growing along the lateral span abs(z)
+ *   tentacle_pulse - mantle radial pulse + trailing tentacle wave toward -X
+ * Instanced pools add a per-instance phase from gl_InstanceID so schools never swim in lockstep.
  */
+export const SWIM_MODES = Object.freeze({
+  TAIL_S_CURVE: 'tail_s_curve',
+  FLIPPER_FLAP: 'flipper_flap',
+  TENTACLE_PULSE: 'tentacle_pulse',
+});
+
+// Creature kind / pool -> swim mode (ready hooks for future ichthyosaur / mosasaur / plesiosaur / octopus GLBs)
+export const SWIM_MODE_BY_KIND = Object.freeze({
+  player_shark: 'tail_s_curve',
+  enemy_shark: 'tail_s_curve',
+  prey_school_fish: 'tail_s_curve',
+  prey_tuna: 'tail_s_curve',
+  predator_anglerfish: 'tail_s_curve',
+  predator_orca: 'tail_s_curve',
+  ichthyosaur: 'tail_s_curve',
+  mosasaur: 'tail_s_curve',
+  plankton: 'tail_s_curve',
+  prey_turtle: 'flipper_flap',
+  plesiosaur: 'flipper_flap',
+  deep_critter: 'tentacle_pulse',
+  octopus: 'tentacle_pulse',
+});
+
+const INST_PHASE_GLSL = `
+#ifdef USE_INSTANCING
+        saInstPhase = fract(sin(float(gl_InstanceID) * 12.9898 + 78.233) * 43758.5453) * 6.2831853;
+        #endif`
+
+const SWIM_GLSL = {
+  tail_s_curve: `
+
+        float bodyT = clamp((uHalfLen - transformed.x) / max(0.01, uHalfLen * 2.0), 0.0, 1.0);
+        float wavePhase = uSwimTime * uSwimSpeed - bodyT * 4.4 + saInstPhase;
+        // Tail-heavy envelope: steady head with a subtle counter-yaw, sinuous mid-body and caudal whip
+        float lateral = sin(wavePhase) * (uSwimAmp * uHalfLen) * (0.04 + 0.96 * pow(bodyT, 1.65));
+        lateral -= sin(uSwimTime * uSwimSpeed + saInstPhase) * (uSwimAmp * uHalfLen) * 0.06 * (1.0 - smoothstep(0.0, 0.35, bodyT));
+        transformed.z += lateral;`,
+  flipper_flap: `
+
+        float spanT = clamp(abs(transformed.z) / max(0.01, uHalfLen * 1.26), 0.0, 1.0);
+        float flapPhase = uSwimTime * uSwimSpeed + saInstPhase;
+        // Turtle flippers droop outward; flap grows from the shell edge to the flipper tips (both sides together)
+        float flapMask = smoothstep(0.30, 1.0, spanT);
+        transformed.y += sin(flapPhase) * (uSwimAmp * uHalfLen) * 1.6 * flapMask * flapMask;
+        // Gentle body bob in counter-phase keeps the stroke readable
+        transformed.y -= sin(flapPhase) * (uSwimAmp * uHalfLen) * 0.25 * (1.0 - flapMask);`,
+  tentacle_pulse: `
+
+        float bodyT = clamp((uHalfLen - transformed.x) / max(0.01, uHalfLen * 2.0), 0.0, 1.0);
+        float pulsePhase = uSwimTime * uSwimSpeed + saInstPhase;
+        float pulse = sin(pulsePhase);
+        // Mantle contraction/expansion (radial in Y/Z), strongest on the leading half
+        float mantle = 1.0 - smoothstep(0.15, 0.7, bodyT);
+        transformed.y += transformed.y * pulse * uSwimAmp * 1.4 * mantle;
+        transformed.z += transformed.z * pulse * uSwimAmp * 1.4 * mantle;
+        // Trailing tentacle wave toward -X
+        float trail = pow(bodyT, 1.5);
+        transformed.y += sin(pulsePhase * 1.15 - bodyT * 5.0) * (uSwimAmp * uHalfLen) * 0.9 * trail;
+        transformed.z += cos(pulsePhase * 1.15 - bodyT * 5.0) * (uSwimAmp * uHalfLen) * 0.5 * trail;
+        // Jet pulse pushes the mantle forward slightly
+        transformed.x += pulse * (uSwimAmp * uHalfLen) * 0.2 * mantle;`,
+};
+
 function attachSwimShader(material, lenM = 4.5, opts = {}) {
+  const mode = SWIM_GLSL[opts.mode] ? opts.mode : SWIM_MODES.TAIL_S_CURVE;
   const uniforms = {
     uSwimTime: { value: 0 },
     uSwimSpeed: { value: opts.swimSpeed ?? 5.5 },
@@ -70,6 +140,7 @@ function attachSwimShader(material, lenM = 4.5, opts = {}) {
     uChomp: { value: 0 },
     uHalfLen: { value: Math.max(0.15, lenM * 0.5) },
   };
+  uniforms.mode = mode;
 
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uSwimTime = uniforms.uSwimTime;
@@ -91,10 +162,8 @@ function attachSwimShader(material, lenM = 4.5, opts = {}) {
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+        float saInstPhase = 0.0;` + INST_PHASE_GLSL + SWIM_GLSL[mode] + `
         float nx = clamp(transformed.x / max(uHalfLen, 0.01), -1.0, 1.0);
-        float tailMask = smoothstep(0.35, -1.0, nx);
-        float wave = sin(uSwimTime * uSwimSpeed - nx * 4.2) * (uSwimAmp * uHalfLen) * tailMask * tailMask;
-        transformed.z += wave;
         if (uChomp > 0.001 && nx > 0.35) {
           float jawMask = smoothstep(0.35, 0.92, nx);
           float openAmt = uChomp * uHalfLen * 0.22 * jawMask;
@@ -106,15 +175,50 @@ function attachSwimShader(material, lenM = 4.5, opts = {}) {
         }`
       );
   };
-  material.customProgramCacheKey = () => `sa_swim_${opts.instanced ? 'inst' : 'single'}`;
+  material.customProgramCacheKey = () => `sa_swim_${mode}_${opts.instanced ? 'inst' : 'single'}`;
+  material.userData.saSwimMode = mode;
   material.needsUpdate = true;
   return uniforms;
+}
+
+function attachSwimToGroup(group, lenM, opts = {}) {
+  const list = [];
+  group.traverse((obj) => {
+    if (!obj.isMesh || !obj.material) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const m of mats) {
+      if (m && m.isMeshStandardMaterial) list.push(attachSwimShader(m, lenM, opts));
+    }
+  });
+  return list;
+}
+
+// Shortest signed angle difference in (-PI, PI]
+function angleDelta(from, to) {
+  let d = (to - from) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
+// Move 'cur' toward 'target' at a constant angular speed so a 180 deg flip completes in TURN_180_S.
+const TURN_180_S = 0.28;
+const TURN_RATE = Math.PI / TURN_180_S; // rad/s
+function stepYaw(cur, target, dt, dir) {
+  let d = angleDelta(cur, target);
+  // Exact 180 deg: both arcs are equal; pick the stored turn direction (camera-side, nose toward +Z)
+  if (Math.abs(Math.abs(d) - Math.PI) < 1e-4) d = dir * Math.PI;
+  const maxStep = TURN_RATE * dt;
+  if (d > maxStep) d = maxStep;
+  else if (d < -maxStep) d = -maxStep;
+  return { yaw: cur + d, delta: d };
 }
 
 function cloneTemplateWithSwim(tpl, opts = {}) {
   const clone = tpl.scene.clone(true);
   let uniforms = null;
   let primaryMat = null;
+  const swimUniforms = [];
   clone.traverse((obj) => {
     if (obj.isMesh) {
       obj.castShadow = false;
@@ -123,12 +227,13 @@ function cloneTemplateWithSwim(tpl, opts = {}) {
       const mat = Array.isArray(obj.material) ? obj.material[0].clone() : obj.material.clone();
       if (opts.swim !== false) {
         uniforms = attachSwimShader(mat, tpl.lengthM, opts);
+        swimUniforms.push(uniforms);
       }
       obj.material = mat;
       if (!primaryMat) primaryMat = mat;
     }
   });
-  return { object: clone, lengthM: tpl.lengthM, uniforms, material: primaryMat };
+  return { object: clone, lengthM: tpl.lengthM, uniforms, swimUniforms, material: primaryMat };
 }
 
 export function createEntities3D(scene, assetLoader) {
@@ -144,10 +249,26 @@ export function createEntities3D(scene, assetLoader) {
   let initialized = false;
   let time = 0;
 
+  // WO-SA-B64-V1C: persistent player orientation (smooth ~0.28 s 3D turn arc, banking roll, pitch)
+  let playerOrientInit = false;
+  let playerYaw = 0;
+  let playerPitch = 0;
+  let playerRoll = 0;
+  let lastPlayerScale = -1;
+
+  // WO-SA-B64-V1C-2: per-entity smoothed heading for swimming NPCs, keyed by entity id
+  // (stable fallback key when id is omitted). Plain objects, recycled; stale keys pruned.
+  const npcHeadings = new Map();
+  let syncFrame = 0;
+  let fallbackCounter = 0;
+  const fallbackKeys = new Map(); // species/pool -> array of keys handed out this frame (positional fallback)
+  const fallbackUsed = new Map();
+
   // Player shark holder + 5 pre-built archetype instances (only 1 visible at a time = 1 draw call)
   const playerHolder = new THREE.Group();
   playerHolder.name = 'SA_PlayerShark';
   worldGroup.add(playerHolder);
+  playerHolder.rotation.order = 'YXZ';
   const playerArchetypes = Object.create(null);
   let activePlayerSlot = null;
   let currentSpeciesKey = 'white';
@@ -281,12 +402,14 @@ export function createEntities3D(scene, assetLoader) {
       let built;
       if (tpl) {
         built = cloneTemplateWithSwim(tpl, {
+          mode: SWIM_MODE_BY_KIND.player_shark,
           swimSpeed: archKey === 'shark_whale' ? 3.8 : 5.5,
           swimAmp: archKey === 'shark_thresher' ? 0.16 : 0.12,
         });
       } else {
         const fb = assetLoader.createProceduralFallback('shark', 'white');
-        built = { object: fb.group, lengthM: fb.lengthM, uniforms: null, material: null, isProcedural: true };
+        const fu = attachSwimToGroup(fb.group, fb.lengthM, { mode: SWIM_MODE_BY_KIND.player_shark });
+        built = { object: fb.group, lengthM: fb.lengthM, uniforms: fu[0] || null, swimUniforms: fu, material: null, isProcedural: true };
       }
       built.object.visible = false;
       playerHolder.add(built.object);
@@ -317,6 +440,7 @@ export function createEntities3D(scene, assetLoader) {
       }
 
       const swimUniforms = attachSwimShader(mat, baseLenM, {
+        mode: SWIM_MODE_BY_KIND[cfg.key] || SWIM_MODES.TAIL_S_CURVE,
         swimSpeed: cfg.swimSpeed,
         swimAmp: cfg.swimAmp,
         instanced: true,
@@ -338,15 +462,18 @@ export function createEntities3D(scene, assetLoader) {
         const holder = new THREE.Group();
         let baseLenM = 1.0;
         let uniforms = null;
+        let itemUniforms = [];
         if (tpl) {
           const built = cloneTemplateWithSwim(tpl, {
             swim: spec.swim,
+            mode: SWIM_MODE_BY_KIND[spec.key] || SWIM_MODES.TAIL_S_CURVE,
             swimSpeed: spec.swimSpeed,
             swimAmp: spec.swimAmp,
           });
           holder.add(built.object);
           baseLenM = built.lengthM;
           uniforms = built.uniforms;
+          itemUniforms = built.swimUniforms || [];
           // Slightly darken enemy sharks so they contrast with player; NEVER touch predator_anglerfish emissive!
           if (spec.key === 'enemy_shark' && built.material) {
             built.material.color.set('#C5CCD6');
@@ -355,10 +482,19 @@ export function createEntities3D(scene, assetLoader) {
           const fb = assetLoader.createProceduralFallback(spec.procKind || 'swimmer', 'white');
           holder.add(fb.group);
           baseLenM = fb.lengthM;
+          // Procedural fallbacks for swimming pools (e.g. deep_critter octopus) still get their swim mode
+          if (SWIM_MODE_BY_KIND[spec.key] && (spec.swim || spec.key === 'deep_critter')) {
+            itemUniforms = attachSwimToGroup(fb.group, fb.lengthM, {
+              mode: SWIM_MODE_BY_KIND[spec.key],
+              swimSpeed: spec.swimSpeed ?? 3.2,
+              swimAmp: spec.swimAmp ?? 0.12,
+            });
+            uniforms = itemUniforms[0] || null;
+          }
         }
         holder.visible = false;
         worldGroup.add(holder);
-        items.push({ holder, baseLenM, uniforms, isProcedural: !tpl });
+        items.push({ holder, baseLenM, uniforms, swimUniforms: itemUniforms.length ? itemUniforms : (uniforms ? [uniforms] : []), isProcedural: !tpl });
       }
       objectPools[spec.key] = { items, used: 0 };
     }
@@ -366,7 +502,7 @@ export function createEntities3D(scene, assetLoader) {
     // 4. 3D Title Stage (unobstructed front-facing lit 3D PBR Great White shark;
     // index.html renders the crisp DOM SHARK ATTACK emblem — never draw a 3D/amber fallback slab)
     if (gwTpl) {
-      const built = cloneTemplateWithSwim(gwTpl, { swimSpeed: 3.6, swimAmp: 0.08 });
+      const built = cloneTemplateWithSwim(gwTpl, { mode: SWIM_MODE_BY_KIND.player_shark, swimSpeed: 3.6, swimAmp: 0.08 });
       titleShark = built.object;
       titleSharkUniforms = built.uniforms;
       titleSharkProcedural = false;
@@ -467,7 +603,25 @@ export function createEntities3D(scene, assetLoader) {
     if (raw === 'octopus') {
       return { mode: 'pool', pool: 'deep_critter', defaultLen: 1.6 };
     }
+    // Ready hooks (V1C-2): future marine-reptile GLBs reuse the matching swim pool/mode
+    if (raw === 'ichthyosaur' || raw === 'mosasaur') {
+      return { mode: 'pool', pool: 'enemy_shark', defaultLen: raw === 'mosasaur' ? 10.0 : 3.0 };
+    }
+    if (raw === 'plesiosaur') {
+      return { mode: 'inst', pool: 'prey_turtle', defaultLen: SCALE_LADDER.turtle };
+    }
     return { mode: 'inst', pool: 'prey_school_fish', defaultLen: SCALE_LADDER.small_fish };
+  }
+
+  // Stable heading key: entity id when present; otherwise pool + occurrence order within the pool
+  // this frame is NOT stable, so fall back to a coarse position-independent object tag if provided,
+  // else pool + spawn index stored on the entity by the simulation is unavailable -> pool + list order.
+  function npcKey(e, poolKey) {
+    if (e.id !== undefined && e.id !== null) return poolKey + '#' + e.id;
+    if (e.uid !== undefined && e.uid !== null) return poolKey + '#u' + e.uid;
+    const n = fallbackUsed.get(poolKey) || 0;
+    fallbackUsed.set(poolKey, n + 1);
+    return poolKey + '#f' + n;
   }
 
   function syncGameplay(gameState, dt) {
@@ -491,30 +645,64 @@ export function createEntities3D(scene, assetLoader) {
     const scale = playerLenM / Math.max(0.1, baseLenM);
 
     playerHolder.position.set(px, py, pz);
-    playerHolder.scale.setScalar(scale);
+    // Scale writes only when changed (avoid redundant matrix updates)
+    if (scale !== lastPlayerScale) {
+      playerHolder.scale.setScalar(scale);
+      lastPlayerScale = scale;
+    }
 
     const vx = p.vx ?? 0;
     const vy = p.vy ?? 0;
     const facingLeft = p.facing !== undefined ? p.facing < 0 : (vx < -0.15);
     const speedMag = Math.hypot(vx, vy);
-    let pitch = 0;
+    const targetYaw = facingLeft ? Math.PI : 0;
+
+    // Pitch follows vertical velocity (nose +X up when vy > 0 for both headings, order 'YXZ',
+    // pitch stored in rotation.z), clamped to +/-0.55 rad; breaches tilt the nose up.
+    let targetPitch;
     if (Number.isFinite(p.pitch)) {
-      pitch = p.pitch;
-    } else if (Number.isFinite(p.angle)) {
-      pitch = facingLeft ? -Math.sin(p.angle) * 0.7 : Math.sin(p.angle) * 0.7;
+      targetPitch = p.pitch;
     } else if (speedMag > 0.2) {
-      pitch = Math.atan2(vy, Math.max(0.25, Math.abs(vx)));
+      targetPitch = Math.atan2(vy, Math.max(2, Math.abs(vx)));
+    } else {
+      targetPitch = 0;
     }
-    pitch = Math.max(-1.25, Math.min(1.25, pitch));
-    playerHolder.rotation.set(0, facingLeft ? Math.PI : 0, pitch);
+    if (p.airborne) targetPitch = Math.max(targetPitch, Math.min(0.55, Math.atan2(Math.max(0, vy), Math.max(2, Math.abs(vx))) + 0.25));
+    targetPitch = Math.max(-0.55, Math.min(0.55, targetPitch));
+
+    if (!playerOrientInit) {
+      playerYaw = targetYaw;
+      playerPitch = targetPitch;
+      playerRoll = 0;
+      playerOrientInit = true;
+    }
+    const turn = stepYaw(playerYaw, targetYaw, safeDt, -1);
+    playerYaw = turn.yaw;
+    const yawVel = turn.delta / safeDt;
+    const targetRoll = Math.max(-0.35, Math.min(0.35, -yawVel * 0.06));
+    const kOri = 1 - Math.exp(-safeDt / 0.07);
+    playerRoll += (targetRoll - playerRoll) * kOri;
+    playerPitch += (targetPitch - playerPitch) * (1 - Math.exp(-safeDt / 0.09));
+    playerHolder.rotation.set(playerRoll, playerYaw, playerPitch);
 
     if (activePlayerSlot && activePlayerSlot.uniforms) {
-      activePlayerSlot.uniforms.uSwimTime.value = time;
-      activePlayerSlot.uniforms.uSwimSpeed.value = p.boost ? 9.5 : (4.8 + Math.min(4.0, speedMag * 0.35));
-      activePlayerSlot.uniforms.uChomp.value = Math.max(0, Math.min(1, p.chomp ?? p.bite ?? 0));
+      // Speed-scaled swim: faster, wider tail whip when boosting/chasing; calm glide when cruising
+      const spdN = Math.min(1, speedMag / Math.max(1, playerLenM * 4.0));
+      const swimSpeed = p.boost ? 10.5 : (4.2 + 3.6 * spdN);
+      const swimAmp = (p.boost ? 0.19 : 0.085) + 0.055 * spdN;
+      const chomp = Math.max(0, Math.min(1, p.chomp ?? p.bite ?? 0));
+      const us = activePlayerSlot.swimUniforms && activePlayerSlot.swimUniforms.length ? activePlayerSlot.swimUniforms : [activePlayerSlot.uniforms];
+      for (let u = 0; u < us.length; u++) {
+        us[u].uSwimTime.value = time;
+        us[u].uSwimSpeed.value = swimSpeed;
+        us[u].uSwimAmp.value = swimAmp;
+        us[u].uChomp.value = chomp;
+      }
     }
 
     // 2. Reset pool counters
+    syncFrame += 1;
+    fallbackUsed.clear();
     for (const k of Object.keys(instancedPools)) {
       instancedPools[k].count = 0;
       instancedPools[k].uniforms.uSwimTime.value = time;
@@ -538,6 +726,7 @@ export function createEntities3D(scene, assetLoader) {
     }
 
     // 3. Populate instanced & individual pools (1:1 metre scale parity)
+    const kNpc = 1 - Math.exp(-safeDt / 0.08);
     for (let i = 0; i < list.length; i++) {
       const e = list[i];
       if (!e || e.alive === false) continue;
@@ -553,12 +742,43 @@ export function createEntities3D(scene, assetLoader) {
         ? Math.sin(time * 1.4 + i) * 0.03
         : Math.max(-0.8, Math.min(0.8, Math.atan2(evy, Math.max(0.3, Math.abs(evx)))));
 
+      // Smooth heading for swimming NPCs (tracked by entity id); waterline craft keep direct facing
+      const swimming = !cls.waterline;
+      let yaw = left ? Math.PI : 0;
+      let roll = 0;
+      let pitchOut = ePitch;
+      if (swimming) {
+        const key = npcKey(e, cls.pool);
+        let st = npcHeadings.get(key);
+        const tYaw = left ? Math.PI : 0;
+        const tPitch = Math.max(-0.55, Math.min(0.55, ePitch));
+        if (!st) {
+          st = { yaw: tYaw, pitch: tPitch, roll: 0, seen: syncFrame };
+          npcHeadings.set(key, st);
+        } else if (syncFrame - st.seen > 2) {
+          // Re-appeared after being gone: snap-free reset to its current heading (no spin-in)
+          st.yaw = tYaw;
+          st.pitch = tPitch;
+          st.roll = 0;
+        }
+        st.seen = syncFrame;
+        const t = stepYaw(st.yaw, tYaw, safeDt, -1);
+        st.yaw = t.yaw;
+        const yv = t.delta / safeDt;
+        const tRoll = Math.max(-0.3, Math.min(0.3, -yv * 0.05));
+        st.roll += (tRoll - st.roll) * kNpc;
+        st.pitch += (tPitch - st.pitch) * kNpc;
+        yaw = st.yaw;
+        roll = st.roll;
+        pitchOut = st.pitch;
+      }
+
       if (cls.mode === 'inst') {
         const pool = instancedPools[cls.pool];
         if (!pool || pool.count >= pool.max) continue;
         const sc = lenM / Math.max(0.05, pool.baseLenM);
         _pos.set(ex, ey, ez);
-        _euler.set(0, left ? Math.PI : 0, ePitch);
+        _euler.set(roll, yaw, pitchOut, 'YXZ');
         _quat.setFromEuler(_euler);
         _scl.setScalar(sc);
         _mat4.compose(_pos, _quat, _scl);
@@ -571,14 +791,29 @@ export function createEntities3D(scene, assetLoader) {
         pool.used += 1;
         const sc = lenM / Math.max(0.05, item.baseLenM);
         item.holder.position.set(ex, ey, ez);
-        item.holder.rotation.set(0, left ? Math.PI : 0, ePitch);
+        item.holder.rotation.order = 'YXZ';
+        item.holder.rotation.set(roll, yaw, swimming ? pitchOut : ePitch);
         item.holder.scale.setScalar(sc);
         item.holder.visible = true;
-        if (item.uniforms) {
-          item.uniforms.uSwimTime.value = time + i * 0.7;
-          item.uniforms.uChomp.value = e.chomp ?? 0;
+        if (item.swimUniforms && item.swimUniforms.length) {
+          const eSpd = Math.hypot(evx, evy);
+          const spdN = Math.min(1, eSpd / Math.max(0.5, lenM * 3.0));
+          for (let u = 0; u < item.swimUniforms.length; u++) {
+            const un = item.swimUniforms[u];
+            un.uSwimTime.value = time + i * 0.7;
+            un.uSwimSpeed.value = (un.baseSpeed ?? (un.baseSpeed = un.uSwimSpeed.value)) * (0.75 + 0.5 * spdN);
+          }
+          if (item.uniforms) item.uniforms.uChomp.value = e.chomp ?? 0;
         }
       }
+    }
+
+    // Prune stale NPC heading keys (~every 2 s) so the Map never grows unbounded
+    if ((syncFrame & 127) === 0) {
+      for (const [k, st] of npcHeadings) {
+        if (syncFrame - st.seen > 240) npcHeadings.delete(k);
+      }
+      if (npcHeadings.size > 1024) npcHeadings.clear();
     }
 
     for (const k of Object.keys(instancedPools)) {
@@ -597,6 +832,7 @@ export function createEntities3D(scene, assetLoader) {
 
   function dispose() {
     clearBuiltEntities();
+    npcHeadings.clear();
     scene.remove(worldGroup);
     scene.remove(titleGroup);
     initialized = false;
