@@ -1,11 +1,11 @@
-// Shark Attack — offline service worker for the 3D build (Build 64 · Version 6, WO-SA646-SWAP-CONTROLS; base WO-SA-B64-V5-3D).
+// Shark Attack — offline service worker for the 3D build (Build 64 · Version 8, WO-SA646-SWAP-CONTROLS; base WO-SA-B64-V5-3D).
 // Network-first for HTML navigations, app.css, and src/*.js so live updates never mix stale shell/CSS with new JS;
 // cache-first for heavy immutable assets (.glb, .png, vendor/, icons/, slimesplash/) with 100% offline fallback.
-const CACHE = "shark-attack-v64-6-3d";
+const CACHE = "shark-attack-v64-11-3d";
 // Old Shark Attack caches on this origin: Build 63 "sharkattack-v*" (+ "sharkattack-vmeta") and any earlier "shark-attack-*".
 const OWN_CACHE = /^(sharkattack-|shark-attack-)/;
 
-// Every runtime file of the 3D build. Query strings (?v=64.6, ?v=1) are ignored on lookup, so entries carry no query.
+// Every runtime file of the 3D build. Query strings (?v=64.8) are ignored on lookup, so entries carry no query.
 const PRECACHE = [
   "./",
   "./index.html",
@@ -18,6 +18,9 @@ const PRECACHE = [
   "./slimesplash/splash.js",
   "./slimesplash/logo3-neon-chosen-v1.jpg",
   "./slimesplash/logo-sound-3-neon-glow.mp3",
+  "./slimesplash/slimetrail-intro-landscape.mp4",
+  "./slimesplash/shark-attack-intro-landscape.mp4",
+  "./slimesplash/shark-attack-story.mp4",
   "./vendor/three/three.module.min.js",
   "./vendor/three/GLTFLoader.js",
   "./vendor/three/BufferGeometryUtils.js",
@@ -37,14 +40,34 @@ const PRECACHE = [
   "./src/ui/pick.js",
   "./src/ui/hud.js",
   "./src/ui/overlays.js",
-  "./assets-v2/ui/title_shark_attack_v2.png",
-  "./assets-v2/env/seabed_sand_albedo.png",
-  "./assets-v2/env/seabed_sand_normal.png",
-  "./assets-v2/env/seabed_rock_albedo.png",
-  "./assets-v2/env/seabed_rock_normal.png",
-  "./assets-v2/env/caustics_tile.png",
-  "./assets-v2/env/water_normal_tile.png",
-  "./assets-v2/env/godray_beam_alpha.png",
+  "./assets-v2/ui/title_shark_attack_v2.webp",
+  "./assets-v2/ui/select/white.webp",
+  "./assets-v2/ui/select/hammer.webp",
+  "./assets-v2/ui/select/tiger.webp",
+  "./assets-v2/ui/select/blacktip.webp",
+  "./assets-v2/ui/select/reef.webp",
+  "./assets-v2/ui/select/lemon.webp",
+  "./assets-v2/ui/select/nurse.webp",
+  "./assets-v2/ui/select/whale.webp",
+  "./assets-v2/ui/select/mako.webp",
+  "./assets-v2/ui/select/blue.webp",
+  "./assets-v2/ui/select/bull.webp",
+  "./assets-v2/ui/select/whitetip.webp",
+  "./assets-v2/ui/select/thresher.webp",
+  "./assets-v2/ui/select/sixgill.webp",
+  "./assets-v2/ui/select/goblin.webp",
+  "./assets-v2/ui/select/megamouth.webp",
+  "./assets-v2/ui/select/cookie.webp",
+  "./assets-v2/ui/select/frilled.webp",
+  "./assets-v2/ui/select/lantern.webp",
+  "./assets-v2/ui/select/greenland.webp",
+  "./assets-v2/env/seabed_sand_albedo.webp",
+  "./assets-v2/env/seabed_sand_normal.webp",
+  "./assets-v2/env/seabed_rock_albedo.webp",
+  "./assets-v2/env/seabed_rock_normal.webp",
+  "./assets-v2/env/caustics_tile.webp",
+  "./assets-v2/env/water_normal_tile.webp",
+  "./assets-v2/env/godray_beam_alpha.webp",
   "./assets-v2/env/underwater_zones_v2.json",
   "./assets-v2/models/manifest.json",
   "./assets-v2/models/shark_great_white.glb",

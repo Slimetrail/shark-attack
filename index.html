@@ -1,212 +1,174 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#05131f">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob:">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="build" content="64.6">
-  <title>Shark Attack</title>
-  <link rel="stylesheet" href="slimesplash/splash.css?v=1">
-  <link rel="stylesheet" href="app.css?v=64.6">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "./vendor/three/three.module.min.js"
-    }
-  }
-  </script>
-</head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05131f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' blob:">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="build" content="64.8">
+<title>Shark Attack</title>
+<link rel="stylesheet" href="slimesplash/splash.css?v=64.8">
+<link rel="stylesheet" href="app.css?v=64.8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script></head>
 <body>
-  <script src="slimesplash/splash.js?v=1" data-base="slimesplash/" data-sound="1"></script>
-  <canvas id="c" aria-label="Shark Attack 3D Ocean"></canvas>
-
-  <!-- Title Screen (wires assets-v2/ui/title_shark_attack_v2.png over live front-facing 3D shark stage) -->
-  <section id="titleUi" class="ui">
-    <div class="title-emblem-wrap">
-      <img src="assets-v2/ui/title_shark_attack_v2.png" alt="SHARK ATTACK" class="title-emblem">
-    </div>
-    <div class="title-controls">
-      <button id="titlePlayBtn" type="button" class="btn btn-primary title-cta">PLAY</button>
-      <div class="title-row">
-        <button id="titleSoundBtn" type="button" class="btn btn-sm">Sound: ON</button>
-        <button id="titleCreditsBtn" type="button" class="btn btn-sm">Credits</button>
-        <button id="updb" type="button" class="btn btn-sm">Update</button>
-        <button id="instb" type="button" class="btn btn-sm hide">Install App</button>
-      </div>
-      <div id="titleStatusMsg" class="title-status" aria-live="polite"></div>
-      <div class="title-credits">Designed and created by SlimeTrail Productions</div>
-      <div id="titleBuildLabel" class="title-build">Build 64 · Version 6</div>
-    </div>
-  </section>
-
-  <!-- Pick Screen (ENDLESS / OCEAN HUNT, timed mode removed in V1 + flex .pickcard + scrollable #pickList + pinned 48px Back footer) -->
-  <section id="pickUi" class="ui hide" aria-label="Choose Your Shark">
-    <div class="pickcard">
-      <header class="pick-header">
-        <div class="pick-brand">SHARK ATTACK</div>
-        <div id="pickModeTabs" class="pick-modes" role="tablist" aria-label="Game Modes"></div>
-        <div id="pickUnlockedBadge" class="unlocked-badge">3 / 20 UNLOCKED</div>
-      </header>
-
-      <div id="pickList" role="listbox" aria-label="Shark Species"></div>
-
-      <footer class="pick-footer">
-        <div class="pick-detail">
-          <div id="pickDetailName" class="pick-detail-title">Great White</div>
-          <div id="pickDetailDesc" class="pick-detail-desc"></div>
-          <div class="stat-bars">
-            <div class="stat-bar">SPD <span class="stat-track"><span id="pickBarSpeed" class="stat-fill speed"></span></span></div>
-            <div class="stat-bar">SIZE <span class="stat-track"><span id="pickBarSize" class="stat-fill size"></span></span></div>
-            <div class="stat-bar">LEAP <span class="stat-track"><span id="pickBarJump" class="stat-fill jump"></span></span></div>
-          </div>
-        </div>
-        <div class="pick-mode-info">
-          <strong id="pickModeLabel">OCEAN HUNT</strong>
-          <small id="pickModeTagline">Complete stage hunts to unlock all 20 sharks</small>
-        </div>
-        <div class="pick-actions">
-          <button id="pickBack" type="button" class="btn">Back</button>
-          <button id="pickStartBtn" type="button" class="btn btn-primary">START HUNT</button>
-        </div>
-      </footer>
-    </div>
-  </section>
-
-  <!-- In-Run HUD (Build 64 · Version 1: minimal HUD, no timer, virtual tilt pad) -->
-  <section id="hudUi" class="ui hide" aria-label="Gameplay HUD">
-    <div class="hud-top">
-      <div class="hud-top-left">
-        <div class="hud-glass hud-score-box">
-          <span class="hud-kicker">SCORE</span>
-          <span id="hudScoreVal" class="hud-score-val">0</span>
-        </div>
-        <button id="pauseBtn" type="button" aria-label="Pause">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <rect x="5" y="4" width="5" height="16" rx="1.5"></rect>
-            <rect x="14" y="4" width="5" height="16" rx="1.5"></rect>
-          </svg>
-        </button>
-      </div>
-
-      <div class="hud-center">
-        <div class="hud-glass hud-growth-box">
-          <div class="hud-growth-head">
-            <span id="hudSizeLine"><span id="hudLvlLabel">SIZE 1</span> · <span id="hudSizeMeta">2.0 m</span></span>
-          </div>
-          <div class="hud-hp-strip">
-            <span class="hud-hp-kicker">HP</span>
-            <span class="mini-track"><span id="hudHpFill" class="mini-fill-hp" style="width:100%"></span></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="hud-top-right">
-        <div id="hudWarnBadge" class="hud-warn hide">PREDATOR NEAR</div>
-      </div>
-    </div>
-
-    <!-- Bottom-center: hidden during normal play; tanker bar appears only at Tanker Size (>= 300 m) -->
-    <div class="hud-bottom">
-      <div id="hudToast" class="hud-toast hide" role="status" aria-live="polite"></div>
-      <div id="hudBreachCue" class="hud-breach-cue hide">Swim down, then surge UP fast for a FULL BREACH!</div>
-      <div id="hudHuntStrip" class="hud-glass hud-hunt-strip hide" hidden></div>
-      <div id="hudTankerBox" class="hud-glass hud-tanker-box hide">
-        <div class="hud-tanker-head">
-          <span>TANKER BREACH</span>
-          <span id="hudTankerStatus" class="hud-tanker-status">ARMING 0%</span>
-        </div>
-        <div class="hud-tanker-track">
-          <div id="hudTankerFill" class="hud-tanker-fill" style="width:0%"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Virtual ("fake") tilt steering controller, bottom-left (WO-SA646-SWAP-CONTROLS, 64.6). DOM contract shared with src/game/input.js -->
-    <div id="tilt-pad" class="tilt-pad" aria-label="Virtual tilt steering controller">
-      <span class="tilt-chev tilt-chev-up" aria-hidden="true"></span>
-      <span class="tilt-chev tilt-chev-down" aria-hidden="true"></span>
-      <span class="tilt-chev tilt-chev-left" aria-hidden="true"></span>
-      <span class="tilt-chev tilt-chev-right" aria-hidden="true"></span>
-      <div id="tilt-knob" class="tilt-knob"></div>
-    </div>
-  </section>
-
-  <!-- Touch Boost / Hold-to-Breach Button, bottom-right (WO-SA646-SWAP-CONTROLS, 64.6) -->
-  <button id="boost" type="button" class="hide" aria-label="Boost or hold to arm Full Breach"><span>BOOST</span></button>
-
-  <!-- Pause Menu -->
-  <section id="pauseUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="Paused">
-    <div class="modal-card">
-      <h2>PAUSED</h2>
-      <div class="pause-stack">
-        <button id="pauseResumeBtn" type="button" class="btn btn-primary">Resume</button>
-        <button id="pauseHowToBtn" type="button" class="btn">How to Play</button>
-        <button id="pauseSoundBtn" type="button" class="btn">Sound: ON</button>
-        <button id="pauseUpdateBtn" type="button" class="btn">Check for Update</button>
-        <button id="pauseQuitBtn" type="button" class="btn">Quit to Title</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Resume 3-2-1 Countdown -->
-  <section id="countdownUi" class="ui modal-backdrop hide" aria-live="assertive">
-    <div id="countdownNum" class="countdown-num">3</div>
-  </section>
-
-  <!-- 3-Run Input-Adaptive Onboarding Overlay -->
-  <section id="onboardUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="How to Play">
-    <div class="modal-card">
-      <h2>HOW TO HUNT</h2>
-      <ul id="onboardList" class="onboard-list"></ul>
-      <div class="modal-row">
-        <button id="onboardGotItBtn" type="button" class="btn btn-primary">Got it</button>
-        <button id="onboardDismissBtn" type="button" class="btn">Don't show again</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Run-End / Stage-Complete Summary -->
-  <section id="overUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="Run Summary">
-    <div class="modal-card">
-      <h2 id="overReason">Run Complete</h2>
-      <div class="hud-kicker">FINAL SCORE</div>
-      <div id="overScore" class="over-score">0</div>
-      <p id="overBest">Best: 0</p>
-      <p id="overStats"></p>
-      <div id="overUnlocks" class="over-unlocks hide"></div>
-      <div class="modal-row">
-        <button id="overAgainBtn" type="button" class="btn btn-primary">Play Again</button>
-        <button id="overPickBtn" type="button" class="btn">Change Shark</button>
-        <button id="overTitleBtn" type="button" class="btn">Title</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Credits Modal -->
-  <section id="credUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="Credits">
-    <div class="modal-card">
-      <h2>CREDITS</h2>
-      <p style="font-size:17px;font-weight:900;color:#7fe8ff">Designed and created by SlimeTrail Productions</p>
-      <p style="font-size:13px;color:#98bacd">Original 3D ocean simulation, procedural WebAudio sound effects, and touch/keyboard/gamepad controls.</p>
-      <p style="font-size:13px;color:#98bacd">Zero ads. Zero tracking. Works offline.</p>
-      <div class="modal-row">
-        <button id="credBackBtn" type="button" class="btn btn-primary">Back</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Portrait Lock -->
-  <div id="rot">
-    <div>Turn your phone sideways<br><small>Shark Attack plays in landscape</small></div>
-  </div>
-
-  <script type="module" src="src/main.js?v=64.6"></script>
-</body>
+<script src="slimesplash/splash.js?v=64.8" data-base="slimesplash/" data-sound="1"></script><canvas id="c" aria-label="Shark Attack 3D Ocean"></canvas>
+<section id="titleUi" class="ui">
+<div class="title-emblem-wrap">
+<img src="assets-v2/ui/title_shark_attack_v2.webp" alt="SHARK ATTACK" class="title-emblem">
+</div>
+<div class="title-controls">
+<button id="titlePlayBtn" type="button" class="btn btn-primary title-cta">PLAY</button>
+<div class="title-row">
+<button id="titleSoundBtn" type="button" class="btn btn-sm">Sound: ON</button>
+<button id="titleCreditsBtn" type="button" class="btn btn-sm">Credits</button>
+<button id="updb" type="button" class="btn btn-sm">Update</button>
+<button id="instb" type="button" class="btn btn-sm hide">Install App</button>
+</div>
+<div id="titleStatusMsg" class="title-status" aria-live="polite"></div>
+<div class="title-credits">Designed and created by SlimeTrail Productions</div>
+<div id="titleBuildLabel" class="title-build">Build 64 · Version 8</div>
+</div>
+</section>
+<section id="pickUi" class="ui hide" aria-label="Choose Your Shark">
+<div class="pickcard">
+<header class="pick-header">
+<div class="pick-brand">SHARK ATTACK</div>
+<div id="pickModeTabs" class="pick-modes" role="tablist" aria-label="Game Modes"></div>
+<div id="pickUnlockedBadge" class="unlocked-badge">3 / 20 UNLOCKED</div>
+</header>
+<div id="pickList" role="listbox" aria-label="Shark Species"></div>
+<footer class="pick-footer">
+<div class="pick-detail">
+<div id="pickDetailName" class="pick-detail-title">Great White</div>
+<div id="pickDetailDesc" class="pick-detail-desc"></div>
+<div class="stat-bars">
+<div class="stat-bar">SPD <span class="stat-track"><span id="pickBarSpeed" class="stat-fill speed"></span></span></div>
+<div class="stat-bar">SIZE <span class="stat-track"><span id="pickBarSize" class="stat-fill size"></span></span></div>
+<div class="stat-bar">LEAP <span class="stat-track"><span id="pickBarJump" class="stat-fill jump"></span></span></div>
+</div>
+</div>
+<div class="pick-mode-info">
+<strong id="pickModeLabel">OCEAN HUNT</strong>
+<small id="pickModeTagline">Complete stage hunts to unlock all 20 sharks</small>
+</div>
+<div class="pick-actions">
+<button id="pickBack" type="button" class="btn">Back</button>
+<button id="pickStartBtn" type="button" class="btn btn-primary">START HUNT</button>
+</div>
+</footer>
+</div>
+</section>
+<section id="hudUi" class="ui hide" aria-label="Gameplay HUD">
+<div class="hud-top">
+<div class="hud-top-left">
+<div class="hud-glass hud-score-box">
+<span class="hud-kicker">SCORE</span>
+<span id="hudScoreVal" class="hud-score-val">0</span>
+</div>
+<button id="pauseBtn" type="button" aria-label="Pause">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<rect x="5" y="4" width="5" height="16" rx="1.5"></rect>
+<rect x="14" y="4" width="5" height="16" rx="1.5"></rect>
+</svg>
+</button>
+</div>
+<div class="hud-center">
+<div class="hud-glass hud-growth-box">
+<div class="hud-growth-head">
+<span id="hudSizeLine"><span id="hudLvlLabel">SIZE 1</span> · <span id="hudSizeMeta">2.0 m</span></span>
+</div>
+<div class="hud-hp-strip">
+<span class="hud-hp-kicker">HP</span>
+<span class="mini-track"><span id="hudHpFill" class="mini-fill-hp" style="width:100%"></span></span>
+</div>
+</div>
+</div>
+<div class="hud-top-right">
+<div id="hudWarnBadge" class="hud-warn hide">PREDATOR NEAR</div>
+</div>
+</div>
+<div class="hud-bottom">
+<div id="hudToast" class="hud-toast hide" role="status" aria-live="polite"></div>
+<div id="hudBreachCue" class="hud-breach-cue hide">Swim down, then surge UP fast for a FULL BREACH!</div>
+<div id="hudHuntStrip" class="hud-glass hud-hunt-strip hide" hidden></div>
+<div id="hudTankerBox" class="hud-glass hud-tanker-box hide">
+<div class="hud-tanker-head">
+<span>TANKER BREACH</span>
+<span id="hudTankerStatus" class="hud-tanker-status">ARMING 0%</span>
+</div>
+<div class="hud-tanker-track">
+<div id="hudTankerFill" class="hud-tanker-fill" style="width:0%"></div>
+</div>
+</div>
+</div>
+<div id="tilt-pad" class="tilt-pad" aria-label="Virtual tilt steering controller">
+<span class="tilt-chev tilt-chev-up" aria-hidden="true"></span>
+<span class="tilt-chev tilt-chev-down" aria-hidden="true"></span>
+<span class="tilt-chev tilt-chev-left" aria-hidden="true"></span>
+<span class="tilt-chev tilt-chev-right" aria-hidden="true"></span>
+<div id="tilt-knob" class="tilt-knob"></div>
+</div>
+</section>
+<button id="boost" type="button" class="hide" aria-label="Boost or hold to arm Full Breach"><span>BOOST</span></button>
+<section id="pauseUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="Paused">
+<div class="modal-card">
+<h2>PAUSED</h2>
+<div class="pause-stack">
+<button id="pauseResumeBtn" type="button" class="btn btn-primary">Resume</button>
+<button id="pauseHowToBtn" type="button" class="btn">How to Play</button>
+<button id="pauseSoundBtn" type="button" class="btn">Sound: ON</button>
+<button id="pauseUpdateBtn" type="button" class="btn">Check for Update</button>
+<button id="pauseQuitBtn" type="button" class="btn">Quit to Title</button>
+</div>
+</div>
+</section>
+<section id="countdownUi" class="ui modal-backdrop hide" aria-live="assertive">
+<div id="countdownNum" class="countdown-num">3</div>
+</section>
+<section id="onboardUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="How to Play">
+<div class="modal-card">
+<h2>HOW TO HUNT</h2>
+<ul id="onboardList" class="onboard-list"></ul>
+<div class="modal-row">
+<button id="onboardGotItBtn" type="button" class="btn btn-primary">Got it</button>
+<button id="onboardDismissBtn" type="button" class="btn">Don't show again</button>
+</div>
+</div>
+</section>
+<section id="overUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="Run Summary">
+<div class="modal-card">
+<h2 id="overReason">Run Complete</h2>
+<div class="hud-kicker">FINAL SCORE</div>
+<div id="overScore" class="over-score">0</div>
+<p id="overBest">Best: 0</p>
+<p id="overStats"></p>
+<div id="overUnlocks" class="over-unlocks hide"></div>
+<div class="modal-row">
+<button id="overAgainBtn" type="button" class="btn btn-primary">Play Again</button>
+<button id="overPickBtn" type="button" class="btn">Change Shark</button>
+<button id="overTitleBtn" type="button" class="btn">Title</button>
+</div>
+</div>
+</section>
+<section id="credUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="Credits">
+<div class="modal-card">
+<h2>CREDITS</h2>
+<p style="font-size:17px;font-weight:900;color:#7fe8ff">Designed and created by SlimeTrail Productions</p>
+<p style="font-size:13px;color:#98bacd">Original 3D ocean simulation, procedural WebAudio sound effects, and touch/keyboard/gamepad controls.</p>
+<p style="font-size:13px;color:#98bacd">Zero ads. Zero tracking. Works offline.</p>
+<div class="modal-row">
+<button id="credBackBtn" type="button" class="btn btn-primary">Back</button>
+</div>
+</div>
+</section>
+<div id="rot">
+<div>Turn your phone sideways<br><small>Shark Attack plays in landscape</small></div>
+</div>
+<script type="module" src="src/main.js?v=64.8"></script></body>
 </html>
