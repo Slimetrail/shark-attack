@@ -1,3 +1,4 @@
+import { SHARK_SPECIES_BY_KEY } from "../config/depth-config.js";
 export function getOnboardingLines(activeSource = "touch") {
 const steerLine =
 activeSource === "keyboard"
@@ -102,7 +103,7 @@ tankers > 0 ? ` · Tankers: ${tankers}` : ""
 }
 if (this._overUnlocks) {
 if (newlyUnlocked.length > 0) {
-this._overUnlocks.textContent = `Unlocked: ${newlyUnlocked.join(", ")}`;
+this._overUnlocks.textContent = `Unlocked: ${newlyUnlocked.map((k) => (SHARK_SPECIES_BY_KEY[k] && SHARK_SPECIES_BY_KEY[k].name) || k).join(", ")}`;
 this._overUnlocks.classList.remove("hide");
 } else {
 this._overUnlocks.classList.add("hide");

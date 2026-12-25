@@ -31,6 +31,7 @@ if (this.cb && this.cb.onPause) this.cb.onPause();
 });
 }
 if (this._els.huntStrip) this._els.huntStrip.classList.add("hide");
+this._lastHuntText = null;
 }
 _setRunControls(visible) {
 if (this._els.boostBtn) this._els.boostBtn.classList.toggle("hide", !visible);
@@ -102,7 +103,30 @@ if (tankerReady && !this._wasTankerReady) {
 this._showToast("TANKER SIZE · FULL BREACH UNLOCKED");
 }
 this._wasTankerReady = tankerReady;
-if (e.huntStrip) e.huntStrip.classList.add("hide");
+if (e.huntStrip) {
+const hs = hud.huntStage;
+if (hud.modeId === "hunt" && hs && Array.isArray(hs.checks) && hs.checks.length) {
+const text = "STAGE " + hs.stage.id + " GOAL · " + hs.checks.map((c) => c.label + " " + c.current + "/" + c.target + (c.done ? " ✓" : "")).join(" · ");
+if (text !== this._lastHuntText) {
+e.huntStrip.textContent = "";
+const head = document.createElement("span");
+head.textContent = "STAGE " + hs.stage.id + " GOAL";
+e.huntStrip.appendChild(head);
+for (const c of hs.checks) {
+e.huntStrip.appendChild(document.createTextNode(" · "));
+const sp = document.createElement("span");
+if (c.done) sp.className = "done";
+sp.textContent = c.label + " " + c.current + "/" + c.target + (c.done ? " ✓" : "");
+e.huntStrip.appendChild(sp);
+}
+this._lastHuntText = text;
+}
+e.huntStrip.classList.remove("hide");
+e.huntStrip.hidden = false;
+} else {
+e.huntStrip.classList.add("hide");
+}
+}
 if (e.warnBadge) {
 e.warnBadge.classList.toggle("hide", !hud.predatorWarning);
 }

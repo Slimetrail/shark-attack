@@ -538,7 +538,7 @@ const easeOut = 1 - Math.pow(1 - introT, 3);
 const zPos = -7.5 + easeOut * 5.6;
 const yaw = -Math.PI * 0.25 - easeOut * (Math.PI * 0.25 - TITLE_HERO_YAW_OFF);
 const idleBob = Math.sin(time * 1.8) * 0.14;
-titleShark.position.set(Math.sin(time * 0.9) * 0.12, -1.55 + idleBob, zPos);
+titleShark.position.set(Math.sin(time * 0.9) * 0.12, -0.7 + idleBob, zPos);
 titleShark.rotation.set(TITLE_HERO_PITCH + Math.sin(time * 1.3) * 0.03, yaw, Math.sin(time * 1.1) * 0.04);
 titleShark.scale.setScalar(0.88 + easeOut * 0.34);
 if (titleSharkUniforms) {
