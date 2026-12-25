@@ -210,6 +210,47 @@ material.userData.saSwimMode = mode;
 material.needsUpdate = true;
 return uniforms;
 }
+
+// Shark Vision: soft fresnel rim on fish, prey and predators, only in the deepest dark water.
+// Strength is computed per vertex from that vertex's world depth, so it is 0 through the surface
+// and mid-depth bands (depthRaw < 2.8) and rises through the deep band. No extra draw calls.
+const SA_RIM_COLOR = new THREE.Color('#7ED9CF');
+const SA_RIM_GAIN = { value: 0.72 };
+function attachSharkVisionRim(material) {
+if (!material || !material.isMeshStandardMaterial || material.userData.saRim) return;
+material.userData.saRim = true;
+const prev = material.onBeforeCompile;
+const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey.bind(material) : null;
+material.onBeforeCompile = (shader, renderer) => {
+if (prev) prev.call(material, shader, renderer);
+shader.uniforms.uSaRimColor = { value: SA_RIM_COLOR };
+shader.uniforms.uSaRimGain = SA_RIM_GAIN;
+shader.vertexShader = shader.vertexShader
+.replace('#include <common>', '#include <common>\nvarying float vSaDepthRaw;')
+.replace('#include <project_vertex>', '#include <project_vertex>\n{\nvec4 saWp = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nsaWp = instanceMatrix * saWp;\n#endif\nsaWp = modelMatrix * saWp;\nvSaDepthRaw = max(0.0, -saWp.y) / 60.0;\n}');
+shader.fragmentShader = shader.fragmentShader
+.replace('#include <common>', '#include <common>\nvarying float vSaDepthRaw;\nuniform vec3 uSaRimColor;\nuniform float uSaRimGain;')
+.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{\nfloat saDeep = smoothstep(2.8, 3.7, vSaDepthRaw);\nfloat saNdV = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0);\nfloat saFres = pow(1.0 - saNdV, 2.4);\ntotalEmissiveRadiance += uSaRimColor * saFres * saDeep * uSaRimGain;\n}');
+};
+material.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '|sa_rim';
+material.needsUpdate = true;
+}
+function attachSharkVisionRimTo(root) {
+if (!root) return;
+root.traverse((obj) => {
+if (!obj.isMesh || !obj.material) return;
+const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+for (const m of mats) attachSharkVisionRim(m);
+});
+}
+const SA_RIM_INST_POOLS = new Set([
+'prey_school_fish', 'prey_tuna', 'prey_turtle', 'plankton', 'prey_octopus',
+'predator_ichthyosaur', 'predator_plesiosaur', 'predator_mosasaur',
+'deep_giant_manta', 'deep_giant_squid', 'deep_sperm_whale', 'deep_blue_whale',
+]);
+const SA_RIM_OBJ_POOLS = new Set([
+'enemy_shark', 'predator_anglerfish', 'predator_orca', 'deep_critter',
+]);
 function attachSwimToGroup(group, lenM, opts = {}) {
 const list = [];
 group.traverse((obj) => {
@@ -455,6 +496,7 @@ swimSpeed: cfg.swimSpeed,
 swimAmp: cfg.swimAmp,
 instanced: true,
 });
+if (SA_RIM_INST_POOLS.has(cfg.key)) attachSharkVisionRim(mat);
 const inst = new THREE.InstancedMesh(geo, mat, cfg.max);
 inst.count = 0;
 inst.frustumCulled = false;
@@ -497,6 +539,7 @@ swimAmp: spec.swimAmp ?? 0.12,
 uniforms = itemUniforms[0] || null;
 }
 }
+if (SA_RIM_OBJ_POOLS.has(spec.key)) attachSharkVisionRimTo(holder);
 holder.visible = false;
 worldGroup.add(holder);
 items.push({ holder, baseLenM, uniforms, swimUniforms: itemUniforms.length ? itemUniforms : (uniforms ? [uniforms] : []), isProcedural: !tpl });

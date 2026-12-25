@@ -196,8 +196,55 @@ const depthT = (-bgFz[i] - 18) / 27;
 _bgCol.copy(_bgTintA).lerp(_bgTintB, depthT);
 bgFish.setColorAt(i, _bgCol);
 }
+
 bgFish.instanceColor.needsUpdate = true;
 root.add(bgFish);
+// Deep bioluminescent background fish: one instanced draw, decorative only, behind gameplay.
+const GLOW_FISH_COUNT = 96;
+const glowFishGeo = (() => {
+const v = [
+0.46, 0.00, 0.0,  0.10, 0.13, 0.0, -0.28, 0.00, 0.0,
+0.46, 0.00, 0.0, -0.28, 0.00, 0.0,  0.10, -0.13, 0.0,
+-0.26, 0.00, 0.0, -0.48, 0.12, 0.0, -0.40, 0.00, 0.0,
+-0.26, 0.00, 0.0, -0.40, 0.00, 0.0, -0.48, -0.12, 0.0,
+];
+const g = new THREE.BufferGeometry();
+g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+return g;
+})();
+const glowFishMat = new THREE.MeshBasicMaterial({
+color: new THREE.Color('#8FE6D6'),
+transparent: true,
+opacity: 0,
+depthWrite: false,
+fog: false,
+blending: THREE.AdditiveBlending,
+side: THREE.DoubleSide,
+});
+const glowFish = new THREE.InstancedMesh(glowFishGeo, glowFishMat, GLOW_FISH_COUNT);
+glowFish.frustumCulled = false;
+glowFish.name = 'SA_DeepGlowFish';
+glowFish.visible = false;
+glowFish.renderOrder = -1;
+const glowX = new Float32Array(GLOW_FISH_COUNT);
+const glowY = new Float32Array(GLOW_FISH_COUNT);
+const glowZ = new Float32Array(GLOW_FISH_COUNT);
+const glowVx = new Float32Array(GLOW_FISH_COUNT);
+const glowSize = new Float32Array(GLOW_FISH_COUNT);
+const glowPhase = new Float32Array(GLOW_FISH_COUNT);
+const glowPar = new Float32Array(GLOW_FISH_COUNT);
+for (let i = 0; i < GLOW_FISH_COUNT; i++) {
+glowX[i] = (((i * 5.17) % 1) - 0.5) * 120;
+glowY[i] = (((i * 2.63) % 1) - 0.5) * 22;
+glowZ[i] = -24 - ((i * 3.11) % 16);
+const dir = i % 2 === 0 ? 1 : -1;
+glowVx[i] = dir * (0.55 + ((i * 0.41) % 0.55));
+glowSize[i] = 0.85 + ((i * 0.23) % 0.55);
+glowPhase[i] = (i * 1.91) % 6.283;
+glowPar[i] = 0.28 + 0.18 * ((-glowZ[i] - 24) / 16);
+}
+root.add(glowFish);
+
 const MAX_RAYS = 6;
 const rayGeo = new THREE.PlaneGeometry(11, 44, 1, 1);
 rayGeo.translate(0, -22, 0);
@@ -821,9 +868,43 @@ _scl.set(bgFsize[i] * depthScale, bgFsize[i] * depthScale, 1);
 _mat4.compose(_pos, _quat, _scl);
 bgFish.setMatrixAt(i, _mat4);
 }
+
 bgFish.instanceMatrix.needsUpdate = true;
 }
 }
+{
+const glowT = Math.max(0, Math.min(1, (depthRaw - 2.9) / 0.8));
+const glowFade = glowT * glowT * (3 - 2 * glowT);
+const showGlow = !titleMode && glowFade > 0.01;
+glowFish.visible = showGlow;
+glowFishMat.opacity = showGlow ? 0.35 + 0.55 * glowFade : 0;
+if (showGlow) {
+const gSpanX = Math.max(70, verticalSpanM * 3.6);
+const gSpanY = Math.max(22, verticalSpanM * 1.15);
+for (let i = 0; i < GLOW_FISH_COUNT; i++) {
+glowX[i] += glowVx[i] * safeDt;
+const half = gSpanX * 0.5;
+if (glowX[i] > half) glowX[i] -= gSpanX;
+if (glowX[i] < -half) glowX[i] += gSpanX;
+let fy = camY + glowY[i] * (gSpanY / 22) + Math.sin(time * 0.45 + glowPhase[i]) * 0.28;
+if (fy > -2.0) fy = -2.0;
+let wx = glowX[i] + camX * (1 - glowPar[i]);
+let rel = wx - camX;
+if (rel > half) { glowX[i] -= gSpanX; wx -= gSpanX; }
+if (rel < -half) { glowX[i] += gSpanX; wx += gSpanX; }
+const dir = glowVx[i] >= 0 ? 1 : -1;
+const sway = Math.sin(time * 3.2 + glowPhase[i]) * 0.12;
+_pos.set(wx, fy, glowZ[i]);
+_euler.set(0, dir > 0 ? 0 : Math.PI, sway * dir, 'YXZ');
+_quat.setFromEuler(_euler);
+_scl.set(glowSize[i], glowSize[i], 1);
+_mat4.compose(_pos, _quat, _scl);
+glowFish.setMatrixAt(i, _mat4);
+}
+glowFish.instanceMatrix.needsUpdate = true;
+}
+}
+
 const spanX = Math.max(36, verticalSpanM * 2.2);
 const spanY = Math.max(26, verticalSpanM * 1.4);
 for (let i = 0; i < AMB_COUNT; i++) {
