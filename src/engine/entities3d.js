@@ -457,6 +457,7 @@ const fb = assetLoader.createProceduralFallback('shark', 'white');
 const fu = attachSwimToGroup(fb.group, fb.lengthM, { mode: SWIM_MODE_BY_KIND.player_shark });
 built = { object: fb.group, lengthM: fb.lengthM, uniforms: fu[0] || null, swimUniforms: fu, material: null, isProcedural: true };
 }
+attachSharkVisionRimTo(built.object);
 built.object.visible = false;
 playerHolder.add(built.object);
 playerArchetypes[archKey] = built;
