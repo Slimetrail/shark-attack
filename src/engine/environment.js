@@ -120,7 +120,7 @@ emissiveIntensity: 0.52,
 roughness: 0.18,
 metalness: 0.08,
 transparent: true,
-opacity: 0.72,
+opacity: 0.95, // EGL-66: leap view sees the surface from above; less pale sky shows through
 side: THREE.DoubleSide,
 });
 const waterUniforms = { uTime: { value: 0 } };
@@ -721,7 +721,7 @@ _cBg1.b * blend.l1 + _cBg2.b * blend.l2 + _cBg3.b * blend.l3
 );
 const airBlend = Math.max(0, Math.min(1, (camY + 0.5) / 4.0));
 if (airBlend > 0) {
-_cBgOut.lerp(_cSky, airBlend * 0.85);
+_cBgOut.lerp(_cSky, airBlend * 0.0); // EGL-66: leap-view water kept as bright/blue as the shallows
 }
 if (scene.background && scene.background.isColor) {
 scene.background.copy(_cBgOut);
@@ -733,7 +733,7 @@ pal.l1Fog.g * blend.l1 + pal.l2Fog.g * blend.l2 + _cTmp.g * blend.l3,
 pal.l1Fog.b * blend.l1 + pal.l2Fog.b * blend.l2 + _cTmp.b * blend.l3
 );
 if (airBlend > 0) {
-_cFogOut.lerp(_cSky, airBlend * 0.9);
+_cFogOut.lerp(_cSky, airBlend * 0.0); // EGL-66: leap-view fog kept near the shallows water color
 }
 const farScreens = fogFarScreensL1 * blend.l1 + fogFarScreensL2 * blend.l2 + fogFarScreensL3 * blend.l3;
 const farWorldM = Math.max(24, farScreens * verticalSpanM);
