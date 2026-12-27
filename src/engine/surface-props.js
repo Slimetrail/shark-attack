@@ -178,10 +178,14 @@ function hull(b, beam, deck, draft, upperColor, lowerColor, deckColor) {
   // Reverse winding for a surface travelling underneath from left to right.
   b.surface(rows, color, true);
   b.surface(top, deckColor, false);
-  // Stern transom.
+  // Closed stern transom with smooth hull-color gradient and outward -X normal (no flat gray cut face).
   const stern = rows[0];
-  const cap = [stern, stern.map(p => [p[0], stern[0][1], 0])];
-  b.inner(cap, upperColor);
+  const sternCenterY = stern[0][1] * 0.55 - draft * 0.18;
+  const midRing = stern.map(p => [p[0] - 0.008, p[1] + (sternCenterY - p[1]) * 0.45, p[2] * 0.52]);
+  const centerRing = stern.map(p => [p[0] - 0.012, sternCenterY, 0]);
+  b.surface([stern, midRing, centerRing], color, false);
+  // Subtle gunwale trim cap closing the top edge of the stern transom.
+  b.shape('box', deckColor, [stern[0][0] - 0.002, stern[0][1] + 0.003, 0], [0.014, 0.008, Math.abs(stern[0][2]) * 2.02]);
 }
 
 function rail(b, x0, x1, y, z, posts, color = '#e8e8df') {

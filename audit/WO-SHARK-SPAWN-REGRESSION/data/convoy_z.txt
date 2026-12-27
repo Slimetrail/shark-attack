@@ -1,0 +1,3 @@
+live natural convoyFramesByType {"surfer":8865,"swimmer":423,"sailboat":2928} framesWithAnyConvoy 12216 of 288000 (4.2%) births {"sailboat":292,"surfer":212,"swimmer":201} ov 0 dup 0
+live big convoyFramesByType {} framesWithAnyConvoy 0 of 72000 (0.0%) births {"sailboat":20,"surfer":30,"swimmer":30,"tanker":5,"large_ship":5} ov 0 dup 0
+live tanker convoyFramesByType {} framesWithAnyConvoy 0 of 72000 (0.0%) births {"sailboat":5,"surfer":10,"swimmer":5,"large_ship":5,"tanker":5} ov 0 dup 0

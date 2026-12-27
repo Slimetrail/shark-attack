@@ -1,0 +1,102 @@
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 0, "y": -2.4} 2.9
+cdp_touch padtests 4.3
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 0, "y": -2.4} 6.5
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 7.3
+cdp_touch cdp touchMove {"1": [110.0, 342.0]} 8.3
+cdp_touch cdp touchEnd id 1 10.2
+cdp_touch padtests 11.3
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 3.419, "y": -2.4} 13.5
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 14.2
+cdp_touch cdp touchMove {"1": [34.0, 342.0]} 14.9
+cdp_touch cdp touchEnd id 1 17.1
+cdp_touch padtests 18.4
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 1.573, "y": -2.4} 20.4
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 21.0
+cdp_touch cdp touchMove {"1": [72.0, 304.0]} 21.6
+cdp_touch cdp touchEnd id 1 23.2
+cdp_touch padtests 24.4
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 0.818, "y": 2.571} 26.5
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 27.2
+cdp_touch cdp touchMove {"1": [72.0, 380.0]} 28.4
+cdp_touch cdp touchEnd id 1 30.6
+cdp_touch boost tap 32.1
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 0.679, "y": -0.947} 34.0
+cdp_touch cdp touchStart {"2": [869.0, 366.0]} 36.0
+cdp_touch cdp touchEnd id 2 37.3
+cdp_touch block2500 39.4
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": -6.529, "y": -1.158} 40.9
+cdp_touch cdp touchStart {"2": [869.0, 366.0]} 43.9
+cdp_touch cdp touchEnd id 2 45.6
+cdp_touch block2500 46.2
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": -22.349, "y": -1.158} 47.6
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 50.3
+cdp_touch cdp touchMove {"1": [110.0, 342.0]} 50.8
+cdp_touch cdp touchStart {"1": [110.0, 342.0], "2": [869.0, 366.0]} 52.1
+cdp_touch cdp touchEnd id 2 53.8
+cdp_touch cdp touchEnd id 1 55.4
+cdp_touch block2500 56.4
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": -9.39, "y": -1.158} 58.2
+cdp_touch cdp touchStart {"2": [869.0, 366.0]} 61.2
+cdp_touch cdp touchStart {"2": [869.0, 366.0], "1": [72.0, 342.0]} 62.3
+cdp_touch cdp touchMove {"2": [869.0, 366.0], "1": [34.0, 342.0]} 62.7
+cdp_touch cdp touchEnd id 1 64.5
+cdp_touch cdp touchEnd id 2 66.1
+cdp_touch block2500 67.2
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": -24.265, "y": -1.743} 68.9
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 71.7
+cdp_touch cdp touchMove {"1": [72.0, 304.0]} 72.2
+cdp_touch cdp touchStart {"1": [72.0, 304.0], "2": [869.0, 366.0]} 73.0
+cdp_touch cdp touchEnd id 1 74.2
+cdp_touch cdp touchEnd id 2 75.0
+cdp_touch pad_pointerup/touchend 75.8
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": -29.937, "y": 6.841} 77.3
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 78.4
+cdp_touch cdp touchMove {"1": [110.0, 342.0]} 78.9
+cdp_touch cdp touchEnd id 1 80.2
+cdp_touch boost_pointerup/touchend 81.3
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": -25.719, "y": -3.722} 82.8
+cdp_touch cdp touchStart {"2": [869.0, 366.0]} 83.8
+cdp_touch cdp touchEnd id 2 84.9
+cdp_touch pad_touchcancel 85.7
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": -3.192, "y": -3.758} 87.6
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 88.7
+cdp_touch cdp touchMove {"1": [110.0, 342.0]} 89.4
+cdp_touch boost_touchcancel 91.6
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 11.116, "y": -3.758} 93.4
+cdp_touch cdp touchStart {"2": [869.0, 366.0]} 94.5
+cdp_touch multi_touchcancel 96.3
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 28.087, "y": -3.758} 97.7
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 98.7
+cdp_touch cdp touchMove {"1": [110.0, 342.0]} 99.4
+cdp_touch cdp touchStart {"1": [110.0, 342.0], "2": [869.0, 366.0]} 99.8
+cdp_touch pad_window_blur 101.7
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 71.573, "y": -3.758} 103.1
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 104.1
+cdp_touch cdp touchMove {"1": [110.0, 342.0]} 104.5
+cdp_touch boost_window_blur 106.6
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 87.701, "y": -3.758} 108.2
+cdp_touch cdp touchStart {"2": [869.0, 366.0]} 109.2
+cdp_touch multi_window_blur 111.6
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 110.448, "y": -3.758} 113.3
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 114.4
+cdp_touch cdp touchMove {"1": [110.0, 342.0]} 115.2
+cdp_touch cdp touchStart {"1": [110.0, 342.0], "2": [869.0, 366.0]} 115.8
+cdp_touch pad_visibilitychange_hidden 118.3
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 142.807, "y": -3.892} 119.8
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 120.8
+cdp_touch cdp touchMove {"1": [110.0, 342.0]} 121.6
+cdp_touch boost_visibilitychange_hidden 124.3
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 139.73, "y": -4.163} 125.4
+cdp_touch cdp touchStart {"2": [869.0, 366.0]} 126.3
+cdp_touch multi_visibilitychange_hidden 128.2
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 170.283, "y": -4.163} 129.3
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 130.3
+cdp_touch cdp touchMove {"1": [110.0, 342.0]} 130.7
+cdp_touch cdp touchStart {"1": [110.0, 342.0], "2": [869.0, 366.0]} 131.2
+cdp_touch pad_drag_off_element_then_release 133.1
+cdp_touch restart check {"screen": "play", "phase": "play", "paused": false, "onboarding": false, "x": 212.374, "y": -4.163} 134.0
+cdp_touch cdp touchStart {"1": [72.0, 342.0]} 135.0
+cdp_touch cdp touchMove {"1": [110.0, 342.0]} 135.3
+cdp_touch cdp touchMove {"1": [372.0, 192.0]} 136.1
+cdp_touch cdp touchEnd id 1 136.5
+cdp_touch partial written 136.9

@@ -196,6 +196,7 @@ this.score = 0;
 this.endReason = "";
 this.hitstopS = 0;
 this.cameraShake = 0;
+this.lastEnvBeat = { layer: 1, surfSwell: 0, nearPierLane: false, currentDir: 0, currentStrength: 0, updraftStrength: 0 };
 this.spawnTimerS = 0;
 this.vesselRespawnCooldownS = 0;
 this.predatorWarning = false;
@@ -282,6 +283,30 @@ return base * (this.species.speed || 1.0);
 }
 getDepthRaw(y = this.player.y) {
 return Math.max(0, -y) / DEPTH_M_PER_H;
+}
+_getEnvironmentalBeat(x, y, depthRaw = this.getDepthRaw(y)) {
+const layer = getDepthLayer(depthRaw);
+const beat = { layer, surfSwell: 0, nearPierLane: false, currentDir: 0, currentStrength: 0, updraftStrength: 0 };
+if (layer === 1) {
+if (y > -7.0) {
+const depthFade = clamp(1 - Math.max(0, -y) / 7.0, 0, 1);
+beat.surfSwell = Math.sin(x * 0.085 + this.timeS * 1.5) * depthFade;
+const pierMod = (((x % 46) + 46) % 46) - 23;
+beat.nearPierLane = Math.abs(pierMod) < 6.5;
+}
+} else if (layer === 2) {
+const wave = Math.sin(y * 0.13 + this.timeS * 0.22);
+if (Math.abs(wave) > 0.45) {
+beat.currentDir = wave > 0 ? 1 : -1;
+beat.currentStrength = clamp((Math.abs(wave) - 0.45) / 0.55, 0, 1);
+}
+} else {
+const plumeMod = (((x % 44) + 44) % 44) - 22;
+if (Math.abs(plumeMod) < 6.0) {
+beat.updraftStrength = clamp(1 - Math.abs(plumeMod) / 6.0, 0, 1);
+}
+}
+return beat;
 }
 isTankerSizeReached() {
 return this.player.lengthM >= SCALE_LADDER.tanker;
@@ -1006,6 +1031,23 @@ const viewH = Math.max(8, this.camera.framing.verticalSpanM);
 const runUpDist = Math.max(0, p.y - p.runUpStartY);
 const holdBonus = input.breachHeld ? 1.12 : 1.0;
 p.breachCharge = clamp(2.2 * (spd / Math.max(1, topSpeed)) * (runUpDist / viewH) * holdBonus, 0, 1);
+const envBeat = this._getEnvironmentalBeat(p.x, p.y);
+this.lastEnvBeat = envBeat;
+if (p.stunS <= 0) {
+if (envBeat.layer === 1 && envBeat.surfSwell !== 0) {
+p.y += envBeat.surfSwell * topSpeed * 0.075 * dt;
+if (envBeat.nearPierLane && p.vy > 0) {
+p.vy += topSpeed * 0.35 * dt;
+}
+} else if (envBeat.layer === 2 && envBeat.currentStrength > 0) {
+p.x += envBeat.currentDir * envBeat.currentStrength * topSpeed * 0.24 * dt;
+} else if (envBeat.layer === 3 && envBeat.updraftStrength > 0) {
+p.y += envBeat.updraftStrength * topSpeed * 0.34 * dt;
+if (p.vy > -topSpeed * 0.2) {
+p.vy = Math.min(effectiveTop * 1.18, p.vy + envBeat.updraftStrength * topSpeed * 0.65 * dt);
+}
+}
+}
 p.x += p.vx * dt;
 p.y += p.vy * dt;
 if (Math.abs(p.vx) > 0.2) p.facing = p.vx >= 0 ? 1 : -1;
@@ -1160,6 +1202,18 @@ const dd = clamp(this.getDepthRaw(y), dMin, dMax);
 y = -(dd * DEPTH_M_PER_H);
 }
 this._spawnPreyAt(x, y, playerLayer);
+if (i === 0 && this.prey.length < 116) {
+if (playerLayer === 1 && this._rng() < 0.35) {
+for (let k = 0; k < 3; k++) {
+this._spawnPreyAt(x + randRange(this._rng, -1.8, 1.8), Math.min(-1.0, y + randRange(this._rng, -1.2, 1.2)), 1, "small_fish");
+}
+} else if (playerLayer === 3 && this._rng() < 0.4) {
+const plumeCenterX = Math.round((x - 22) / 44) * 44 + 22;
+for (let k = 0; k < 3; k++) {
+this._spawnPreyAt(plumeCenterX + randRange(this._rng, -3.0, 3.0), y + randRange(this._rng, -2.5, 2.5), 3, "large_fish");
+}
+}
+}
 }
 }
 const deepSpawnLayer = (playerLayer >= 3 || this.getDepthRaw() >= 1.95) ? 3 : playerLayer;
@@ -1844,6 +1898,9 @@ swimPhase: s.swimPhase,
 }));
 return {
 mode: this.phase === "title" ? "title" : "gameplay",
+modeId: this.modeId,
+huntStageId: this.huntStageId,
+envBeat: this.lastEnvBeat,
 phase: this.phase,
 timeS: this.timeS,
 depthRaw,

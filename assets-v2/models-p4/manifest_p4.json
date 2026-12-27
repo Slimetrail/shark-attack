@@ -1,0 +1,546 @@
+{
+  "work_order": "WO-SA-ART-3D-P4-GIANTS",
+  "door_refs": [
+    "t2902u",
+    "t2857u",
+    "M-792428",
+    "M-792438",
+    "M-792440",
+    "M-882717",
+    "M-952517"
+  ],
+  "project": "Shark Attack",
+  "phase": "Phase 4 \u2014 4 Deep-Sea Giants PBR GLBs (Swim-Animation-Ready, Native Blender 4.2.3)",
+  "coordinate_convention": {
+    "gltf_standard": "glTF 2.0 Y-up right-handed",
+    "forward_axis": "+X",
+    "up_axis": "+Y",
+    "right_axis": "+Z",
+    "units": "meters (1 unit = 1 m)",
+    "origin": "centered at (0, 0, 0)",
+    "swim_undulation_axis": "longitudinal X edge-loops (body/arms/tentacles/whip-tail) + spanwise Z wing-flapping loops (manta)"
+  },
+  "s24_budget_anchor": "M-952517 (0.25x S24 Ultra sustained 60 fps 20-min ceiling, <= 3,800 tris/model)",
+  "scale_ladder_verified_strictly_increasing": true,
+  "scale_ladder_with_p3b_ref": [
+    {
+      "filename": "shark_white.glb",
+      "pack": "models-p3-sharks (ref)",
+      "primary_span_m": 4.5,
+      "axis": "X"
+    },
+    {
+      "filename": "deep_giant_manta.glb",
+      "pack": "models-p4",
+      "primary_span_m": 7.0,
+      "axis": "Z (wingspan); X length 6.2056 m"
+    },
+    {
+      "filename": "deep_giant_squid.glb",
+      "pack": "models-p4",
+      "primary_span_m": 14.0,
+      "axis": "X"
+    },
+    {
+      "filename": "deep_sperm_whale.glb",
+      "pack": "models-p4",
+      "primary_span_m": 18.0,
+      "axis": "X"
+    },
+    {
+      "filename": "deep_blue_whale.glb",
+      "pack": "models-p4",
+      "primary_span_m": 28.0,
+      "axis": "X"
+    }
+  ],
+  "pack_summary": {
+    "asset_count": 4,
+    "total_tris": 11936,
+    "max_tris_per_asset": 3204,
+    "tri_budget_max": 3800,
+    "total_bytes": 1565840,
+    "all_single_draw_call": true,
+    "all_meshes_watertight_manifold": true,
+    "all_textures_rgba8_lte_512": true,
+    "all_swim_animation_ready": true
+  },
+  "assets": [
+    {
+      "filename": "deep_giant_squid.glb",
+      "archetype_coverage": "Abyssal cephalopod apex giant (Phase 4 deep-sea giant, WO-SA-ART-3D-P4-GIANTS)",
+      "description": "Deep-Sea Giant Squid (Architeuthis) \u2014 14.0 m crimson-vermilion abyssal torpedo mantle with diamond arrow fins, muscular collar & ventral siphon, huge pale luminous abyssal eyes with dark glossy pupils, 8 sculpted trailing arms + 2 long club-tipped feeding tentacles streaming aft along -X, wet-skin chromatophore & sucker PBR",
+      "forward_axis": "+X",
+      "target_length_x_m": 14.0,
+      "bbox_m": {
+        "min": [
+          -7,
+          -0.5822,
+          -1.0727
+        ],
+        "max": [
+          7,
+          0.5822,
+          1.0727
+        ],
+        "size": [
+          14,
+          1.1644,
+          2.1454
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X, up +Y, right +Z",
+      "swim_undulation_ready": true,
+      "swim_animation": {
+        "forward_axis": "+X",
+        "primary_undulation_axis": "Y/Z (jet-pulse mantle + trailing lateral/vertical tentacle waves)",
+        "total_deformation_rings": 170,
+        "zones": [
+          {
+            "zone": "mantle_and_fins",
+            "ring_count": 20,
+            "motion": "subtle jet-propulsion radial pulse & yaw",
+            "x_range_m": [
+              2.0456,
+              6.985
+            ]
+          },
+          {
+            "zone": "head_and_collar",
+            "ring_count": 6,
+            "motion": "low-amplitude pivot",
+            "x_range_m": [
+              0.9479,
+              2.0456
+            ]
+          },
+          {
+            "zone": "eight_trailing_arms",
+            "ring_count": 12,
+            "per_limb": true,
+            "limb_count": 8,
+            "motion": "traveling multi-arm trailing S-wave undulation",
+            "x_range_m": [
+              -2.9437,
+              1.1475
+            ]
+          },
+          {
+            "zone": "two_club_feeding_tentacles",
+            "ring_count": 24,
+            "per_limb": true,
+            "limb_count": 2,
+            "motion": "high-amplitude long-wavelength trailing whip & club wave",
+            "x_range_m": [
+              -6.9851,
+              1.0976
+            ]
+          }
+        ]
+      },
+      "tri_count": 3008,
+      "vert_count_bmesh": 1536,
+      "vert_count_gltf": 1536,
+      "tri_budget_max": 3800,
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "material_count": 1,
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_deep_giant_squid"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "deep_giant_squid_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 109347
+          },
+          {
+            "name": "deep_giant_squid_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 51361
+          },
+          {
+            "name": "deep_giant_squid_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 182576
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 412272,
+      "sha256": "4f22e3eee07124253e455638850d6d3ada05d5b437cba1a79ff48476dcadca03"
+    },
+    {
+      "filename": "deep_sperm_whale.glb",
+      "archetype_coverage": "Abyssal toothed cetacean titan (Phase 4 deep-sea giant, WO-SA-ART-3D-P4-GIANTS)",
+      "description": "Deep-Sea Sperm Whale (Physeter macrocephalus) \u2014 18.0 m massive squared-off blunt spermaceti head (~1/3 body length) with left-offset blowhole boss, narrow underslung lower jaw with 14 sculpted ivory conical teeth, dark slate-grey corrugated wrinkled skin & pale giant-squid sucker scars, low dorsal hump + 4 scalloped ridge knuckles, paddle pectorals, broad notched horizontal tail flukes",
+      "forward_axis": "+X",
+      "target_length_x_m": 18.0,
+      "bbox_m": {
+        "min": [
+          -9,
+          -1.6825,
+          -2.4647
+        ],
+        "max": [
+          9,
+          1.6825,
+          2.4647
+        ],
+        "size": [
+          18,
+          3.365,
+          4.9294
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X, up +Y, right +Z",
+      "swim_undulation_ready": true,
+      "swim_animation": {
+        "forward_axis": "+X",
+        "primary_undulation_axis": "Y (dorsoventral cetacean fluke & body wave)",
+        "total_deformation_rings": 46,
+        "zones": [
+          {
+            "zone": "spermaceti_head_and_jaw",
+            "ring_count": 17,
+            "motion": "low-amplitude pitch/yaw tracking",
+            "x_range_m": [
+              2.8048,
+              9.008
+            ]
+          },
+          {
+            "zone": "corrugated_torso_and_dorsal_ridge",
+            "ring_count": 18,
+            "motion": "traveling dorsoventral Y body undulation",
+            "x_range_m": [
+              -4.499,
+              2.8048
+            ]
+          },
+          {
+            "zone": "caudal_peduncle_and_flukes",
+            "ring_count": 11,
+            "motion": "high-amplitude dorsoventral Y fluke thrust stroke",
+            "x_range_m": [
+              -9.0013,
+              -4.499
+            ]
+          }
+        ]
+      },
+      "tri_count": 3204,
+      "vert_count_bmesh": 1646,
+      "vert_count_gltf": 1646,
+      "tri_budget_max": 3800,
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "material_count": 1,
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_deep_sperm_whale"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "deep_sperm_whale_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 147643
+          },
+          {
+            "name": "deep_sperm_whale_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 123025
+          },
+          {
+            "name": "deep_sperm_whale_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 109168
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 453520,
+      "sha256": "feeb6e1349cf8db14b89ad8706e5d772cc0fa28b1cf4940631579c6c6a80a077"
+    },
+    {
+      "filename": "deep_blue_whale.glb",
+      "archetype_coverage": "Colossal pelagic baleen ocean titan (Phase 4 deep-sea giant, WO-SA-ART-3D-P4-GIANTS)",
+      "description": "Deep-Sea Blue Whale (Balaenoptera musculus) \u2014 28.0 m majestic mottled cerulean-slate ocean titan with broad U-shaped streamlined rostrum & median ridge, splashguard blowhole, sculpted & shaded ventral throat pleats (rorqual grooves), long swept falcate pectoral flippers, small aft dorsal fin, and immense 6.8 m horizontal notched tail flukes",
+      "forward_axis": "+X",
+      "target_length_x_m": 28.0,
+      "bbox_m": {
+        "min": [
+          -14,
+          -1.8655,
+          -5.2136
+        ],
+        "max": [
+          14,
+          1.8655,
+          5.2136
+        ],
+        "size": [
+          28,
+          3.731,
+          10.4272
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X, up +Y, right +Z",
+      "swim_undulation_ready": true,
+      "swim_animation": {
+        "forward_axis": "+X",
+        "primary_undulation_axis": "Y (dorsoventral cetacean undulation)",
+        "total_deformation_rings": 51,
+        "zones": [
+          {
+            "zone": "rostrum_and_throat_pleats",
+            "ring_count": 14,
+            "motion": "low-amplitude steady glide tracking",
+            "x_range_m": [
+              7.0049,
+              14.008
+            ]
+          },
+          {
+            "zone": "mid_body_and_dorsal",
+            "ring_count": 24,
+            "motion": "traveling majestic dorsoventral Y body wave",
+            "x_range_m": [
+              -6.5011,
+              7.0049
+            ]
+          },
+          {
+            "zone": "caudal_peduncle_and_flukes",
+            "ring_count": 13,
+            "motion": "high-amplitude dorsoventral Y broad fluke thrust",
+            "x_range_m": [
+              -14.0044,
+              -6.5011
+            ]
+          }
+        ]
+      },
+      "tri_count": 3124,
+      "vert_count_bmesh": 1578,
+      "vert_count_gltf": 1578,
+      "tri_budget_max": 3800,
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "material_count": 1,
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_deep_blue_whale"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "deep_blue_whale_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 81563
+          },
+          {
+            "name": "deep_blue_whale_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 104189
+          },
+          {
+            "name": "deep_blue_whale_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 147628
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 404404,
+      "sha256": "15534bf61390675a2b0de419267a40f5df88415ce7e3e5b7afc6555ac862fc50"
+    },
+    {
+      "filename": "deep_giant_manta.glb",
+      "archetype_coverage": "Pelagic diamond-winged giant ray (Phase 4 deep-sea giant, WO-SA-ART-3D-P4-GIANTS)",
+      "description": "Deep-Sea Giant Manta Ray (Mobula birostris) \u2014 7.0 m wingspan along Z (6.21 m length along X), dramatic curved aerodynamic diamond pectoral wings with spanwise flapping loops, forward-curled paired cephalic lobes flanking wide terminal mouth, small tail-base dorsal fin, slender trailing whip tail along -X, jet-indigo dorsal with iconic pale chevron shoulder blazes & bright white ventral belly with 5 pairs of dark gill slits",
+      "forward_axis": "+X",
+      "target_wingspan_z_m": 7.0,
+      "bbox_m": {
+        "min": [
+          -3.1026,
+          -0.318,
+          -3.5
+        ],
+        "max": [
+          3.1026,
+          0.318,
+          3.5
+        ],
+        "size": [
+          6.2052,
+          0.636,
+          7.0
+        ]
+      },
+      "pivot_convention": "centered at (0, 0, 0); nose +X, tail -X, up +Y, right +Z",
+      "swim_undulation_ready": true,
+      "swim_animation": {
+        "forward_axis": "+X",
+        "primary_undulation_axis": "Y (spanwise Z wing-flapping wave + longitudinal whip-tail trail)",
+        "total_deformation_rings": 59,
+        "zones": [
+          {
+            "zone": "left_pectoral_wing_spanwise",
+            "ring_count": 19,
+            "motion": "traveling spanwise vertical Y wing-flapping wave (port)",
+            "x_range_m": [
+              -0.5776,
+              2.2713
+            ],
+            "z_range_m": [
+              -3.4863,
+              -0.0
+            ]
+          },
+          {
+            "zone": "right_pectoral_wing_spanwise",
+            "ring_count": 19,
+            "motion": "traveling spanwise vertical Y wing-flapping wave (starboard)",
+            "x_range_m": [
+              -0.5776,
+              2.2713
+            ],
+            "z_range_m": [
+              -0.0,
+              3.4863
+            ]
+          },
+          {
+            "zone": "cephalic_lobes",
+            "ring_count": 10,
+            "per_limb": true,
+            "limb_count": 2,
+            "motion": "subtle forward scoop pitch",
+            "x_range_m": [
+              1.9724,
+              3.0881
+            ]
+          },
+          {
+            "zone": "slender_whip_tail",
+            "ring_count": 20,
+            "motion": "trailing vertical/lateral whip undulation",
+            "x_range_m": [
+              -3.0877,
+              -0.3485
+            ]
+          }
+        ]
+      },
+      "tri_count": 2600,
+      "vert_count_bmesh": 1314,
+      "vert_count_gltf": 1314,
+      "tri_budget_max": 3800,
+      "mesh_count": 1,
+      "primitive_count": 1,
+      "material_count": 1,
+      "draw_calls": 1,
+      "material_names": [
+        "MAT_deep_giant_manta"
+      ],
+      "texture_audit": {
+        "all_rgba8": true,
+        "all_lte_512": true,
+        "rgba8_post_normalized": false,
+        "images": [
+          {
+            "name": "deep_giant_manta_normal",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 67875
+          },
+          {
+            "name": "deep_giant_manta_orm",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 72163
+          },
+          {
+            "name": "deep_giant_manta_albedo",
+            "width": 512,
+            "height": 512,
+            "bit_depth": 8,
+            "color_type": 6,
+            "bytes": 96167
+          }
+        ]
+      },
+      "mesh_audit": {
+        "watertight_manifold": true,
+        "non_manifold_edges": 0,
+        "non_manifold_verts": 0,
+        "degenerate_faces": 0,
+        "uv_nan_inf": 0
+      },
+      "bytes": 295644,
+      "sha256": "0b19fdbd0618b357b6fc9622f1dc1038b52cc8646cee36e16a5d07a5bc3a77e7"
+    }
+  ]
+}

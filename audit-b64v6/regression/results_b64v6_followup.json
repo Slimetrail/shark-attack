@@ -1,0 +1,113 @@
+{
+ "update_status_sequence": [
+  "Checking for update...",
+  "Checking for update...",
+  "Checking for update...",
+  "Checking for update...",
+  "Checking for update...",
+  "Checking for update...",
+  "Checking for update...",
+  "Checking for update...",
+  "Checking for update...",
+  "Checking for update...",
+  "Checking for update...",
+  "Checking for update..."
+ ],
+ "update_btn_text_after": "Update",
+ "credits_pointer_events": "none",
+ "pause_p_lower": {
+  "pause": true,
+  "cd": false,
+  "cdn": "3",
+  "hud": true
+ },
+ "after_resume_from_p": [
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "3",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "3",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "3",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "2",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "2",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "2",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "2",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "2",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "1",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "1",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "1",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": true,
+   "cdn": "1",
+   "hud": true
+  },
+  {
+   "pause": false,
+   "cd": false,
+   "cdn": "1",
+   "hud": true
+  }
+ ],
+ "offline_title_play_visible": true,
+ "offline_credits": "Designed and created by SlimeTrail Productions",
+ "offline_update_visible": true,
+ "offline_build_label": "Build 64 \u00b7 Version 6",
+ "offline_sw_controller": "http://127.0.0.1:43271/sw.js",
+ "console_errors": [],
+ "page_errors": [],
+ "http_errors": [],
+ "request_failed": []
+}

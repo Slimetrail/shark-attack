@@ -1,0 +1,4868 @@
+{
+ "workOrder": "WO-SA646-QA",
+ "generated": "2026-12-19T05:38:15",
+ "port": 45481,
+ "results": [
+  {
+   "run": "915x412_dpr2_touch",
+   "viewport": [
+    915,
+    412
+   ],
+   "dpr": 2,
+   "has_touch": true,
+   "steps": [
+    "title",
+    "pick",
+    "onboarding",
+    "gameplay"
+   ],
+   "titleControls": {
+    "tiltHidden": false,
+    "boostHidden": true
+   },
+   "onboardingShown": true,
+   "onboardControls": {
+    "tiltHidden": false,
+    "boostHidden": false
+   },
+   "measure": {
+    "viewport": {
+     "vw": 915,
+     "vh": 412,
+     "dpr": 2,
+     "shortLandscapeMQ": false,
+     "maxTouchPoints": 1,
+     "coarse": true
+    },
+    "state": {
+     "hud": true,
+     "title": false,
+     "pick": false,
+     "onboard": false,
+     "pause": false,
+     "over": false,
+     "score": "4",
+     "size": "2.0 m"
+    },
+    "tiltPad": {
+     "sel": "#tilt-pad",
+     "visible": true,
+     "display": "block",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 16,
+      "top": 286,
+      "right": 128,
+      "bottom": 398,
+      "width": 112,
+      "height": 112
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "16px",
+      "right": "787px",
+      "bottom": "14px",
+      "width": "112px",
+      "height": "112px"
+     }
+    },
+    "tiltChildren": [
+     {
+      "sel": "span.tilt-chev.tilt-chev-up",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 66.34,
+       "top": 292.34,
+       "right": 77.66,
+       "bottom": 303.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "51px",
+       "bottom": "95px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-down",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 66.34,
+       "top": 380.34,
+       "right": 77.66,
+       "bottom": 391.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "51px",
+       "bottom": "7px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-left",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 22.34,
+       "top": 336.34,
+       "right": 33.66,
+       "bottom": 347.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "7px",
+       "right": "95px",
+       "bottom": "51px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-right",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 110.34,
+       "top": 336.34,
+       "right": 121.66,
+       "bottom": 347.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "95px",
+       "right": "7px",
+       "bottom": "51px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#tilt-knob",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 49,
+       "top": 319,
+       "right": 95,
+       "bottom": 365,
+       "width": 46,
+       "height": 46
+      },
+      "clippedPct": 0,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "32px",
+       "bottom": "32px",
+       "width": "46px",
+       "height": "46px"
+      }
+     }
+    ],
+    "boost": {
+     "sel": "#boost",
+     "visible": true,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 837,
+      "top": 334,
+      "right": 901,
+      "bottom": 398,
+      "width": 64,
+      "height": 64
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "BOOST",
+     "cssPos": {
+      "left": "837px",
+      "right": "14px",
+      "bottom": "14px",
+      "width": "64px",
+      "height": "64px"
+     }
+    },
+    "hudBottom": {
+     "sel": "div.hud-bottom",
+     "visible": false,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 144,
+      "top": 400,
+      "right": 819,
+      "bottom": 400,
+      "width": 675,
+      "height": 0
+     },
+     "clippedPct": null,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "144px",
+      "right": "96px",
+      "bottom": "12px",
+      "width": "675px",
+      "height": "0px"
+     }
+    },
+    "hudBottomChildren": [
+     {
+      "sel": "#hudToast",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudBreachCue",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "Swim down, then surge UP fast for a FULL BREACH!",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudHuntStrip",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerBox",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "min(290px, 100%)",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-head",
+      "visible": false,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "span",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerStatus",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-track",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#hudTankerFill",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "0%",
+       "height": "100%"
+      }
+     }
+    ],
+    "placement": {
+     "tiltBottomLeft": true,
+     "tiltCenterX": 72,
+     "tiltCenterY": 342,
+     "boostBottomRight": true,
+     "boostCenterX": 869,
+     "boostCenterY": 366
+    },
+    "edgeClearances": {
+     "tiltPad": {
+      "left": 16,
+      "right": 787,
+      "top": 286,
+      "bottom": 14
+     },
+     "boost": {
+      "left": 837,
+      "right": 14,
+      "top": 334,
+      "bottom": 14
+     },
+     "hudBottom": {
+      "left": 144,
+      "right": 96,
+      "top": 400,
+      "bottom": 12
+     }
+    },
+    "pairs": {
+     "tilt-pad <-> boost": {
+      "horizontalGap": 709,
+      "verticalGap": -64,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "tilt-pad <-> .hud-bottom (container)": {
+      "horizontalGap": 16,
+      "verticalGap": 2,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "boost <-> .hud-bottom (container)": {
+      "horizontalGap": 18,
+      "verticalGap": 2,
+      "overlaps": false,
+      "overlapArea": 0
+     }
+    },
+    "widgetPairs": [
+     {
+      "widget": "div.hud-top",
+      "vsTilt": {
+       "horizontalGap": -112,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": -64,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-top-left",
+      "vsTilt": {
+       "horizontalGap": -112,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 690.41,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-score-box",
+      "vsTilt": {
+       "horizontalGap": -72.59,
+       "verticalGap": 237,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 748.41,
+       "verticalGap": 285,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-kicker",
+      "vsTilt": {
+       "horizontalGap": -36.03,
+       "verticalGap": 245,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 777.97,
+       "verticalGap": 293,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudScoreVal",
+      "vsTilt": {
+       "horizontalGap": -10.56,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 759.41,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#pauseBtn",
+      "vsTilt": {
+       "horizontalGap": -29.41,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 690.41,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "svg",
+      "vsTilt": {
+       "horizontalGap": -15.41,
+       "verticalGap": 244,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 704.41,
+       "verticalGap": 292,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-center",
+      "vsTilt": {
+       "horizontalGap": 266.8,
+       "verticalGap": 236,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 182.2,
+       "verticalGap": 284,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-growth-box",
+      "vsTilt": {
+       "horizontalGap": 266.8,
+       "verticalGap": 236,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 182.2,
+       "verticalGap": 284,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-growth-head",
+      "vsTilt": {
+       "horizontalGap": 277.8,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 193.2,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeLine",
+      "vsTilt": {
+       "horizontalGap": 358.64,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 274.05,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudLvlLabel",
+      "vsTilt": {
+       "horizontalGap": 358.64,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 315.3,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeMeta",
+      "vsTilt": {
+       "horizontalGap": 403.52,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 274.05,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-hp-strip",
+      "vsTilt": {
+       "horizontalGap": 277.8,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 193.2,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-hp-kicker",
+      "vsTilt": {
+       "horizontalGap": 277.8,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 417.47,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.mini-track",
+      "vsTilt": {
+       "horizontalGap": 296.53,
+       "verticalGap": 246.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 193.2,
+       "verticalGap": 294.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudHpFill",
+      "vsTilt": {
+       "horizontalGap": 296.53,
+       "verticalGap": 246.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 193.2,
+       "verticalGap": 294.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     }
+    ],
+    "coverage": {
+     "tiltPad": {
+      "coveredPct": 0,
+      "coverers": {}
+     },
+     "boost": {
+      "coveredPct": 0,
+      "coverers": {}
+     }
+    },
+    "docOverflow": {
+     "scrollW": 915,
+     "scrollH": 412
+    }
+   },
+   "screenshot": "/workspace/projects/shark-attack/audit-b64v6/compatibility/915x412_dpr2_gameplay.png"
+  },
+  {
+   "run": "915x412_dpr2_notouch",
+   "viewport": [
+    915,
+    412
+   ],
+   "dpr": 2,
+   "has_touch": false,
+   "steps": [
+    "title",
+    "pick",
+    "onboarding",
+    "gameplay"
+   ],
+   "titleControls": {
+    "tiltHidden": false,
+    "boostHidden": true
+   },
+   "onboardingShown": true,
+   "onboardControls": {
+    "tiltHidden": false,
+    "boostHidden": false
+   },
+   "measure": {
+    "viewport": {
+     "vw": 915,
+     "vh": 412,
+     "dpr": 2,
+     "shortLandscapeMQ": false,
+     "maxTouchPoints": 0,
+     "coarse": false
+    },
+    "state": {
+     "hud": true,
+     "title": false,
+     "pick": false,
+     "onboard": false,
+     "pause": false,
+     "over": false,
+     "score": "4",
+     "size": "2.0 m"
+    },
+    "tiltPad": {
+     "sel": "#tilt-pad",
+     "visible": true,
+     "display": "block",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 16,
+      "top": 286,
+      "right": 128,
+      "bottom": 398,
+      "width": 112,
+      "height": 112
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "16px",
+      "right": "787px",
+      "bottom": "14px",
+      "width": "112px",
+      "height": "112px"
+     }
+    },
+    "tiltChildren": [
+     {
+      "sel": "span.tilt-chev.tilt-chev-up",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 66.34,
+       "top": 292.34,
+       "right": 77.66,
+       "bottom": 303.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "51px",
+       "bottom": "95px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-down",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 66.34,
+       "top": 380.34,
+       "right": 77.66,
+       "bottom": 391.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "51px",
+       "bottom": "7px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-left",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 22.34,
+       "top": 336.34,
+       "right": 33.66,
+       "bottom": 347.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "7px",
+       "right": "95px",
+       "bottom": "51px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-right",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 110.34,
+       "top": 336.34,
+       "right": 121.66,
+       "bottom": 347.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "95px",
+       "right": "7px",
+       "bottom": "51px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#tilt-knob",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 49,
+       "top": 319,
+       "right": 95,
+       "bottom": 365,
+       "width": 46,
+       "height": 46
+      },
+      "clippedPct": 0,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "32px",
+       "bottom": "32px",
+       "width": "46px",
+       "height": "46px"
+      }
+     }
+    ],
+    "boost": {
+     "sel": "#boost",
+     "visible": true,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 837,
+      "top": 334,
+      "right": 901,
+      "bottom": 398,
+      "width": 64,
+      "height": 64
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "BOOST",
+     "cssPos": {
+      "left": "837px",
+      "right": "14px",
+      "bottom": "14px",
+      "width": "64px",
+      "height": "64px"
+     }
+    },
+    "hudBottom": {
+     "sel": "div.hud-bottom",
+     "visible": false,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 144,
+      "top": 400,
+      "right": 819,
+      "bottom": 400,
+      "width": 675,
+      "height": 0
+     },
+     "clippedPct": null,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "144px",
+      "right": "96px",
+      "bottom": "12px",
+      "width": "675px",
+      "height": "0px"
+     }
+    },
+    "hudBottomChildren": [
+     {
+      "sel": "#hudToast",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudBreachCue",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "Swim down, then surge UP fast for a FULL BREACH!",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudHuntStrip",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerBox",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "min(290px, 100%)",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-head",
+      "visible": false,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "span",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerStatus",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-track",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#hudTankerFill",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "0%",
+       "height": "100%"
+      }
+     }
+    ],
+    "placement": {
+     "tiltBottomLeft": true,
+     "tiltCenterX": 72,
+     "tiltCenterY": 342,
+     "boostBottomRight": true,
+     "boostCenterX": 869,
+     "boostCenterY": 366
+    },
+    "edgeClearances": {
+     "tiltPad": {
+      "left": 16,
+      "right": 787,
+      "top": 286,
+      "bottom": 14
+     },
+     "boost": {
+      "left": 837,
+      "right": 14,
+      "top": 334,
+      "bottom": 14
+     },
+     "hudBottom": {
+      "left": 144,
+      "right": 96,
+      "top": 400,
+      "bottom": 12
+     }
+    },
+    "pairs": {
+     "tilt-pad <-> boost": {
+      "horizontalGap": 709,
+      "verticalGap": -64,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "tilt-pad <-> .hud-bottom (container)": {
+      "horizontalGap": 16,
+      "verticalGap": 2,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "boost <-> .hud-bottom (container)": {
+      "horizontalGap": 18,
+      "verticalGap": 2,
+      "overlaps": false,
+      "overlapArea": 0
+     }
+    },
+    "widgetPairs": [
+     {
+      "widget": "div.hud-top",
+      "vsTilt": {
+       "horizontalGap": -112,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": -64,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-top-left",
+      "vsTilt": {
+       "horizontalGap": -112,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 690.41,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-score-box",
+      "vsTilt": {
+       "horizontalGap": -72.59,
+       "verticalGap": 237,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 748.41,
+       "verticalGap": 285,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-kicker",
+      "vsTilt": {
+       "horizontalGap": -36.03,
+       "verticalGap": 245,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 777.97,
+       "verticalGap": 293,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudScoreVal",
+      "vsTilt": {
+       "horizontalGap": -10.56,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 759.41,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#pauseBtn",
+      "vsTilt": {
+       "horizontalGap": -29.41,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 690.41,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "svg",
+      "vsTilt": {
+       "horizontalGap": -15.41,
+       "verticalGap": 244,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 704.41,
+       "verticalGap": 292,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-center",
+      "vsTilt": {
+       "horizontalGap": 266.8,
+       "verticalGap": 236,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 182.2,
+       "verticalGap": 284,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-growth-box",
+      "vsTilt": {
+       "horizontalGap": 266.8,
+       "verticalGap": 236,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 182.2,
+       "verticalGap": 284,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-growth-head",
+      "vsTilt": {
+       "horizontalGap": 277.8,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 193.2,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeLine",
+      "vsTilt": {
+       "horizontalGap": 358.64,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 274.05,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudLvlLabel",
+      "vsTilt": {
+       "horizontalGap": 358.64,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 315.3,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeMeta",
+      "vsTilt": {
+       "horizontalGap": 403.52,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 274.05,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-hp-strip",
+      "vsTilt": {
+       "horizontalGap": 277.8,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 193.2,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-hp-kicker",
+      "vsTilt": {
+       "horizontalGap": 277.8,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 417.47,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.mini-track",
+      "vsTilt": {
+       "horizontalGap": 296.53,
+       "verticalGap": 246.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 193.2,
+       "verticalGap": 294.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudHpFill",
+      "vsTilt": {
+       "horizontalGap": 296.53,
+       "verticalGap": 246.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 193.2,
+       "verticalGap": 294.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     }
+    ],
+    "coverage": {
+     "tiltPad": {
+      "coveredPct": 0,
+      "coverers": {}
+     },
+     "boost": {
+      "coveredPct": 0,
+      "coverers": {}
+     }
+    },
+    "docOverflow": {
+     "scrollW": 915,
+     "scrollH": 412
+    }
+   },
+   "screenshot": "/workspace/projects/shark-attack/audit-b64v6/compatibility/915x412_dpr2_gameplay_notouch.png"
+  },
+  {
+   "run": "880x412_dpr2_touch",
+   "viewport": [
+    880,
+    412
+   ],
+   "dpr": 2,
+   "has_touch": true,
+   "steps": [
+    "title",
+    "pick",
+    "onboarding",
+    "gameplay"
+   ],
+   "titleControls": {
+    "tiltHidden": false,
+    "boostHidden": true
+   },
+   "onboardingShown": true,
+   "onboardControls": {
+    "tiltHidden": false,
+    "boostHidden": false
+   },
+   "measure": {
+    "viewport": {
+     "vw": 880,
+     "vh": 412,
+     "dpr": 2,
+     "shortLandscapeMQ": false,
+     "maxTouchPoints": 1,
+     "coarse": true
+    },
+    "state": {
+     "hud": true,
+     "title": false,
+     "pick": false,
+     "onboard": false,
+     "pause": false,
+     "over": false,
+     "score": "4",
+     "size": "2.0 m"
+    },
+    "tiltPad": {
+     "sel": "#tilt-pad",
+     "visible": true,
+     "display": "block",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 16,
+      "top": 286,
+      "right": 128,
+      "bottom": 398,
+      "width": 112,
+      "height": 112
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "16px",
+      "right": "752px",
+      "bottom": "14px",
+      "width": "112px",
+      "height": "112px"
+     }
+    },
+    "tiltChildren": [
+     {
+      "sel": "span.tilt-chev.tilt-chev-up",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 66.34,
+       "top": 292.34,
+       "right": 77.66,
+       "bottom": 303.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "51px",
+       "bottom": "95px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-down",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 66.34,
+       "top": 380.34,
+       "right": 77.66,
+       "bottom": 391.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "51px",
+       "bottom": "7px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-left",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 22.34,
+       "top": 336.34,
+       "right": 33.66,
+       "bottom": 347.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "7px",
+       "right": "95px",
+       "bottom": "51px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-right",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 110.34,
+       "top": 336.34,
+       "right": 121.66,
+       "bottom": 347.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "95px",
+       "right": "7px",
+       "bottom": "51px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#tilt-knob",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 49,
+       "top": 319,
+       "right": 95,
+       "bottom": 365,
+       "width": 46,
+       "height": 46
+      },
+      "clippedPct": 0,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "32px",
+       "bottom": "32px",
+       "width": "46px",
+       "height": "46px"
+      }
+     }
+    ],
+    "boost": {
+     "sel": "#boost",
+     "visible": true,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 802,
+      "top": 334,
+      "right": 866,
+      "bottom": 398,
+      "width": 64,
+      "height": 64
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "BOOST",
+     "cssPos": {
+      "left": "802px",
+      "right": "14px",
+      "bottom": "14px",
+      "width": "64px",
+      "height": "64px"
+     }
+    },
+    "hudBottom": {
+     "sel": "div.hud-bottom",
+     "visible": false,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 144,
+      "top": 400,
+      "right": 784,
+      "bottom": 400,
+      "width": 640,
+      "height": 0
+     },
+     "clippedPct": null,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "144px",
+      "right": "96px",
+      "bottom": "12px",
+      "width": "640px",
+      "height": "0px"
+     }
+    },
+    "hudBottomChildren": [
+     {
+      "sel": "#hudToast",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudBreachCue",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "Swim down, then surge UP fast for a FULL BREACH!",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudHuntStrip",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerBox",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "min(290px, 100%)",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-head",
+      "visible": false,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "span",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerStatus",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-track",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#hudTankerFill",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "0%",
+       "height": "100%"
+      }
+     }
+    ],
+    "placement": {
+     "tiltBottomLeft": true,
+     "tiltCenterX": 72,
+     "tiltCenterY": 342,
+     "boostBottomRight": true,
+     "boostCenterX": 834,
+     "boostCenterY": 366
+    },
+    "edgeClearances": {
+     "tiltPad": {
+      "left": 16,
+      "right": 752,
+      "top": 286,
+      "bottom": 14
+     },
+     "boost": {
+      "left": 802,
+      "right": 14,
+      "top": 334,
+      "bottom": 14
+     },
+     "hudBottom": {
+      "left": 144,
+      "right": 96,
+      "top": 400,
+      "bottom": 12
+     }
+    },
+    "pairs": {
+     "tilt-pad <-> boost": {
+      "horizontalGap": 674,
+      "verticalGap": -64,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "tilt-pad <-> .hud-bottom (container)": {
+      "horizontalGap": 16,
+      "verticalGap": 2,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "boost <-> .hud-bottom (container)": {
+      "horizontalGap": 18,
+      "verticalGap": 2,
+      "overlaps": false,
+      "overlapArea": 0
+     }
+    },
+    "widgetPairs": [
+     {
+      "widget": "div.hud-top",
+      "vsTilt": {
+       "horizontalGap": -112,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": -64,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-top-left",
+      "vsTilt": {
+       "horizontalGap": -112,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 655.41,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-score-box",
+      "vsTilt": {
+       "horizontalGap": -72.59,
+       "verticalGap": 237,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 713.41,
+       "verticalGap": 285,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-kicker",
+      "vsTilt": {
+       "horizontalGap": -36.03,
+       "verticalGap": 245,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 742.97,
+       "verticalGap": 293,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudScoreVal",
+      "vsTilt": {
+       "horizontalGap": -10.56,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 724.41,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#pauseBtn",
+      "vsTilt": {
+       "horizontalGap": -29.41,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 655.41,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "svg",
+      "vsTilt": {
+       "horizontalGap": -15.41,
+       "verticalGap": 244,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 669.41,
+       "verticalGap": 292,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-center",
+      "vsTilt": {
+       "horizontalGap": 249.3,
+       "verticalGap": 236,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 164.7,
+       "verticalGap": 284,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-growth-box",
+      "vsTilt": {
+       "horizontalGap": 249.3,
+       "verticalGap": 236,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 164.7,
+       "verticalGap": 284,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-growth-head",
+      "vsTilt": {
+       "horizontalGap": 260.3,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 175.7,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeLine",
+      "vsTilt": {
+       "horizontalGap": 341.14,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 256.55,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudLvlLabel",
+      "vsTilt": {
+       "horizontalGap": 341.14,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 297.8,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeMeta",
+      "vsTilt": {
+       "horizontalGap": 386.02,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 256.55,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-hp-strip",
+      "vsTilt": {
+       "horizontalGap": 260.3,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 175.7,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-hp-kicker",
+      "vsTilt": {
+       "horizontalGap": 260.3,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 399.97,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.mini-track",
+      "vsTilt": {
+       "horizontalGap": 279.03,
+       "verticalGap": 246.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 175.7,
+       "verticalGap": 294.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudHpFill",
+      "vsTilt": {
+       "horizontalGap": 279.03,
+       "verticalGap": 246.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 175.7,
+       "verticalGap": 294.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     }
+    ],
+    "coverage": {
+     "tiltPad": {
+      "coveredPct": 0,
+      "coverers": {}
+     },
+     "boost": {
+      "coveredPct": 0,
+      "coverers": {}
+     }
+    },
+    "docOverflow": {
+     "scrollW": 880,
+     "scrollH": 412
+    }
+   },
+   "screenshot": "/workspace/projects/shark-attack/audit-b64v6/compatibility/880x412_dpr2_gameplay.png"
+  },
+  {
+   "run": "880x412_dpr2_notouch",
+   "viewport": [
+    880,
+    412
+   ],
+   "dpr": 2,
+   "has_touch": false,
+   "steps": [
+    "title",
+    "pick",
+    "onboarding",
+    "gameplay"
+   ],
+   "titleControls": {
+    "tiltHidden": false,
+    "boostHidden": true
+   },
+   "onboardingShown": true,
+   "onboardControls": {
+    "tiltHidden": false,
+    "boostHidden": false
+   },
+   "measure": {
+    "viewport": {
+     "vw": 880,
+     "vh": 412,
+     "dpr": 2,
+     "shortLandscapeMQ": false,
+     "maxTouchPoints": 0,
+     "coarse": false
+    },
+    "state": {
+     "hud": true,
+     "title": false,
+     "pick": false,
+     "onboard": false,
+     "pause": false,
+     "over": false,
+     "score": "4",
+     "size": "2.0 m"
+    },
+    "tiltPad": {
+     "sel": "#tilt-pad",
+     "visible": true,
+     "display": "block",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 16,
+      "top": 286,
+      "right": 128,
+      "bottom": 398,
+      "width": 112,
+      "height": 112
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "16px",
+      "right": "752px",
+      "bottom": "14px",
+      "width": "112px",
+      "height": "112px"
+     }
+    },
+    "tiltChildren": [
+     {
+      "sel": "span.tilt-chev.tilt-chev-up",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 66.34,
+       "top": 292.34,
+       "right": 77.66,
+       "bottom": 303.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "51px",
+       "bottom": "95px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-down",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 66.34,
+       "top": 380.34,
+       "right": 77.66,
+       "bottom": 391.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "51px",
+       "bottom": "7px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-left",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 22.34,
+       "top": 336.34,
+       "right": 33.66,
+       "bottom": 347.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "7px",
+       "right": "95px",
+       "bottom": "51px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-right",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 110.34,
+       "top": 336.34,
+       "right": 121.66,
+       "bottom": 347.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "95px",
+       "right": "7px",
+       "bottom": "51px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#tilt-knob",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 49,
+       "top": 319,
+       "right": 95,
+       "bottom": 365,
+       "width": 46,
+       "height": 46
+      },
+      "clippedPct": 0,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "55px",
+       "right": "32px",
+       "bottom": "32px",
+       "width": "46px",
+       "height": "46px"
+      }
+     }
+    ],
+    "boost": {
+     "sel": "#boost",
+     "visible": true,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 802,
+      "top": 334,
+      "right": 866,
+      "bottom": 398,
+      "width": 64,
+      "height": 64
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "BOOST",
+     "cssPos": {
+      "left": "802px",
+      "right": "14px",
+      "bottom": "14px",
+      "width": "64px",
+      "height": "64px"
+     }
+    },
+    "hudBottom": {
+     "sel": "div.hud-bottom",
+     "visible": false,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 144,
+      "top": 400,
+      "right": 784,
+      "bottom": 400,
+      "width": 640,
+      "height": 0
+     },
+     "clippedPct": null,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "144px",
+      "right": "96px",
+      "bottom": "12px",
+      "width": "640px",
+      "height": "0px"
+     }
+    },
+    "hudBottomChildren": [
+     {
+      "sel": "#hudToast",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudBreachCue",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "Swim down, then surge UP fast for a FULL BREACH!",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudHuntStrip",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerBox",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "min(290px, 100%)",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-head",
+      "visible": false,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "span",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerStatus",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-track",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#hudTankerFill",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "0%",
+       "height": "100%"
+      }
+     }
+    ],
+    "placement": {
+     "tiltBottomLeft": true,
+     "tiltCenterX": 72,
+     "tiltCenterY": 342,
+     "boostBottomRight": true,
+     "boostCenterX": 834,
+     "boostCenterY": 366
+    },
+    "edgeClearances": {
+     "tiltPad": {
+      "left": 16,
+      "right": 752,
+      "top": 286,
+      "bottom": 14
+     },
+     "boost": {
+      "left": 802,
+      "right": 14,
+      "top": 334,
+      "bottom": 14
+     },
+     "hudBottom": {
+      "left": 144,
+      "right": 96,
+      "top": 400,
+      "bottom": 12
+     }
+    },
+    "pairs": {
+     "tilt-pad <-> boost": {
+      "horizontalGap": 674,
+      "verticalGap": -64,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "tilt-pad <-> .hud-bottom (container)": {
+      "horizontalGap": 16,
+      "verticalGap": 2,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "boost <-> .hud-bottom (container)": {
+      "horizontalGap": 18,
+      "verticalGap": 2,
+      "overlaps": false,
+      "overlapArea": 0
+     }
+    },
+    "widgetPairs": [
+     {
+      "widget": "div.hud-top",
+      "vsTilt": {
+       "horizontalGap": -112,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": -64,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-top-left",
+      "vsTilt": {
+       "horizontalGap": -112,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 655.41,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-score-box",
+      "vsTilt": {
+       "horizontalGap": -72.59,
+       "verticalGap": 237,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 713.41,
+       "verticalGap": 285,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-kicker",
+      "vsTilt": {
+       "horizontalGap": -36.03,
+       "verticalGap": 245,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 742.97,
+       "verticalGap": 293,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudScoreVal",
+      "vsTilt": {
+       "horizontalGap": -10.56,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 724.41,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#pauseBtn",
+      "vsTilt": {
+       "horizontalGap": -29.41,
+       "verticalGap": 230,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 655.41,
+       "verticalGap": 278,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "svg",
+      "vsTilt": {
+       "horizontalGap": -15.41,
+       "verticalGap": 244,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 669.41,
+       "verticalGap": 292,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-center",
+      "vsTilt": {
+       "horizontalGap": 249.3,
+       "verticalGap": 236,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 164.7,
+       "verticalGap": 284,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-growth-box",
+      "vsTilt": {
+       "horizontalGap": 249.3,
+       "verticalGap": 236,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 164.7,
+       "verticalGap": 284,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-growth-head",
+      "vsTilt": {
+       "horizontalGap": 260.3,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 175.7,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeLine",
+      "vsTilt": {
+       "horizontalGap": 341.14,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 256.55,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudLvlLabel",
+      "vsTilt": {
+       "horizontalGap": 341.14,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 297.8,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeMeta",
+      "vsTilt": {
+       "horizontalGap": 386.02,
+       "verticalGap": 258,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 256.55,
+       "verticalGap": 306,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-hp-strip",
+      "vsTilt": {
+       "horizontalGap": 260.3,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 175.7,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-hp-kicker",
+      "vsTilt": {
+       "horizontalGap": 260.3,
+       "verticalGap": 242,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 399.97,
+       "verticalGap": 290,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.mini-track",
+      "vsTilt": {
+       "horizontalGap": 279.03,
+       "verticalGap": 246.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 175.7,
+       "verticalGap": 294.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudHpFill",
+      "vsTilt": {
+       "horizontalGap": 279.03,
+       "verticalGap": 246.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 175.7,
+       "verticalGap": 294.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     }
+    ],
+    "coverage": {
+     "tiltPad": {
+      "coveredPct": 0,
+      "coverers": {}
+     },
+     "boost": {
+      "coveredPct": 0,
+      "coverers": {}
+     }
+    },
+    "docOverflow": {
+     "scrollW": 880,
+     "scrollH": 412
+    }
+   },
+   "screenshot": "/workspace/projects/shark-attack/audit-b64v6/compatibility/880x412_dpr2_gameplay_notouch.png"
+  },
+  {
+   "run": "699x360_dpr2_touch",
+   "viewport": [
+    699,
+    360
+   ],
+   "dpr": 2,
+   "has_touch": true,
+   "steps": [
+    "title",
+    "pick",
+    "onboarding",
+    "gameplay"
+   ],
+   "titleControls": {
+    "tiltHidden": false,
+    "boostHidden": true
+   },
+   "onboardingShown": true,
+   "onboardControls": {
+    "tiltHidden": false,
+    "boostHidden": false
+   },
+   "measure": {
+    "viewport": {
+     "vw": 699,
+     "vh": 360,
+     "dpr": 2,
+     "shortLandscapeMQ": true,
+     "maxTouchPoints": 1,
+     "coarse": true
+    },
+    "state": {
+     "hud": true,
+     "title": false,
+     "pick": false,
+     "onboard": false,
+     "pause": false,
+     "over": false,
+     "score": "4",
+     "size": "2.0 m"
+    },
+    "tiltPad": {
+     "sel": "#tilt-pad",
+     "visible": true,
+     "display": "block",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 12,
+      "top": 250,
+      "right": 112,
+      "bottom": 350,
+      "width": 100,
+      "height": 100
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "12px",
+      "right": "587px",
+      "bottom": "10px",
+      "width": "100px",
+      "height": "100px"
+     }
+    },
+    "tiltChildren": [
+     {
+      "sel": "span.tilt-chev.tilt-chev-up",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 56.34,
+       "top": 256.34,
+       "right": 67.66,
+       "bottom": 267.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "49px",
+       "right": "45px",
+       "bottom": "83px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-down",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 56.34,
+       "top": 332.34,
+       "right": 67.66,
+       "bottom": 343.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "49px",
+       "right": "45px",
+       "bottom": "7px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-left",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 18.34,
+       "top": 294.34,
+       "right": 29.66,
+       "bottom": 305.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "7px",
+       "right": "83px",
+       "bottom": "45px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-right",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 94.34,
+       "top": 294.34,
+       "right": 105.66,
+       "bottom": 305.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "83px",
+       "right": "7px",
+       "bottom": "45px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#tilt-knob",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 39,
+       "top": 277,
+       "right": 85,
+       "bottom": 323,
+       "width": 46,
+       "height": 46
+      },
+      "clippedPct": 0,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "49px",
+       "right": "26px",
+       "bottom": "26px",
+       "width": "46px",
+       "height": "46px"
+      }
+     }
+    ],
+    "boost": {
+     "sel": "#boost",
+     "visible": true,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 621,
+      "top": 282,
+      "right": 685,
+      "bottom": 346,
+      "width": 64,
+      "height": 64
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "BOOST",
+     "cssPos": {
+      "left": "621px",
+      "right": "14px",
+      "bottom": "14px",
+      "width": "64px",
+      "height": "64px"
+     }
+    },
+    "hudBottom": {
+     "sel": "div.hud-bottom",
+     "visible": false,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 128,
+      "top": 350,
+      "right": 603,
+      "bottom": 350,
+      "width": 475,
+      "height": 0
+     },
+     "clippedPct": null,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "128px",
+      "right": "96px",
+      "bottom": "10px",
+      "width": "475px",
+      "height": "0px"
+     }
+    },
+    "hudBottomChildren": [
+     {
+      "sel": "#hudToast",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudBreachCue",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "Swim down, then surge UP fast for a FULL BREACH!",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudHuntStrip",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerBox",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "min(290px, 100%)",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-head",
+      "visible": false,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "span",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerStatus",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-track",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#hudTankerFill",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "0%",
+       "height": "100%"
+      }
+     }
+    ],
+    "placement": {
+     "tiltBottomLeft": true,
+     "tiltCenterX": 62,
+     "tiltCenterY": 300,
+     "boostBottomRight": true,
+     "boostCenterX": 653,
+     "boostCenterY": 314
+    },
+    "edgeClearances": {
+     "tiltPad": {
+      "left": 12,
+      "right": 587,
+      "top": 250,
+      "bottom": 10
+     },
+     "boost": {
+      "left": 621,
+      "right": 14,
+      "top": 282,
+      "bottom": 14
+     },
+     "hudBottom": {
+      "left": 128,
+      "right": 96,
+      "top": 350,
+      "bottom": 10
+     }
+    },
+    "pairs": {
+     "tilt-pad <-> boost": {
+      "horizontalGap": 509,
+      "verticalGap": -64,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "tilt-pad <-> .hud-bottom (container)": {
+      "horizontalGap": 16,
+      "verticalGap": 0,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "boost <-> .hud-bottom (container)": {
+      "horizontalGap": 18,
+      "verticalGap": 4,
+      "overlaps": false,
+      "overlapArea": 0
+     }
+    },
+    "widgetPairs": [
+     {
+      "widget": "div.hud-top",
+      "vsTilt": {
+       "horizontalGap": -100,
+       "verticalGap": 194,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": -64,
+       "verticalGap": 226,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-top-left",
+      "vsTilt": {
+       "horizontalGap": -100,
+       "verticalGap": 194,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 474.41,
+       "verticalGap": 226,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-score-box",
+      "vsTilt": {
+       "horizontalGap": -76.59,
+       "verticalGap": 201,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 532.41,
+       "verticalGap": 233,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-kicker",
+      "vsTilt": {
+       "horizontalGap": -36.03,
+       "verticalGap": 209,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 561.97,
+       "verticalGap": 241,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudScoreVal",
+      "vsTilt": {
+       "horizontalGap": -10.56,
+       "verticalGap": 206,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 543.41,
+       "verticalGap": 238,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#pauseBtn",
+      "vsTilt": {
+       "horizontalGap": -13.41,
+       "verticalGap": 194,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 474.41,
+       "verticalGap": 226,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "svg",
+      "vsTilt": {
+       "horizontalGap": 0.59,
+       "verticalGap": 208,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 488.41,
+       "verticalGap": 240,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-center",
+      "vsTilt": {
+       "horizontalGap": 185.97,
+       "verticalGap": 200,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 85.37,
+       "verticalGap": 232,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-growth-box",
+      "vsTilt": {
+       "horizontalGap": 185.97,
+       "verticalGap": 200,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 85.37,
+       "verticalGap": 232,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-growth-head",
+      "vsTilt": {
+       "horizontalGap": 196.97,
+       "verticalGap": 222,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 96.37,
+       "verticalGap": 254,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeLine",
+      "vsTilt": {
+       "horizontalGap": 266.64,
+       "verticalGap": 222,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 166.05,
+       "verticalGap": 254,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudLvlLabel",
+      "vsTilt": {
+       "horizontalGap": 266.64,
+       "verticalGap": 222,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 207.3,
+       "verticalGap": 254,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeMeta",
+      "vsTilt": {
+       "horizontalGap": 311.52,
+       "verticalGap": 222,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 166.05,
+       "verticalGap": 254,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-hp-strip",
+      "vsTilt": {
+       "horizontalGap": 196.97,
+       "verticalGap": 206,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 96.37,
+       "verticalGap": 238,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-hp-kicker",
+      "vsTilt": {
+       "horizontalGap": 196.97,
+       "verticalGap": 206,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 298.3,
+       "verticalGap": 238,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.mini-track",
+      "vsTilt": {
+       "horizontalGap": 215.7,
+       "verticalGap": 210.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 96.37,
+       "verticalGap": 242.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudHpFill",
+      "vsTilt": {
+       "horizontalGap": 215.7,
+       "verticalGap": 210.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 96.37,
+       "verticalGap": 242.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     }
+    ],
+    "coverage": {
+     "tiltPad": {
+      "coveredPct": 0,
+      "coverers": {}
+     },
+     "boost": {
+      "coveredPct": 0,
+      "coverers": {}
+     }
+    },
+    "docOverflow": {
+     "scrollW": 699,
+     "scrollH": 360
+    }
+   },
+   "screenshot": "/workspace/projects/shark-attack/audit-b64v6/compatibility/699x360_dpr2_gameplay.png"
+  },
+  {
+   "run": "699x360_dpr2_notouch",
+   "viewport": [
+    699,
+    360
+   ],
+   "dpr": 2,
+   "has_touch": false,
+   "steps": [
+    "title",
+    "pick",
+    "onboarding",
+    "gameplay"
+   ],
+   "titleControls": {
+    "tiltHidden": false,
+    "boostHidden": true
+   },
+   "onboardingShown": true,
+   "onboardControls": {
+    "tiltHidden": false,
+    "boostHidden": false
+   },
+   "measure": {
+    "viewport": {
+     "vw": 699,
+     "vh": 360,
+     "dpr": 2,
+     "shortLandscapeMQ": true,
+     "maxTouchPoints": 0,
+     "coarse": false
+    },
+    "state": {
+     "hud": true,
+     "title": false,
+     "pick": false,
+     "onboard": false,
+     "pause": false,
+     "over": false,
+     "score": "4",
+     "size": "2.0 m"
+    },
+    "tiltPad": {
+     "sel": "#tilt-pad",
+     "visible": true,
+     "display": "block",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 12,
+      "top": 250,
+      "right": 112,
+      "bottom": 350,
+      "width": 100,
+      "height": 100
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "12px",
+      "right": "587px",
+      "bottom": "10px",
+      "width": "100px",
+      "height": "100px"
+     }
+    },
+    "tiltChildren": [
+     {
+      "sel": "span.tilt-chev.tilt-chev-up",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 56.34,
+       "top": 256.34,
+       "right": 67.66,
+       "bottom": 267.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "49px",
+       "right": "45px",
+       "bottom": "83px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-down",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 56.34,
+       "top": 332.34,
+       "right": 67.66,
+       "bottom": 343.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "49px",
+       "right": "45px",
+       "bottom": "7px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-left",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 18.34,
+       "top": 294.34,
+       "right": 29.66,
+       "bottom": 305.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "7px",
+       "right": "83px",
+       "bottom": "45px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "span.tilt-chev.tilt-chev-right",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 94.34,
+       "top": 294.34,
+       "right": 105.66,
+       "bottom": 305.66,
+       "width": 11.31,
+       "height": 11.31
+      },
+      "clippedPct": -0.177,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "83px",
+       "right": "7px",
+       "bottom": "45px",
+       "width": "8px",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#tilt-knob",
+      "visible": true,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 39,
+       "top": 277,
+       "right": 85,
+       "bottom": 323,
+       "width": 46,
+       "height": 46
+      },
+      "clippedPct": 0,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "49px",
+       "right": "26px",
+       "bottom": "26px",
+       "width": "46px",
+       "height": "46px"
+      }
+     }
+    ],
+    "boost": {
+     "sel": "#boost",
+     "visible": true,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 621,
+      "top": 282,
+      "right": 685,
+      "bottom": 346,
+      "width": 64,
+      "height": 64
+     },
+     "clippedPct": 0,
+     "ancestorClip": [],
+     "text": "BOOST",
+     "cssPos": {
+      "left": "621px",
+      "right": "14px",
+      "bottom": "14px",
+      "width": "64px",
+      "height": "64px"
+     }
+    },
+    "hudBottom": {
+     "sel": "div.hud-bottom",
+     "visible": false,
+     "display": "flex",
+     "visibility": "visible",
+     "opacity": "1",
+     "hideClass": false,
+     "rect": {
+      "left": 128,
+      "top": 350,
+      "right": 603,
+      "bottom": 350,
+      "width": 475,
+      "height": 0
+     },
+     "clippedPct": null,
+     "ancestorClip": [],
+     "text": "",
+     "cssPos": {
+      "left": "128px",
+      "right": "96px",
+      "bottom": "10px",
+      "width": "475px",
+      "height": "0px"
+     }
+    },
+    "hudBottomChildren": [
+     {
+      "sel": "#hudToast",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudBreachCue",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "Swim down, then surge UP fast for a FULL BREACH!",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudHuntStrip",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerBox",
+      "visible": false,
+      "display": "none",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": true,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "min(290px, 100%)",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-head",
+      "visible": false,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "span",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "TANKER BREACH",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "#hudTankerStatus",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "ARMING 0%",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "auto"
+      }
+     },
+     {
+      "sel": "div.hud-tanker-track",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "auto",
+       "height": "8px"
+      }
+     },
+     {
+      "sel": "#hudTankerFill",
+      "visible": false,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "hideClass": false,
+      "rect": {
+       "left": 0,
+       "top": 0,
+       "right": 0,
+       "bottom": 0,
+       "width": 0,
+       "height": 0
+      },
+      "clippedPct": null,
+      "ancestorClip": [],
+      "text": "",
+      "cssPos": {
+       "left": "auto",
+       "right": "auto",
+       "bottom": "auto",
+       "width": "0%",
+       "height": "100%"
+      }
+     }
+    ],
+    "placement": {
+     "tiltBottomLeft": true,
+     "tiltCenterX": 62,
+     "tiltCenterY": 300,
+     "boostBottomRight": true,
+     "boostCenterX": 653,
+     "boostCenterY": 314
+    },
+    "edgeClearances": {
+     "tiltPad": {
+      "left": 12,
+      "right": 587,
+      "top": 250,
+      "bottom": 10
+     },
+     "boost": {
+      "left": 621,
+      "right": 14,
+      "top": 282,
+      "bottom": 14
+     },
+     "hudBottom": {
+      "left": 128,
+      "right": 96,
+      "top": 350,
+      "bottom": 10
+     }
+    },
+    "pairs": {
+     "tilt-pad <-> boost": {
+      "horizontalGap": 509,
+      "verticalGap": -64,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "tilt-pad <-> .hud-bottom (container)": {
+      "horizontalGap": 16,
+      "verticalGap": 0,
+      "overlaps": false,
+      "overlapArea": 0
+     },
+     "boost <-> .hud-bottom (container)": {
+      "horizontalGap": 18,
+      "verticalGap": 4,
+      "overlaps": false,
+      "overlapArea": 0
+     }
+    },
+    "widgetPairs": [
+     {
+      "widget": "div.hud-top",
+      "vsTilt": {
+       "horizontalGap": -100,
+       "verticalGap": 194,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": -64,
+       "verticalGap": 226,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-top-left",
+      "vsTilt": {
+       "horizontalGap": -100,
+       "verticalGap": 194,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 474.41,
+       "verticalGap": 226,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-score-box",
+      "vsTilt": {
+       "horizontalGap": -76.59,
+       "verticalGap": 201,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 532.41,
+       "verticalGap": 233,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-kicker",
+      "vsTilt": {
+       "horizontalGap": -36.03,
+       "verticalGap": 209,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 561.97,
+       "verticalGap": 241,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudScoreVal",
+      "vsTilt": {
+       "horizontalGap": -10.56,
+       "verticalGap": 206,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 543.41,
+       "verticalGap": 238,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#pauseBtn",
+      "vsTilt": {
+       "horizontalGap": -13.41,
+       "verticalGap": 194,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 474.41,
+       "verticalGap": 226,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "svg",
+      "vsTilt": {
+       "horizontalGap": 0.59,
+       "verticalGap": 208,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 488.41,
+       "verticalGap": 240,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-center",
+      "vsTilt": {
+       "horizontalGap": 185.97,
+       "verticalGap": 200,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 85.37,
+       "verticalGap": 232,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-glass.hud-growth-box",
+      "vsTilt": {
+       "horizontalGap": 185.97,
+       "verticalGap": 200,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 85.37,
+       "verticalGap": 232,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-growth-head",
+      "vsTilt": {
+       "horizontalGap": 196.97,
+       "verticalGap": 222,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 96.37,
+       "verticalGap": 254,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeLine",
+      "vsTilt": {
+       "horizontalGap": 266.64,
+       "verticalGap": 222,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 166.05,
+       "verticalGap": 254,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudLvlLabel",
+      "vsTilt": {
+       "horizontalGap": 266.64,
+       "verticalGap": 222,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 207.3,
+       "verticalGap": 254,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudSizeMeta",
+      "vsTilt": {
+       "horizontalGap": 311.52,
+       "verticalGap": 222,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 166.05,
+       "verticalGap": 254,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "div.hud-hp-strip",
+      "vsTilt": {
+       "horizontalGap": 196.97,
+       "verticalGap": 206,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 96.37,
+       "verticalGap": 238,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.hud-hp-kicker",
+      "vsTilt": {
+       "horizontalGap": 196.97,
+       "verticalGap": 206,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 298.3,
+       "verticalGap": 238,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "span.mini-track",
+      "vsTilt": {
+       "horizontalGap": 215.7,
+       "verticalGap": 210.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 96.37,
+       "verticalGap": 242.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     },
+     {
+      "widget": "#hudHpFill",
+      "vsTilt": {
+       "horizontalGap": 215.7,
+       "verticalGap": 210.5,
+       "overlaps": false,
+       "overlapArea": 0
+      },
+      "vsBoost": {
+       "horizontalGap": 96.37,
+       "verticalGap": 242.5,
+       "overlaps": false,
+       "overlapArea": 0
+      }
+     }
+    ],
+    "coverage": {
+     "tiltPad": {
+      "coveredPct": 0,
+      "coverers": {}
+     },
+     "boost": {
+      "coveredPct": 0,
+      "coverers": {}
+     }
+    },
+    "docOverflow": {
+     "scrollW": 699,
+     "scrollH": 360
+    }
+   },
+   "screenshot": "/workspace/projects/shark-attack/audit-b64v6/compatibility/699x360_dpr2_gameplay_notouch.png"
+  }
+ ],
+ "logs": []
+}

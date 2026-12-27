@@ -1,5 +1,6 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 import { getDepthBlend, UNIT_SCALE } from '../config/depth-config.js';
+import { createDepthScenery } from './depth-scenery.js';
 export const SEABED_FLOOR_Y = -Infinity;
 const DEFAULT_ZONES = {
 l1WaterTop: '#2FB6DC',
@@ -46,6 +47,7 @@ export function createEnvironment(scene, lights, assetLoader) {
 const root = new THREE.Group();
 root.name = 'SA_Environment';
 scene.add(root);
+const depthScenery = createDepthScenery(root);
 const pal = {
 l1Top: new THREE.Color(DEFAULT_ZONES.l1WaterTop),
 l1Low: new THREE.Color(DEFAULT_ZONES.l1WaterLow),
@@ -113,7 +115,7 @@ skyMesh.renderOrder = -10;
 root.add(skyMesh);
 const waterGeo = new THREE.PlaneGeometry(1800, 900, 48, 24);
 waterGeo.rotateX(-Math.PI / 2);
-const waterUniforms = { uTime: { value: 0 }, uScale: { value: 1 }, uDeep: { value: 0 } };
+const waterUniforms = { uTime: { value: 0 }, uScale: { value: 1 }, uDeep: { value: 0 }, uFogColor: { value: new THREE.Color('#4FA9CF') }, uFogDensity: { value: 0.004 }, uSurfaceFade: { value: 1.0 } };
 const waterMat = new THREE.ShaderMaterial({
 uniforms: waterUniforms,
 vertexShader: `
@@ -133,6 +135,9 @@ fragmentShader: `
 uniform float uTime;
 uniform float uScale;
 uniform float uDeep;
+uniform vec3 uFogColor;
+uniform float uFogDensity;
+uniform float uSurfaceFade;
 varying vec3 vWaterWorld;
 void main() {
 vec2 q = vWaterWorld.xz / uScale;
@@ -151,10 +156,19 @@ col = mix(col, vec3(0.65, 0.94, 0.96), crest * broken * 0.30 * nearFade);
 float glint = pow(max(0.0, sin(q.x * 3.3 + q.y * 1.1 - uTime * 2.0) * sin(q.y * 4.2 - q.x * 1.7 + uTime * 1.7)), 12.0);
 float sunPath = exp(-pow((q.x - cameraPosition.x / uScale) / 24.0 - 0.35, 2.0));
 col += vec3(1.0, 0.91, 0.62) * glint * (0.15 + 0.40 * sunPath) * nearFade;
-float dist = length(cameraPosition - vWaterWorld) / uScale;
+float distWorld = length(cameraPosition - vWaterWorld);
+float dist = distWorld / uScale;
 col = mix(col, vec3(0.0, 0.48, 0.76), smoothstep(35.0, 180.0, dist) * 0.55);
 col = mix(col, col * vec3(0.15, 0.28, 0.45), uDeep);
-float alpha = cameraPosition.y >= 0.0 ? 1.0 : 0.88;
+float alpha = 1.0;
+if (cameraPosition.y < 0.0) {
+  // Smooth vertical/distance feather into FogExp2 so there is zero hard horizontal underwater seam
+  float expFog = 1.0 - exp(-pow(distWorld * uFogDensity * 1.15, 2.0));
+  float farFeather = 1.0 - smoothstep(14.0, 68.0, dist);
+  col = mix(col, uFogColor, clamp(expFog * 0.92 + (1.0 - farFeather) * 0.85, 0.0, 1.0));
+  alpha = 0.78 * farFeather * uSurfaceFade;
+  if (alpha < 0.01) discard;
+}
 gl_FragColor = vec4(col, alpha);
 #include <colorspace_fragment>
 }
@@ -377,7 +391,7 @@ color: new THREE.Color('#D4F2FF'),
 map: bubbleTex,
 size: 0.42,
 transparent: true,
-opacity: 0.7,
+opacity: 0.40,
 depthWrite: false,
 alphaTest: 0.01,
 sizeAttenuation: true,
@@ -412,7 +426,7 @@ color: new THREE.Color('#F2FCFF'),
 map: bubbleTex,
 size: 0.7,
 transparent: true,
-opacity: 0.9,
+opacity: 0.52,
 depthWrite: false,
 alphaTest: 0.01,
 sizeAttenuation: true,
@@ -611,7 +625,7 @@ wakeLife[idx] = life;
 wakeMaxLife[idx] = life;
 wakeBaseSize[idx] = worldSize;
 wakeSizeAttrArr[idx] = worldSize;
-wakeAlphaAttrArr[idx] = boostFlag ? 0.98 : 0.88;
+wakeAlphaAttrArr[idx] = boostFlag ? 0.48 : 0.36;
 wakeBoostAttrArr[idx] = boostFlag ? 1.0 : 0.0;
 wakePhase[idx] = Math.random() * Math.PI * 2;
 wakeScaleUnit[idx] = scaleUnit;
@@ -621,10 +635,8 @@ if (py >= -0.15) return;
 const scaleUnit = Math.max(1.2, lenM, lastVerticalSpanM * 0.22);
 const boostMul = boostFlag ? 1.38 : 1.0;
 for (let i = 0; i < count; i++) {
-const fromGills = (i % 4) === 3;
-const ox = fromGills
-? dirX * lenM * (0.10 + Math.random() * 0.12)
-: -dirX * lenM * (0.42 + Math.random() * 0.22);
+const fromGills = false;
+const ox = -dirX * lenM * (0.50 + Math.random() * 0.24);
 const oy = fromGills
 ? -lenM * 0.04 + (Math.random() - 0.5) * lenM * 0.10
 : (Math.random() - 0.5) * lenM * 0.16;
@@ -704,11 +716,11 @@ wakeBoostingUntil = time + 0.18;
 }
 const lenEst = Math.max(1.2, lastVerticalSpanM * 0.24);
 const dirX = lastSharkFacing;
-const n = Math.max(1, Math.min(8, Math.round(count * 1.5 * qualityParticleScale)));
+const n = Math.max(1, Math.min(5, Math.round(count * 1.0 * qualityParticleScale)));
 for (let i = 0; i < n; i++) {
 const scaleUnit = Math.max(1.2, lenEst, lastVerticalSpanM * 0.22);
 const backSpd = scaleUnit * (1.15 + Math.random() * 1.05) * 1.45;
-const worldSize = scaleUnit * (0.068 + Math.random() * 0.08) * 1.38;
+const worldSize = scaleUnit * (0.048 + Math.random() * 0.056) * 1.05;
 spawnWakeBubble(
 x + (Math.random() - 0.5) * scaleUnit * 0.16,
 Math.min(-0.18, y + (Math.random() - 0.5) * scaleUnit * 0.14),
@@ -838,13 +850,52 @@ scene.environmentIntensity = 1.0 * blend.l1 + 0.6 * blend.l2 + 0.25 * blend.l3;
 // Expand the horizon backdrop as the shark grows, especially for the tanker finale.
 const backdropScale = Math.max(1.0, verticalSpanM / 60.0);
 skyMesh.scale.setScalar(backdropScale);
-skyMesh.position.set(camX, 445 * backdropScale, -380 * backdropScale);
-skyMesh.visible = camY > -45 * backdropScale;
+skyMesh.position.set(camX, 450 * backdropScale, -380 * backdropScale);
+skyMesh.visible = camY > -0.6;
+// Challenge Stages 1-6 subtle lighting mood accents on top of the continuous vertical depth system
+if (!titleMode && state.modeId === 'challenge' && state.stageId) {
+  const stageTint = [
+    null,
+    [0.02, 0.05, 0.02],   // Stage 1: bright tropical turquoise-gold
+    [0.00, 0.03, 0.06],   // Stage 2: crisp coastal azure
+    [0.04, -0.02, 0.03],  // Stage 3: volcanic twilight indigo-amber
+    [-0.02, 0.01, 0.05],  // Stage 4: moody deep-gate teal-violet
+    [0.02, 0.03, 0.08],   // Stage 5: bioluminescent abyssal cyan-violet
+    [-0.03, -0.01, 0.04], // Stage 6: dramatic storm-blue tanker finale
+  ][Math.max(1, Math.min(6, Math.floor(state.stageId)))];
+  if (stageTint) {
+    _cBgOut.r = Math.max(0, Math.min(1, _cBgOut.r + stageTint[0] * 0.5));
+    _cBgOut.g = Math.max(0, Math.min(1, _cBgOut.g + stageTint[1] * 0.5));
+    _cBgOut.b = Math.max(0, Math.min(1, _cBgOut.b + stageTint[2] * 0.5));
+    if (scene.background && scene.background.isColor) scene.background.copy(_cBgOut);
+    _cFogOut.r = Math.max(0, Math.min(1, _cFogOut.r + stageTint[0] * 0.4));
+    _cFogOut.g = Math.max(0, Math.min(1, _cFogOut.g + stageTint[1] * 0.4));
+    _cFogOut.b = Math.max(0, Math.min(1, _cFogOut.b + stageTint[2] * 0.4));
+    if (scene.fog && scene.fog.isFogExp2) scene.fog.color.copy(_cFogOut);
+  }
+}
+const surfaceFade = titleMode ? 0.65 : Math.max(0, Math.min(1, blend.l1 * 1.0 + blend.l2 * 0.08));
+waterMesh.visible = camY >= -0.8 || surfaceFade > 0.015;
 waterMesh.position.x = camX;
 waterMesh.scale.set(backdropScale, 1, backdropScale);
 waterUniforms.uScale.value = Math.max(1.0, verticalSpanM / 12.0);
 waterUniforms.uDeep.value = titleMode ? 0.0 : blend.l3 * 0.85;
-const rayOpacity = (0.18 * blend.l1 + 0.08 * blend.l2) * Math.max(0, 1 - airBlend * 2.2) * (titleMode ? 0.5 : 1.0);
+waterUniforms.uFogColor.value.copy(_cFogOut);
+waterUniforms.uFogDensity.value = finalDensity;
+waterUniforms.uSurfaceFade.value = surfaceFade;
+// Update endless-bottom artistic depth scenery (NEVER stripped by quality tier)
+depthScenery.update(safeDt, {
+  camX,
+  camY,
+  camZ: state.camZ,
+  verticalSpanM,
+  blend,
+  fogColor: _cFogOut,
+  titleMode,
+  stageId: state.stageId || 1,
+  modeId: state.modeId || 'freeplay',
+});
+const rayOpacity = (0.18 * blend.l1 + 0.08 * blend.l2) * Math.max(0, 1 - airBlend * 2.2) * (titleMode ? 0.85 : 1.0);
 const activeRays = rayOpacity > 0.015 ? Math.min(MAX_RAYS, qualityGodRayCount) : 0;
 rayInst.count = activeRays;
 rayInst.visible = activeRays > 0;
@@ -866,8 +917,8 @@ rayInst.setMatrixAt(i, _mat4);
 rayInst.instanceMatrix.needsUpdate = true;
 }
 {
-bgFish.visible = !titleMode;
-if (!titleMode) {
+bgFish.visible = true;
+{
 const fSpanX = Math.max(60, verticalSpanM * 3.2);
 const fSpanY = Math.max(26, verticalSpanM * 1.4);
 for (let i = 0; i < BG_FISH_COUNT; i++) {
@@ -1101,6 +1152,7 @@ fgAlphaAttr.needsUpdate = true;
 }
 }
 function dispose() {
+depthScenery.dispose();
 scene.remove(root);
 skyGeo.dispose();
 skyMat.dispose();

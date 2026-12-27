@@ -1,0 +1,3307 @@
+{
+  "timestamp_et": "2026-12-18 23:36:43 EST",
+  "dist_before": {
+    "files": 67,
+    "bytes": 13838378,
+    "tree_sha256": "d1b36a9c35478cbf6084bfc3ef9c35a958a73df12ba3d45913b66af594ec067d"
+  },
+  "instrumentation": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "webgl": {
+    "isWebGL2": true,
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "canvas": [
+      1601,
+      721
+    ]
+  },
+  "natural_dive": {
+    "reached": {},
+    "trace": [
+      [
+        31.0,
+        0.27,
+        2.4,
+        "play"
+      ],
+      [
+        31.2,
+        0.27,
+        2.4,
+        "play"
+      ],
+      [
+        31.4,
+        0.27,
+        2.4,
+        "play"
+      ],
+      [
+        31.7,
+        0.33,
+        2.87,
+        "play"
+      ],
+      [
+        31.9,
+        0.33,
+        2.87,
+        "play"
+      ],
+      [
+        32.1,
+        0.33,
+        2.87,
+        "play"
+      ],
+      [
+        32.3,
+        0.33,
+        2.87,
+        "play"
+      ],
+      [
+        32.5,
+        0.33,
+        2.87,
+        "play"
+      ],
+      [
+        32.7,
+        0.33,
+        2.87,
+        "play"
+      ],
+      [
+        32.9,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        33.1,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        33.3,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        33.6,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        33.8,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        34.0,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        34.2,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        34.4,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        34.6,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        34.8,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        35.0,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        35.3,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        35.5,
+        0.38,
+        3.42,
+        "play"
+      ],
+      [
+        35.7,
+        0.43,
+        4.05,
+        "play"
+      ],
+      [
+        35.9,
+        0.43,
+        4.05,
+        "play"
+      ],
+      [
+        36.1,
+        0.43,
+        4.05,
+        "play"
+      ],
+      [
+        36.3,
+        0.43,
+        4.05,
+        "play"
+      ],
+      [
+        36.5,
+        0.43,
+        4.05,
+        "play"
+      ],
+      [
+        36.7,
+        0.43,
+        4.05,
+        "play"
+      ],
+      [
+        36.9,
+        0.43,
+        4.05,
+        "play"
+      ],
+      [
+        37.2,
+        0.48,
+        4.72,
+        "play"
+      ],
+      [
+        37.4,
+        0.48,
+        4.72,
+        "play"
+      ],
+      [
+        37.6,
+        0.48,
+        4.72,
+        "play"
+      ],
+      [
+        37.8,
+        0.53,
+        5.41,
+        "play"
+      ],
+      [
+        38.0,
+        0.53,
+        5.41,
+        "play"
+      ],
+      [
+        38.2,
+        0.53,
+        5.41,
+        "play"
+      ],
+      [
+        38.4,
+        0.53,
+        5.41,
+        "play"
+      ],
+      [
+        38.6,
+        0.6,
+        6.34,
+        "play"
+      ],
+      [
+        38.8,
+        0.6,
+        6.34,
+        "play"
+      ],
+      [
+        39.0,
+        0.6,
+        6.34,
+        "play"
+      ],
+      [
+        39.2,
+        0.65,
+        7.04,
+        "play"
+      ],
+      [
+        39.4,
+        0.65,
+        7.04,
+        "play"
+      ],
+      [
+        39.6,
+        0.65,
+        7.04,
+        "play"
+      ],
+      [
+        39.8,
+        0.7,
+        7.75,
+        "play"
+      ],
+      [
+        40.1,
+        0.7,
+        7.75,
+        "play"
+      ],
+      [
+        40.3,
+        0.7,
+        7.75,
+        "play"
+      ],
+      [
+        40.5,
+        0.75,
+        8.46,
+        "play"
+      ],
+      [
+        40.7,
+        0.8,
+        9.17,
+        "play"
+      ],
+      [
+        40.9,
+        0.8,
+        9.17,
+        "play"
+      ],
+      [
+        41.1,
+        0.85,
+        9.88,
+        "play"
+      ],
+      [
+        41.3,
+        0.85,
+        9.88,
+        "play"
+      ],
+      [
+        41.5,
+        0.9,
+        10.59,
+        "play"
+      ],
+      [
+        41.7,
+        0.9,
+        10.59,
+        "play"
+      ],
+      [
+        41.9,
+        0.9,
+        10.59,
+        "play"
+      ],
+      [
+        42.1,
+        0.95,
+        11.3,
+        "play"
+      ],
+      [
+        42.3,
+        0.95,
+        11.3,
+        "play"
+      ],
+      [
+        42.5,
+        1,
+        12.01,
+        "play"
+      ],
+      [
+        42.8,
+        1,
+        12.01,
+        "play"
+      ],
+      [
+        43.0,
+        1.05,
+        12.72,
+        "play"
+      ],
+      [
+        43.2,
+        1.05,
+        12.72,
+        "play"
+      ],
+      [
+        43.4,
+        1.05,
+        12.72,
+        "play"
+      ],
+      [
+        43.6,
+        1.1,
+        13.43,
+        "play"
+      ],
+      [
+        43.8,
+        1.1,
+        13.43,
+        "play"
+      ],
+      [
+        44.0,
+        1.2,
+        14.86,
+        "play"
+      ],
+      [
+        44.2,
+        1.2,
+        14.86,
+        "play"
+      ],
+      [
+        44.4,
+        1.2,
+        14.86,
+        "play"
+      ],
+      [
+        44.6,
+        1.27,
+        15.8,
+        "play"
+      ],
+      [
+        44.8,
+        1.27,
+        15.8,
+        "play"
+      ],
+      [
+        45.1,
+        1.32,
+        16.51,
+        "play"
+      ],
+      [
+        45.3,
+        1.37,
+        17.22,
+        "play"
+      ],
+      [
+        45.5,
+        1.37,
+        17.22,
+        "play"
+      ],
+      [
+        45.7,
+        1.47,
+        18.65,
+        "play"
+      ],
+      [
+        45.9,
+        1.52,
+        19.36,
+        "play"
+      ],
+      [
+        46.1,
+        1.52,
+        19.36,
+        "play"
+      ],
+      [
+        46.3,
+        1.57,
+        20.07,
+        "play"
+      ],
+      [
+        46.5,
+        1.57,
+        20.07,
+        "play"
+      ],
+      [
+        46.7,
+        1.57,
+        20.07,
+        "play"
+      ],
+      [
+        46.9,
+        1.62,
+        20.78,
+        "play"
+      ],
+      [
+        47.1,
+        1.67,
+        21.49,
+        "play"
+      ],
+      [
+        47.3,
+        1.67,
+        21.49,
+        "play"
+      ],
+      [
+        47.6,
+        1.67,
+        21.49,
+        "play"
+      ],
+      [
+        47.8,
+        1.67,
+        21.49,
+        "play"
+      ],
+      [
+        48.0,
+        1.72,
+        22.2,
+        "play"
+      ],
+      [
+        48.2,
+        1.72,
+        22.2,
+        "play"
+      ],
+      [
+        48.4,
+        1.82,
+        23.62,
+        "play"
+      ],
+      [
+        48.6,
+        1.82,
+        23.62,
+        "play"
+      ],
+      [
+        48.8,
+        1.82,
+        23.62,
+        "play"
+      ],
+      [
+        49.0,
+        1.82,
+        23.62,
+        "play"
+      ],
+      [
+        49.2,
+        1.87,
+        24.33,
+        "play"
+      ],
+      [
+        49.4,
+        1.87,
+        24.33,
+        "play"
+      ],
+      [
+        49.6,
+        1.92,
+        25.04,
+        "play"
+      ],
+      [
+        49.8,
+        1.92,
+        25.04,
+        "play"
+      ],
+      [
+        50.0,
+        2,
+        26.23,
+        "play"
+      ],
+      [
+        50.2,
+        2.05,
+        26.94,
+        "play"
+      ],
+      [
+        50.4,
+        2.05,
+        26.94,
+        "play"
+      ],
+      [
+        50.7,
+        2.05,
+        26.94,
+        "play"
+      ],
+      [
+        50.9,
+        2.05,
+        26.94,
+        "play"
+      ],
+      [
+        51.1,
+        2.1,
+        27.65,
+        "play"
+      ],
+      [
+        51.3,
+        2.1,
+        27.65,
+        "play"
+      ],
+      [
+        51.5,
+        2.15,
+        28.36,
+        "play"
+      ],
+      [
+        51.7,
+        2.2,
+        29.07,
+        "play"
+      ],
+      [
+        51.9,
+        2.25,
+        29.78,
+        "play"
+      ],
+      [
+        52.1,
+        2.25,
+        29.78,
+        "play"
+      ],
+      [
+        52.3,
+        2.25,
+        29.78,
+        "play"
+      ],
+      [
+        52.5,
+        2.32,
+        30.73,
+        "play"
+      ],
+      [
+        52.7,
+        2.32,
+        30.73,
+        "play"
+      ],
+      [
+        52.9,
+        2.32,
+        30.73,
+        "play"
+      ],
+      [
+        53.2,
+        2.37,
+        31.44,
+        "play"
+      ],
+      [
+        53.4,
+        2.37,
+        31.44,
+        "play"
+      ],
+      [
+        53.6,
+        2.43,
+        32.39,
+        "play"
+      ],
+      [
+        53.8,
+        2.43,
+        32.39,
+        "play"
+      ],
+      [
+        54.0,
+        2.48,
+        33.1,
+        "play"
+      ],
+      [
+        54.2,
+        2.53,
+        33.81,
+        "play"
+      ],
+      [
+        54.4,
+        2.58,
+        34.52,
+        "play"
+      ],
+      [
+        54.6,
+        2.58,
+        34.52,
+        "play"
+      ],
+      [
+        54.8,
+        2.63,
+        35.23,
+        "play"
+      ],
+      [
+        55.0,
+        2.63,
+        35.23,
+        "play"
+      ],
+      [
+        55.2,
+        2.68,
+        35.94,
+        "play"
+      ],
+      [
+        55.4,
+        2.68,
+        35.94,
+        "play"
+      ],
+      [
+        55.7,
+        2.75,
+        36.89,
+        "play"
+      ],
+      [
+        55.9,
+        2.75,
+        36.89,
+        "play"
+      ],
+      [
+        56.1,
+        2.8,
+        37.6,
+        "play"
+      ],
+      [
+        56.3,
+        2.8,
+        37.6,
+        "play"
+      ],
+      [
+        56.5,
+        2.85,
+        38.31,
+        "play"
+      ],
+      [
+        56.7,
+        2.9,
+        39.02,
+        "play"
+      ],
+      [
+        56.9,
+        2.9,
+        39.02,
+        "play"
+      ],
+      [
+        57.1,
+        2.95,
+        39.73,
+        "play"
+      ],
+      [
+        57.3,
+        3,
+        40.44,
+        "play"
+      ],
+      [
+        57.5,
+        3.05,
+        41.03,
+        "play"
+      ],
+      [
+        57.7,
+        3.1,
+        41.53,
+        "play"
+      ],
+      [
+        58.0,
+        3.15,
+        41.95,
+        "play"
+      ],
+      [
+        58.2,
+        3.15,
+        41.95,
+        "play"
+      ],
+      [
+        58.4,
+        3.2,
+        42.33,
+        "play"
+      ],
+      [
+        58.6,
+        3.2,
+        42.33,
+        "play"
+      ],
+      [
+        58.8,
+        3.2,
+        42.33,
+        "play"
+      ],
+      [
+        59.0,
+        3.25,
+        42.68,
+        "play"
+      ],
+      [
+        59.2,
+        3.25,
+        42.68,
+        "play"
+      ],
+      [
+        59.4,
+        3.3,
+        42.99,
+        "play"
+      ],
+      [
+        59.6,
+        3.3,
+        42.99,
+        "play"
+      ],
+      [
+        59.8,
+        3.4,
+        43.56,
+        "play"
+      ],
+      [
+        60.1,
+        3.4,
+        43.56,
+        "play"
+      ],
+      [
+        60.3,
+        3.45,
+        43.83,
+        "play"
+      ],
+      [
+        60.5,
+        3.5,
+        44.09,
+        "play"
+      ],
+      [
+        60.7,
+        3.5,
+        44.09,
+        "play"
+      ],
+      [
+        60.9,
+        3.55,
+        44.35,
+        "play"
+      ],
+      [
+        61.1,
+        3.55,
+        44.35,
+        "play"
+      ],
+      [
+        61.3,
+        3.6,
+        44.6,
+        "play"
+      ],
+      [
+        61.5,
+        3.65,
+        44.84,
+        "play"
+      ],
+      [
+        61.7,
+        3.7,
+        45.09,
+        "play"
+      ],
+      [
+        61.9,
+        3.75,
+        45.33,
+        "play"
+      ],
+      [
+        62.1,
+        3.8,
+        45.57,
+        "play"
+      ],
+      [
+        62.3,
+        3.8,
+        45.57,
+        "play"
+      ],
+      [
+        62.6,
+        3.85,
+        45.81,
+        "play"
+      ],
+      [
+        62.8,
+        3.85,
+        45.81,
+        "play"
+      ],
+      [
+        63.0,
+        3.85,
+        45.81,
+        "play"
+      ]
+    ],
+    "bands_done": [],
+    "giant_first_seen_natural_dive": {},
+    "end_state": {
+      "phase": "play",
+      "t": 3.85,
+      "pd": 45.81,
+      "px": 0,
+      "pl": 2,
+      "lvl": 0,
+      "hp": 100,
+      "vspan": 8.8,
+      "hspan": 19.54,
+      "sharks": [
+        {
+          "id": 45,
+          "kind": "shark",
+          "d": 25.49,
+          "top": 25.14,
+          "x": 1.88,
+          "dx": 1.88,
+          "len": 1.625,
+          "lethal": false,
+          "deepBelow": false,
+          "p4": false,
+          "chase": 0,
+          "tele": 0,
+          "rest": 0,
+          "phase": 16.653,
+          "dist": 20.4
+        },
+        {
+          "id": 56,
+          "kind": "shark",
+          "d": 20.98,
+          "top": 20.72,
+          "x": 9.17,
+          "dx": 9.17,
+          "len": 1.161,
+          "lethal": false,
+          "deepBelow": false,
+          "p4": false,
+          "chase": 0,
+          "tele": 0,
+          "rest": 0,
+          "phase": 18.773,
+          "dist": 26.47
+        },
+        {
+          "id": 109,
+          "kind": "shark",
+          "d": 63.08,
+          "top": 62.77,
+          "x": 8.3,
+          "dx": 8.3,
+          "len": 1.431,
+          "lethal": false,
+          "deepBelow": false,
+          "p4": false,
+          "chase": 0,
+          "tele": 0,
+          "rest": 0,
+          "phase": 9.706,
+          "dist": 19.17
+        }
+      ]
+    }
+  },
+  "bands": {
+    "surface": {
+      "player_depth_m": 2.4,
+      "player_len_m": 2,
+      "sim_time_s": 0.05,
+      "hud": {
+        "depthTitle": null,
+        "depthSub": null,
+        "lvl": "SIZE 1",
+        "size": "2.0 m",
+        "over": false
+      },
+      "three_calls_samples": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+      ],
+      "three_tris_samples": [
+        49278,
+        49278,
+        49278,
+        49278,
+        49278,
+        49278,
+        49278,
+        49278
+      ],
+      "gl_calls_samples": [
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21,
+        21
+      ],
+      "gl_tris_samples": [
+        49278,
+        49278,
+        49278,
+        49278,
+        49278,
+        49278,
+        49278,
+        49278
+      ],
+      "gl_maxCalls": 0,
+      "gl_maxTris": 0,
+      "frames": 0,
+      "screenshot": "01_surface_915x412.png",
+      "visible_pools": {
+        "prey_school_fish": 12,
+        "prey_turtle": 9,
+        "plankton": 4,
+        "prey_octopus": 6
+      },
+      "entities": [],
+      "three_calls_max": 21,
+      "three_tris_max": 49278,
+      "budget_ok": true
+    },
+    "layer2": {
+      "player_depth_m": 120.49,
+      "player_len_m": 2,
+      "sim_time_s": 4.52,
+      "hud": {
+        "depthTitle": null,
+        "depthSub": null,
+        "lvl": "SIZE 1",
+        "size": "2.0 m",
+        "over": false
+      },
+      "three_calls_samples": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "three_tris_samples": [
+        50864,
+        50864,
+        58256,
+        58256,
+        58256,
+        58256,
+        58256,
+        58256
+      ],
+      "gl_calls_samples": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+      ],
+      "gl_tris_samples": [
+        50864,
+        50864,
+        50864,
+        50864,
+        58256,
+        58256,
+        58256,
+        58256
+      ],
+      "gl_maxCalls": 20,
+      "gl_maxTris": 58256,
+      "frames": 4,
+      "screenshot": "02_layer2_915x412.png",
+      "visible_pools": {
+        "prey_school_fish": 3,
+        "prey_tuna": 17,
+        "prey_turtle": 6,
+        "prey_octopus": 2,
+        "predator_ichthyosaur": 1,
+        "predator_plesiosaur": 2,
+        "predator_mosasaur": 1,
+        "deep_giant_manta": 1,
+        "deep_giant_squid": 1,
+        "deep_sperm_whale": 1
+      },
+      "entities": [
+        [
+          "predator_mosasaur",
+          170,
+          16
+        ],
+        [
+          "predator_plesiosaur",
+          156.11,
+          3.554
+        ],
+        [
+          "predator_ichthyosaur",
+          173.14,
+          15.443
+        ],
+        [
+          "predator_plesiosaur",
+          189.3,
+          12
+        ],
+        [
+          "deep_giant_manta",
+          154.81,
+          6.212
+        ],
+        [
+          "deep_giant_squid",
+          174.32,
+          20.385
+        ],
+        [
+          "deep_sperm_whale",
+          174.42,
+          23.62
+        ],
+        [
+          "predator_anglerfish",
+          223.78,
+          1.287
+        ]
+      ],
+      "three_calls_max": 20,
+      "three_tris_max": 58256,
+      "budget_ok": true,
+      "teleport_fallback": true
+    },
+    "layer3": {
+      "player_depth_m": 200,
+      "player_len_m": 2,
+      "sim_time_s": 5.43,
+      "hud": {
+        "depthTitle": null,
+        "depthSub": null,
+        "lvl": "SIZE 1",
+        "size": "2.0 m",
+        "over": false
+      },
+      "three_calls_samples": [
+        16,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "three_tris_samples": [
+        39576,
+        43064,
+        43064,
+        49112,
+        49112,
+        49112,
+        49112,
+        49112
+      ],
+      "gl_calls_samples": [
+        16,
+        16,
+        16,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "gl_tris_samples": [
+        39576,
+        39576,
+        39576,
+        43064,
+        49112,
+        49112,
+        49112,
+        49112
+      ],
+      "gl_maxCalls": 17,
+      "gl_maxTris": 49112,
+      "frames": 8,
+      "screenshot": "03_layer3_915x412.png",
+      "visible_pools": {
+        "prey_tuna": 16,
+        "predator_ichthyosaur": 1,
+        "predator_plesiosaur": 2,
+        "predator_mosasaur": 2,
+        "deep_giant_manta": 1,
+        "deep_giant_squid": 1,
+        "deep_sperm_whale": 1,
+        "deep_blue_whale": 1
+      },
+      "entities": [
+        [
+          "predator_mosasaur",
+          170,
+          16
+        ],
+        [
+          "predator_plesiosaur",
+          156.11,
+          3.554
+        ],
+        [
+          "predator_ichthyosaur",
+          173.14,
+          15.443
+        ],
+        [
+          "predator_plesiosaur",
+          189.3,
+          12
+        ],
+        [
+          "deep_giant_manta",
+          154.81,
+          6.212
+        ],
+        [
+          "deep_giant_squid",
+          174.32,
+          20.385
+        ],
+        [
+          "deep_sperm_whale",
+          174.42,
+          23.62
+        ],
+        [
+          "predator_mosasaur",
+          220.59,
+          16
+        ],
+        [
+          "deep_blue_whale",
+          268.22,
+          37.347
+        ],
+        [
+          "predator_anglerfish",
+          202,
+          1.363
+        ]
+      ],
+      "three_calls_max": 17,
+      "three_tris_max": 49112,
+      "budget_ok": true,
+      "teleport_fallback": true
+    },
+    "abyss": {
+      "player_depth_m": 300,
+      "player_len_m": 2,
+      "sim_time_s": 6.75,
+      "hud": {
+        "depthTitle": null,
+        "depthSub": null,
+        "lvl": "SIZE 1",
+        "size": "2.0 m",
+        "over": false
+      },
+      "three_calls_samples": [
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "three_tris_samples": [
+        50920,
+        50920,
+        50920,
+        50920,
+        50920,
+        50920,
+        50920,
+        54904
+      ],
+      "gl_calls_samples": [
+        16,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "gl_tris_samples": [
+        48008,
+        50920,
+        50920,
+        50920,
+        50920,
+        50920,
+        50920,
+        50920
+      ],
+      "gl_maxCalls": 17,
+      "gl_maxTris": 50920,
+      "frames": 6,
+      "screenshot": "04_abyss_915x412.png",
+      "visible_pools": {
+        "prey_school_fish": 4,
+        "prey_tuna": 24,
+        "predator_ichthyosaur": 2,
+        "predator_plesiosaur": 1,
+        "predator_mosasaur": 2,
+        "deep_giant_squid": 1,
+        "deep_sperm_whale": 1,
+        "deep_blue_whale": 1
+      },
+      "entities": [
+        [
+          "predator_mosasaur",
+          220.59,
+          16
+        ],
+        [
+          "deep_blue_whale",
+          268.22,
+          37.347
+        ],
+        [
+          "predator_plesiosaur",
+          319.24,
+          27.346
+        ],
+        [
+          "predator_ichthyosaur",
+          334.91,
+          28.887
+        ],
+        [
+          "shark",
+          351.3,
+          31.359
+        ],
+        [
+          "predator_mosasaur",
+          374.38,
+          36.735
+        ],
+        [
+          "deep_giant_squid",
+          326.1,
+          32.688
+        ],
+        [
+          "deep_sperm_whale",
+          334.57,
+          32.713
+        ],
+        [
+          "predator_anglerfish",
+          264.89,
+          1.482
+        ],
+        [
+          "predator_orca",
+          270.12,
+          0.955
+        ],
+        [
+          "predator_ichthyosaur",
+          214.72,
+          1.026
+        ]
+      ],
+      "three_calls_max": 17,
+      "three_tris_max": 54904,
+      "budget_ok": true,
+      "teleport_fallback": true
+    }
+  },
+  "transparent_doubleside_materials": [
+    {
+      "name": "Mesh",
+      "type": "MeshStandardMaterial",
+      "forceSinglePass": false,
+      "visible": true
+    },
+    {
+      "name": "SA_ParallaxBgFish",
+      "type": "MeshBasicMaterial",
+      "forceSinglePass": false,
+      "visible": true
+    },
+    {
+      "name": "Mesh",
+      "type": "ShaderMaterial",
+      "forceSinglePass": true,
+      "visible": false
+    }
+  ],
+  "giants": {
+    "deep_giant_manta": {
+      "target_player_depth_m": 125,
+      "natural_spawn_observed": true,
+      "present_in_natural_dive": false,
+      "spawn_state": {
+        "id": 277,
+        "kind": "deep_giant_manta",
+        "d": 140.57,
+        "top": 138.98,
+        "x": 5.35,
+        "dx": 5.35,
+        "len": 7.215,
+        "lethal": true,
+        "deepBelow": true,
+        "p4": true,
+        "chase": 0,
+        "tele": 0,
+        "rest": 0,
+        "phase": 3.374,
+        "dist": 16.46
+      },
+      "all_giants_alive_now": [
+        [
+          "deep_blue_whale",
+          268.22,
+          37.347
+        ],
+        [
+          "deep_giant_manta",
+          140.57,
+          7.215
+        ],
+        [
+          "deep_giant_squid",
+          163.15,
+          14.317
+        ],
+        [
+          "deep_sperm_whale",
+          178.24,
+          24.315
+        ]
+      ],
+      "animation": {
+        "frames": 12,
+        "swimPhase_first": 3.623556741643314,
+        "swimPhase_last": 6.3735567416433145,
+        "swimPhase_delta": 2.75,
+        "uSwimTime_gpu_first": 8.35159969329834,
+        "uSwimTime_gpu_last": 8.901599884033203,
+        "uSwimTime_gpu_delta": 0.55,
+        "instance_matrix_changes_between_frames": 11,
+        "instance_count": 1,
+        "visible": true,
+        "instance_scale_first": null
+      },
+      "screenshot": "05_giant_manta_915x412.png",
+      "anim_pair_screenshot": "anim_05_giant_manta_915x412.png",
+      "framed_on": {
+        "x": 2.884862527475298,
+        "y": -140.57103514524877,
+        "len": 7.215355349126586
+      },
+      "render_instances": {
+        "visible": true,
+        "count": 1,
+        "swimTime": null,
+        "instances": [
+          {
+            "pos": [
+              0.548,
+              -140.571,
+              0
+            ],
+            "scale": 1.1628
+          }
+        ]
+      },
+      "perf_at_shot": {
+        "three_calls": 19,
+        "three_tris": 89660,
+        "gl_lastCalls": 19,
+        "gl_lastTris": 89660
+      }
+    },
+    "deep_giant_squid": {
+      "target_player_depth_m": 215,
+      "natural_spawn_observed": true,
+      "present_in_natural_dive": false,
+      "spawn_state": {
+        "id": 278,
+        "kind": "deep_giant_squid",
+        "d": 163.15,
+        "top": 160,
+        "x": -3.48,
+        "dx": -3.48,
+        "len": 14.317,
+        "lethal": true,
+        "deepBelow": true,
+        "p4": true,
+        "chase": 0,
+        "tele": 0,
+        "rest": 0,
+        "phase": 14.771,
+        "dist": 51.97
+      },
+      "all_giants_alive_now": [
+        [
+          "deep_blue_whale",
+          268.22,
+          37.347
+        ],
+        [
+          "deep_giant_manta",
+          140.57,
+          7.215
+        ],
+        [
+          "deep_giant_squid",
+          163.15,
+          14.317
+        ],
+        [
+          "deep_sperm_whale",
+          178.24,
+          24.315
+        ]
+      ],
+      "animation": {
+        "frames": 12,
+        "swimPhase_first": 15.020914079104458,
+        "swimPhase_last": 17.5204140791045,
+        "swimPhase_delta": 2.5,
+        "uSwimTime_gpu_first": 9.835000038146973,
+        "uSwimTime_gpu_last": 10.33489990234375,
+        "uSwimTime_gpu_delta": 0.5,
+        "instance_matrix_changes_between_frames": 11,
+        "instance_count": 1,
+        "visible": true,
+        "instance_scale_first": null
+      },
+      "screenshot": "06_giant_squid_915x412.png",
+      "anim_pair_screenshot": "anim_06_giant_squid_915x412.png",
+      "framed_on": {
+        "x": -0.9566735299482758,
+        "y": -163.14963193527032,
+        "len": 14.316508796683285
+      },
+      "render_instances": {
+        "visible": true,
+        "count": 1,
+        "swimTime": null,
+        "instances": [
+          {
+            "pos": [
+              2.272,
+              -163.15,
+              0
+            ],
+            "scale": 1.0226
+          }
+        ]
+      },
+      "perf_at_shot": {
+        "three_calls": 17,
+        "three_tris": 51296,
+        "gl_lastCalls": 17,
+        "gl_lastTris": 51296
+      }
+    },
+    "deep_sperm_whale": {
+      "target_player_depth_m": 215,
+      "natural_spawn_observed": true,
+      "present_in_natural_dive": false,
+      "spawn_state": {
+        "id": 279,
+        "kind": "deep_sperm_whale",
+        "d": 178.24,
+        "top": 172.89,
+        "x": 1.56,
+        "dx": 1.56,
+        "len": 24.315,
+        "lethal": true,
+        "deepBelow": true,
+        "p4": true,
+        "chase": 0,
+        "tele": 0,
+        "rest": 0,
+        "phase": 16.699,
+        "dist": 36.8
+      },
+      "all_giants_alive_now": [
+        [
+          "deep_blue_whale",
+          268.22,
+          37.347
+        ],
+        [
+          "deep_giant_manta",
+          140.57,
+          7.215
+        ],
+        [
+          "deep_giant_squid",
+          163.15,
+          14.317
+        ],
+        [
+          "deep_sperm_whale",
+          178.24,
+          24.315
+        ]
+      ],
+      "animation": {
+        "frames": 12,
+        "swimPhase_first": 16.948903264119494,
+        "swimPhase_last": 19.698903264119494,
+        "swimPhase_delta": 2.75,
+        "uSwimTime_gpu_first": 11.41819953918457,
+        "uSwimTime_gpu_last": 11.968199729919434,
+        "uSwimTime_gpu_delta": 0.55,
+        "instance_matrix_changes_between_frames": 11,
+        "instance_count": 1,
+        "visible": true,
+        "instance_scale_first": null
+      },
+      "screenshot": "07_sperm_whale_915x412.png",
+      "anim_pair_screenshot": "anim_07_sperm_whale_915x412.png",
+      "framed_on": {
+        "x": 4.085072481372805,
+        "y": -178.23650095433493,
+        "len": 24.314999687176613
+      },
+      "render_instances": {
+        "visible": true,
+        "count": 1,
+        "swimTime": null,
+        "instances": [
+          {
+            "pos": [
+              6.12,
+              -178.236,
+              0
+            ],
+            "scale": 1.3508
+          }
+        ]
+      },
+      "perf_at_shot": {
+        "three_calls": 17,
+        "three_tris": 52896,
+        "gl_lastCalls": 17,
+        "gl_lastTris": 52896
+      }
+    },
+    "deep_blue_whale": {
+      "target_player_depth_m": 310,
+      "natural_spawn_observed": true,
+      "present_in_natural_dive": false,
+      "spawn_state": {
+        "id": 203,
+        "kind": "deep_blue_whale",
+        "d": 268.22,
+        "top": 260,
+        "x": -14.26,
+        "dx": -14.26,
+        "len": 37.347,
+        "lethal": true,
+        "deepBelow": true,
+        "p4": true,
+        "chase": 0,
+        "tele": 0,
+        "rest": 0,
+        "phase": 34.765,
+        "dist": 44.15
+      },
+      "all_giants_alive_now": [
+        [
+          "deep_blue_whale",
+          268.22,
+          37.347
+        ],
+        [
+          "deep_giant_squid",
+          325.61,
+          22.661
+        ],
+        [
+          "deep_sperm_whale",
+          343.02,
+          35.991
+        ]
+      ],
+      "animation": {
+        "frames": 12,
+        "swimPhase_first": 35.09805884562496,
+        "swimPhase_last": 37.84805884562496,
+        "swimPhase_delta": 2.75,
+        "uSwimTime_gpu_first": 12.784799575805664,
+        "uSwimTime_gpu_last": 13.334799766540527,
+        "uSwimTime_gpu_delta": 0.55,
+        "instance_matrix_changes_between_frames": 11,
+        "instance_count": 1,
+        "visible": true,
+        "instance_scale_first": null
+      },
+      "screenshot": "08_blue_whale_915x412.png",
+      "anim_pair_screenshot": "anim_08_blue_whale_915x412.png",
+      "framed_on": {
+        "x": -17.0659000526154,
+        "y": -268.2164332053107,
+        "len": 37.34742366050323
+      },
+      "render_instances": {
+        "visible": true,
+        "count": 1,
+        "swimTime": null,
+        "instances": [
+          {
+            "pos": [
+              -20.294,
+              -268.216,
+              0
+            ],
+            "scale": 1.3338
+          }
+        ]
+      },
+      "perf_at_shot": {
+        "three_calls": 18,
+        "three_tris": 57296,
+        "gl_lastCalls": 18,
+        "gl_lastTris": 57296
+      }
+    }
+  },
+  "sizing": {
+    "tracks": {
+      "predator_mosasaur#202": {
+        "kind": "predator_mosasaur",
+        "lens": [
+          16,
+          16,
+          16,
+          16,
+          16,
+          16,
+          16
+        ],
+        "player_depths": [
+          125,
+          150,
+          110,
+          200,
+          240,
+          170,
+          300
+        ],
+        "ent_depths": [
+          216.38,
+          216.36,
+          216.35,
+          216.35,
+          216.35,
+          216.35,
+          216.35
+        ],
+        "n": 7,
+        "min": 16,
+        "max": 16,
+        "constant": true,
+        "player_depth_range": [
+          110,
+          300
+        ],
+        "ent_depth_range": [
+          216.35,
+          216.38
+        ]
+      },
+      "deep_blue_whale#203": {
+        "kind": "deep_blue_whale",
+        "lens": [
+          37.347,
+          37.347
+        ],
+        "player_depths": [
+          125,
+          150
+        ],
+        "ent_depths": [
+          268.22,
+          268.22
+        ],
+        "n": 2,
+        "min": 37.347,
+        "max": 37.347,
+        "constant": true,
+        "player_depth_range": [
+          125,
+          150
+        ],
+        "ent_depth_range": [
+          268.22,
+          268.22
+        ]
+      },
+      "predator_ichthyosaur#330": {
+        "kind": "predator_ichthyosaur",
+        "lens": [
+          16.985,
+          16.985,
+          16.985,
+          16.985,
+          16.985,
+          16.985,
+          16.985,
+          16.985,
+          16.985,
+          16.985
+        ],
+        "player_depths": [
+          125,
+          150,
+          110,
+          200,
+          240,
+          170,
+          300,
+          340,
+          215,
+          125
+        ],
+        "ent_depths": [
+          251.21,
+          251.21,
+          250,
+          250,
+          250,
+          250,
+          250,
+          250,
+          250,
+          250
+        ],
+        "n": 10,
+        "min": 16.985,
+        "max": 16.985,
+        "constant": true,
+        "player_depth_range": [
+          110,
+          340
+        ],
+        "ent_depth_range": [
+          250,
+          251.21
+        ]
+      },
+      "predator_plesiosaur#430": {
+        "kind": "predator_plesiosaur",
+        "lens": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "player_depths": [
+          125,
+          150,
+          110,
+          200,
+          240,
+          170,
+          300
+        ],
+        "ent_depths": [
+          200.72,
+          200.72,
+          200.72,
+          200.72,
+          200.72,
+          200.72,
+          200.72
+        ],
+        "n": 7,
+        "min": 12,
+        "max": 12,
+        "constant": true,
+        "player_depth_range": [
+          110,
+          300
+        ],
+        "ent_depth_range": [
+          200.72,
+          200.72
+        ]
+      },
+      "deep_giant_manta#431": {
+        "kind": "deep_giant_manta",
+        "lens": [
+          6.888,
+          6.888,
+          6.888,
+          6.888,
+          6.888,
+          6.888
+        ],
+        "player_depths": [
+          125,
+          150,
+          110,
+          200,
+          240,
+          170
+        ],
+        "ent_depths": [
+          142.34,
+          143.19,
+          144.15,
+          144.35,
+          144.36,
+          144.39
+        ],
+        "n": 6,
+        "min": 6.888,
+        "max": 6.888,
+        "constant": true,
+        "player_depth_range": [
+          110,
+          240
+        ],
+        "ent_depth_range": [
+          142.34,
+          144.39
+        ]
+      },
+      "deep_giant_squid#432": {
+        "kind": "deep_giant_squid",
+        "lens": [
+          18.912,
+          18.912,
+          18.912,
+          18.912,
+          18.912,
+          18.912
+        ],
+        "player_depths": [
+          125,
+          150,
+          110,
+          200,
+          240,
+          170
+        ],
+        "ent_depths": [
+          201.39,
+          201.39,
+          201.39,
+          200.53,
+          200.25,
+          199.41
+        ],
+        "n": 6,
+        "min": 18.912,
+        "max": 18.912,
+        "constant": true,
+        "player_depth_range": [
+          110,
+          240
+        ],
+        "ent_depth_range": [
+          199.41,
+          201.39
+        ]
+      },
+      "deep_sperm_whale#433": {
+        "kind": "deep_sperm_whale",
+        "lens": [
+          24.616,
+          24.616,
+          24.616,
+          24.616,
+          24.616,
+          24.616
+        ],
+        "player_depths": [
+          125,
+          150,
+          110,
+          200,
+          240,
+          170
+        ],
+        "ent_depths": [
+          203.52,
+          203.52,
+          203.52,
+          201.43,
+          200.8,
+          199.99
+        ],
+        "n": 6,
+        "min": 24.616,
+        "max": 24.616,
+        "constant": true,
+        "player_depth_range": [
+          110,
+          240
+        ],
+        "ent_depth_range": [
+          199.99,
+          203.52
+        ]
+      },
+      "predator_plesiosaur#497": {
+        "kind": "predator_plesiosaur",
+        "lens": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "player_depths": [
+          200,
+          240,
+          170,
+          300,
+          340,
+          215,
+          125
+        ],
+        "ent_depths": [
+          253.2,
+          253.2,
+          253.2,
+          253.2,
+          253.2,
+          253.2,
+          253.2
+        ],
+        "n": 7,
+        "min": 12,
+        "max": 12,
+        "constant": true,
+        "player_depth_range": [
+          125,
+          340
+        ],
+        "ent_depth_range": [
+          253.2,
+          253.2
+        ]
+      },
+      "predator_ichthyosaur#498": {
+        "kind": "predator_ichthyosaur",
+        "lens": [
+          19.494,
+          19.494,
+          19.494,
+          19.494,
+          19.494,
+          19.494
+        ],
+        "player_depths": [
+          200,
+          240,
+          170,
+          300,
+          340,
+          215
+        ],
+        "ent_depths": [
+          274.62,
+          274.62,
+          274.62,
+          274.91,
+          275.58,
+          275.71
+        ],
+        "n": 6,
+        "min": 19.494,
+        "max": 19.494,
+        "constant": true,
+        "player_depth_range": [
+          170,
+          340
+        ],
+        "ent_depth_range": [
+          274.62,
+          275.71
+        ]
+      },
+      "deep_blue_whale#499": {
+        "kind": "deep_blue_whale",
+        "lens": [
+          28.766,
+          28.766,
+          28.766,
+          28.766,
+          28.766,
+          28.766,
+          28.766
+        ],
+        "player_depths": [
+          200,
+          240,
+          170,
+          300,
+          340,
+          215,
+          125
+        ],
+        "ent_depths": [
+          266.33,
+          266.33,
+          266.33,
+          266.33,
+          266.33,
+          266.33,
+          266.33
+        ],
+        "n": 7,
+        "min": 28.766,
+        "max": 28.766,
+        "constant": true,
+        "player_depth_range": [
+          125,
+          340
+        ],
+        "ent_depth_range": [
+          266.33,
+          266.33
+        ]
+      },
+      "shark#538": {
+        "kind": "shark",
+        "lens": [
+          26.95,
+          26.95,
+          26.95
+        ],
+        "player_depths": [
+          300,
+          340,
+          215
+        ],
+        "ent_depths": [
+          325.84,
+          327.09,
+          327.73
+        ],
+        "n": 3,
+        "min": 26.95,
+        "max": 26.95,
+        "constant": true,
+        "player_depth_range": [
+          215,
+          340
+        ],
+        "ent_depth_range": [
+          325.84,
+          327.73
+        ]
+      },
+      "predator_mosasaur#539": {
+        "kind": "predator_mosasaur",
+        "lens": [
+          31.928,
+          31.928,
+          31.928
+        ],
+        "player_depths": [
+          300,
+          340,
+          215
+        ],
+        "ent_depths": [
+          342.59,
+          342.59,
+          342.59
+        ],
+        "n": 3,
+        "min": 31.928,
+        "max": 31.928,
+        "constant": true,
+        "player_depth_range": [
+          215,
+          340
+        ],
+        "ent_depth_range": [
+          342.59,
+          342.59
+        ]
+      },
+      "deep_giant_squid#540": {
+        "kind": "deep_giant_squid",
+        "lens": [
+          34.157,
+          34.157,
+          34.157
+        ],
+        "player_depths": [
+          300,
+          340,
+          215
+        ],
+        "ent_depths": [
+          339.83,
+          339.84,
+          339.85
+        ],
+        "n": 3,
+        "min": 34.157,
+        "max": 34.157,
+        "constant": true,
+        "player_depth_range": [
+          215,
+          340
+        ],
+        "ent_depth_range": [
+          339.83,
+          339.85
+        ]
+      },
+      "deep_sperm_whale#541": {
+        "kind": "deep_sperm_whale",
+        "lens": [
+          27.847,
+          27.847,
+          27.847
+        ],
+        "player_depths": [
+          300,
+          340,
+          215
+        ],
+        "ent_depths": [
+          325.22,
+          325.22,
+          325.22
+        ],
+        "n": 3,
+        "min": 27.847,
+        "max": 27.847,
+        "constant": true,
+        "player_depth_range": [
+          215,
+          340
+        ],
+        "ent_depth_range": [
+          325.22,
+          325.22
+        ]
+      },
+      "predator_mosasaur#573": {
+        "kind": "predator_mosasaur",
+        "lens": [
+          16
+        ],
+        "player_depths": [
+          125
+        ],
+        "ent_depths": [
+          193.07
+        ],
+        "n": 1,
+        "min": 16,
+        "max": 16,
+        "constant": true,
+        "player_depth_range": [
+          125,
+          125
+        ],
+        "ent_depth_range": [
+          193.07,
+          193.07
+        ]
+      },
+      "deep_giant_manta#574": {
+        "kind": "deep_giant_manta",
+        "lens": [
+          7.221
+        ],
+        "player_depths": [
+          125
+        ],
+        "ent_depths": [
+          139.84
+        ],
+        "n": 1,
+        "min": 7.221,
+        "max": 7.221,
+        "constant": true,
+        "player_depth_range": [
+          125,
+          125
+        ],
+        "ent_depth_range": [
+          139.84,
+          139.84
+        ]
+      },
+      "deep_giant_squid#575": {
+        "kind": "deep_giant_squid",
+        "lens": [
+          17.486
+        ],
+        "player_depths": [
+          125
+        ],
+        "ent_depths": [
+          197.92
+        ],
+        "n": 1,
+        "min": 17.486,
+        "max": 17.486,
+        "constant": true,
+        "player_depth_range": [
+          125,
+          125
+        ],
+        "ent_depth_range": [
+          197.92,
+          197.92
+        ]
+      },
+      "deep_sperm_whale#576": {
+        "kind": "deep_sperm_whale",
+        "lens": [
+          22.905
+        ],
+        "player_depths": [
+          125
+        ],
+        "ent_depths": [
+          172
+        ],
+        "n": 1,
+        "min": 22.905,
+        "max": 22.905,
+        "constant": true,
+        "player_depth_range": [
+          125,
+          125
+        ],
+        "ent_depth_range": [
+          172,
+          172
+        ]
+      }
+    },
+    "samples": [
+      {
+        "player_depth_m": 125,
+        "player_len_m": 2.35,
+        "ents": {
+          "predator_mosasaur#202": [
+            16,
+            216.38
+          ],
+          "deep_blue_whale#203": [
+            37.347,
+            268.22
+          ],
+          "predator_ichthyosaur#330": [
+            16.985,
+            251.21
+          ],
+          "predator_plesiosaur#430": [
+            12,
+            200.72
+          ],
+          "deep_giant_manta#431": [
+            6.888,
+            142.34
+          ],
+          "deep_giant_squid#432": [
+            18.912,
+            201.39
+          ],
+          "deep_sperm_whale#433": [
+            24.616,
+            203.52
+          ]
+        }
+      },
+      {
+        "player_depth_m": 150,
+        "player_len_m": 2.35,
+        "ents": {
+          "predator_mosasaur#202": [
+            16,
+            216.36
+          ],
+          "deep_blue_whale#203": [
+            37.347,
+            268.22
+          ],
+          "predator_ichthyosaur#330": [
+            16.985,
+            251.21
+          ],
+          "predator_plesiosaur#430": [
+            12,
+            200.72
+          ],
+          "deep_giant_manta#431": [
+            6.888,
+            143.19
+          ],
+          "deep_giant_squid#432": [
+            18.912,
+            201.39
+          ],
+          "deep_sperm_whale#433": [
+            24.616,
+            203.52
+          ]
+        }
+      },
+      {
+        "player_depth_m": 110,
+        "player_len_m": 2.35,
+        "ents": {
+          "predator_mosasaur#202": [
+            16,
+            216.35
+          ],
+          "predator_ichthyosaur#330": [
+            16.985,
+            250
+          ],
+          "predator_plesiosaur#430": [
+            12,
+            200.72
+          ],
+          "deep_giant_manta#431": [
+            6.888,
+            144.15
+          ],
+          "deep_giant_squid#432": [
+            18.912,
+            201.39
+          ],
+          "deep_sperm_whale#433": [
+            24.616,
+            203.52
+          ]
+        }
+      },
+      {
+        "player_depth_m": 200,
+        "player_len_m": 2.35,
+        "ents": {
+          "predator_mosasaur#202": [
+            16,
+            216.35
+          ],
+          "predator_ichthyosaur#330": [
+            16.985,
+            250
+          ],
+          "predator_plesiosaur#430": [
+            12,
+            200.72
+          ],
+          "deep_giant_manta#431": [
+            6.888,
+            144.35
+          ],
+          "deep_giant_squid#432": [
+            18.912,
+            200.53
+          ],
+          "deep_sperm_whale#433": [
+            24.616,
+            201.43
+          ],
+          "predator_plesiosaur#497": [
+            12,
+            253.2
+          ],
+          "predator_ichthyosaur#498": [
+            19.494,
+            274.62
+          ],
+          "deep_blue_whale#499": [
+            28.766,
+            266.33
+          ]
+        }
+      },
+      {
+        "player_depth_m": 240,
+        "player_len_m": 2.35,
+        "ents": {
+          "predator_mosasaur#202": [
+            16,
+            216.35
+          ],
+          "predator_ichthyosaur#330": [
+            16.985,
+            250
+          ],
+          "predator_plesiosaur#430": [
+            12,
+            200.72
+          ],
+          "deep_giant_manta#431": [
+            6.888,
+            144.36
+          ],
+          "deep_giant_squid#432": [
+            18.912,
+            200.25
+          ],
+          "deep_sperm_whale#433": [
+            24.616,
+            200.8
+          ],
+          "predator_plesiosaur#497": [
+            12,
+            253.2
+          ],
+          "predator_ichthyosaur#498": [
+            19.494,
+            274.62
+          ],
+          "deep_blue_whale#499": [
+            28.766,
+            266.33
+          ]
+        }
+      },
+      {
+        "player_depth_m": 170,
+        "player_len_m": 2.35,
+        "ents": {
+          "predator_mosasaur#202": [
+            16,
+            216.35
+          ],
+          "predator_ichthyosaur#330": [
+            16.985,
+            250
+          ],
+          "predator_plesiosaur#430": [
+            12,
+            200.72
+          ],
+          "deep_giant_manta#431": [
+            6.888,
+            144.39
+          ],
+          "deep_giant_squid#432": [
+            18.912,
+            199.41
+          ],
+          "deep_sperm_whale#433": [
+            24.616,
+            199.99
+          ],
+          "predator_plesiosaur#497": [
+            12,
+            253.2
+          ],
+          "predator_ichthyosaur#498": [
+            19.494,
+            274.62
+          ],
+          "deep_blue_whale#499": [
+            28.766,
+            266.33
+          ]
+        }
+      },
+      {
+        "player_depth_m": 300,
+        "player_len_m": 2.35,
+        "ents": {
+          "predator_mosasaur#202": [
+            16,
+            216.35
+          ],
+          "predator_ichthyosaur#330": [
+            16.985,
+            250
+          ],
+          "predator_plesiosaur#430": [
+            12,
+            200.72
+          ],
+          "predator_plesiosaur#497": [
+            12,
+            253.2
+          ],
+          "predator_ichthyosaur#498": [
+            19.494,
+            274.91
+          ],
+          "deep_blue_whale#499": [
+            28.766,
+            266.33
+          ],
+          "shark#538": [
+            26.95,
+            325.84
+          ],
+          "predator_mosasaur#539": [
+            31.928,
+            342.59
+          ],
+          "deep_giant_squid#540": [
+            34.157,
+            339.83
+          ],
+          "deep_sperm_whale#541": [
+            27.847,
+            325.22
+          ]
+        }
+      },
+      {
+        "player_depth_m": 340,
+        "player_len_m": 2.35,
+        "ents": {
+          "predator_ichthyosaur#330": [
+            16.985,
+            250
+          ],
+          "predator_plesiosaur#497": [
+            12,
+            253.2
+          ],
+          "predator_ichthyosaur#498": [
+            19.494,
+            275.58
+          ],
+          "deep_blue_whale#499": [
+            28.766,
+            266.33
+          ],
+          "shark#538": [
+            26.95,
+            327.09
+          ],
+          "predator_mosasaur#539": [
+            31.928,
+            342.59
+          ],
+          "deep_giant_squid#540": [
+            34.157,
+            339.84
+          ],
+          "deep_sperm_whale#541": [
+            27.847,
+            325.22
+          ]
+        }
+      },
+      {
+        "player_depth_m": 215,
+        "player_len_m": 2.35,
+        "ents": {
+          "predator_ichthyosaur#330": [
+            16.985,
+            250
+          ],
+          "predator_plesiosaur#497": [
+            12,
+            253.2
+          ],
+          "predator_ichthyosaur#498": [
+            19.494,
+            275.71
+          ],
+          "deep_blue_whale#499": [
+            28.766,
+            266.33
+          ],
+          "shark#538": [
+            26.95,
+            327.73
+          ],
+          "predator_mosasaur#539": [
+            31.928,
+            342.59
+          ],
+          "deep_giant_squid#540": [
+            34.157,
+            339.85
+          ],
+          "deep_sperm_whale#541": [
+            27.847,
+            325.22
+          ]
+        }
+      },
+      {
+        "player_depth_m": 125,
+        "player_len_m": 2.35,
+        "ents": {
+          "predator_ichthyosaur#330": [
+            16.985,
+            250
+          ],
+          "predator_plesiosaur#497": [
+            12,
+            253.2
+          ],
+          "deep_blue_whale#499": [
+            28.766,
+            266.33
+          ],
+          "predator_mosasaur#573": [
+            16,
+            193.07
+          ],
+          "deep_giant_manta#574": [
+            7.221,
+            139.84
+          ],
+          "deep_giant_squid#575": [
+            17.486,
+            197.92
+          ],
+          "deep_sperm_whale#576": [
+            22.905,
+            172
+          ]
+        }
+      }
+    ]
+  },
+  "deep_hunting": {
+    "layer2_125m": {
+      "player_depth_m": 125,
+      "entities": {
+        "predator_ichthyosaur#330": {
+          "kind": "predator_ichthyosaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 128.14,
+          "dist_min": 128.14,
+          "dist_last": 129.51,
+          "closed_m": 0.0,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 250
+        },
+        "predator_plesiosaur#497": {
+          "kind": "predator_plesiosaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 128.33,
+          "dist_min": 128.33,
+          "dist_last": 128.72,
+          "closed_m": 0.0,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 253.2
+        },
+        "deep_blue_whale#499": {
+          "kind": "deep_blue_whale",
+          "p4": true,
+          "n": 25,
+          "dist_first": 141.34,
+          "dist_min": 141.33,
+          "dist_last": 141.38,
+          "closed_m": 0.01,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 266.33
+        },
+        "predator_mosasaur#573": {
+          "kind": "predator_mosasaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 69.28,
+          "dist_min": 68.43,
+          "dist_last": 68.43,
+          "closed_m": 0.85,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 193.07
+        },
+        "deep_giant_manta#574": {
+          "kind": "deep_giant_manta",
+          "p4": true,
+          "n": 25,
+          "dist_first": 19.22,
+          "dist_min": 10.39,
+          "dist_last": 10.39,
+          "closed_m": 8.83,
+          "chase_max_s": 2.17,
+          "telegraph_max_s": 2.42,
+          "min_depth_m": 131.69
+        },
+        "deep_giant_squid#575": {
+          "kind": "deep_giant_squid",
+          "p4": true,
+          "n": 25,
+          "dist_first": 73.43,
+          "dist_min": 72.99,
+          "dist_last": 72.99,
+          "closed_m": 0.44,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 197.92
+        },
+        "deep_sperm_whale#576": {
+          "kind": "deep_sperm_whale",
+          "p4": true,
+          "n": 25,
+          "dist_first": 47.62,
+          "dist_min": 47.05,
+          "dist_last": 47.05,
+          "closed_m": 0.57,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 172
+        }
+      },
+      "any_chase": true,
+      "any_closing_gt_3m": true
+    },
+    "layer3_215m": {
+      "player_depth_m": 215,
+      "entities": {
+        "predator_plesiosaur#497": {
+          "kind": "predator_plesiosaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 41.29,
+          "dist_min": 41.29,
+          "dist_last": 44.71,
+          "closed_m": 0.0,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 253.2
+        },
+        "deep_blue_whale#499": {
+          "kind": "deep_blue_whale",
+          "p4": true,
+          "n": 25,
+          "dist_first": 51.9,
+          "dist_min": 51.9,
+          "dist_last": 53.39,
+          "closed_m": 0.0,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 266.33
+        },
+        "predator_mosasaur#573": {
+          "kind": "predator_mosasaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 20.14,
+          "dist_min": 11.42,
+          "dist_last": 11.42,
+          "closed_m": 8.72,
+          "chase_max_s": 2.27,
+          "telegraph_max_s": 2.48,
+          "min_depth_m": 195.34
+        },
+        "deep_giant_manta#574": {
+          "kind": "deep_giant_manta",
+          "p4": true,
+          "n": 25,
+          "dist_first": 85.16,
+          "dist_min": 85.16,
+          "dist_last": 85.65,
+          "closed_m": 0.0,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0.68,
+          "min_depth_m": 129.53
+        },
+        "deep_giant_squid#575": {
+          "kind": "deep_giant_squid",
+          "p4": true,
+          "n": 25,
+          "dist_first": 13.79,
+          "dist_min": 1.34,
+          "dist_last": 1.34,
+          "closed_m": 12.45,
+          "chase_max_s": 2.27,
+          "telegraph_max_s": 2.48,
+          "min_depth_m": 201.25
+        },
+        "deep_sperm_whale#576": {
+          "kind": "deep_sperm_whale",
+          "p4": true,
+          "n": 25,
+          "dist_first": 43.03,
+          "dist_min": 43.03,
+          "dist_last": 43.85,
+          "closed_m": 0.0,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 172
+        },
+        "predator_mosasaur#640": {
+          "kind": "predator_mosasaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 72.21,
+          "dist_min": 71.98,
+          "dist_last": 72,
+          "closed_m": 0.23,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 286.98
+        },
+        "predator_ichthyosaur#667": {
+          "kind": "predator_ichthyosaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 75.68,
+          "dist_min": 74.02,
+          "dist_last": 74.02,
+          "closed_m": 1.66,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 287.94
+        }
+      },
+      "any_chase": true,
+      "any_closing_gt_3m": true
+    },
+    "abyss_310m": {
+      "player_depth_m": 310,
+      "entities": {
+        "predator_plesiosaur#497": {
+          "kind": "predator_plesiosaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 62.14,
+          "dist_min": 62.14,
+          "dist_last": 65.89,
+          "closed_m": 0.0,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 253.2
+        },
+        "deep_blue_whale#499": {
+          "kind": "deep_blue_whale",
+          "p4": true,
+          "n": 25,
+          "dist_first": 46.69,
+          "dist_min": 46.69,
+          "dist_last": 49.9,
+          "closed_m": 0.0,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 266.33
+        },
+        "deep_giant_squid#575": {
+          "kind": "deep_giant_squid",
+          "p4": true,
+          "n": 25,
+          "dist_first": 94.24,
+          "dist_min": 92.68,
+          "dist_last": 92.68,
+          "closed_m": 1.56,
+          "chase_max_s": 0,
+          "telegraph_max_s": 1.65,
+          "min_depth_m": 215.76
+        },
+        "predator_mosasaur#640": {
+          "kind": "predator_mosasaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 22.94,
+          "dist_min": 14.15,
+          "dist_last": 14.15,
+          "closed_m": 8.79,
+          "chase_max_s": 1.93,
+          "telegraph_max_s": 2.17,
+          "min_depth_m": 287.32
+        },
+        "predator_ichthyosaur#667": {
+          "kind": "predator_ichthyosaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 24.27,
+          "dist_min": 15.14,
+          "dist_last": 15.14,
+          "closed_m": 9.13,
+          "chase_max_s": 1.93,
+          "telegraph_max_s": 2.17,
+          "min_depth_m": 288.25
+        },
+        "shark#691": {
+          "kind": "shark",
+          "p4": false,
+          "n": 25,
+          "dist_first": 26.62,
+          "dist_min": 22.99,
+          "dist_last": 22.99,
+          "closed_m": 3.63,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 331.55
+        },
+        "predator_mosasaur#692": {
+          "kind": "predator_mosasaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 43.73,
+          "dist_min": 42.11,
+          "dist_last": 42.11,
+          "closed_m": 1.62,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 351.89
+        },
+        "predator_plesiosaur#693": {
+          "kind": "predator_plesiosaur",
+          "p4": false,
+          "n": 25,
+          "dist_first": 54.29,
+          "dist_min": 52.81,
+          "dist_last": 52.81,
+          "closed_m": 1.48,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 362.51
+        },
+        "deep_sperm_whale#694": {
+          "kind": "deep_sperm_whale",
+          "p4": true,
+          "n": 25,
+          "dist_first": 27.31,
+          "dist_min": 23.89,
+          "dist_last": 23.89,
+          "closed_m": 3.42,
+          "chase_max_s": 0,
+          "telegraph_max_s": 0,
+          "min_depth_m": 332.64
+        }
+      },
+      "any_chase": true,
+      "any_closing_gt_3m": true
+    }
+  },
+  "layer1_safety": {
+    "natural_descent_before_96m": {
+      "samples": 154,
+      "lethal_in_L1_top_edge_above_96": 0,
+      "lethal_centres_above_96": 0,
+      "giants_in_L1": 0,
+      "max_depth_seen": 0,
+      "kinds": {}
+    },
+    "after_return_to_L1": {
+      "samples": 30,
+      "deepBelow_or_giant_present": 0,
+      "lethal_top_edge_above_96": 0,
+      "chasing_in_L1": 0,
+      "max_player_depth": 39.69
+    },
+    "final_state": 30.11
+  },
+  "http": {
+    "responses": 65,
+    "errors_4xx_5xx": [],
+    "glb_files_on_disk": 26,
+    "glb_requested": 26,
+    "glb_status": {
+      "/assets-v2/models-p2/predator_anglerfish.glb": [
+        200
+      ],
+      "/assets-v2/models-p2/predator_orca.glb": [
+        200
+      ],
+      "/assets-v2/models-p2/shark_goblin.glb": [
+        200
+      ],
+      "/assets-v2/models-p2/shark_hammerhead.glb": [
+        200
+      ],
+      "/assets-v2/models-p2/shark_thresher.glb": [
+        200
+      ],
+      "/assets-v2/models-p2/shark_whale.glb": [
+        200
+      ],
+      "/assets-v2/models-p3-sharks/shark_hammerhead.glb": [
+        200
+      ],
+      "/assets-v2/models-p3-sharks/shark_megalodon.glb": [
+        200
+      ],
+      "/assets-v2/models-p3-sharks/shark_tiger.glb": [
+        200
+      ],
+      "/assets-v2/models-p3-sharks/shark_white.glb": [
+        200
+      ],
+      "/assets-v2/models-p3/predator_ichthyosaur.glb": [
+        200
+      ],
+      "/assets-v2/models-p3/predator_mosasaur.glb": [
+        200
+      ],
+      "/assets-v2/models-p3/predator_plesiosaur.glb": [
+        200
+      ],
+      "/assets-v2/models-p3/prey_octopus.glb": [
+        200
+      ],
+      "/assets-v2/models-p4/deep_blue_whale.glb": [
+        200
+      ],
+      "/assets-v2/models-p4/deep_giant_manta.glb": [
+        200
+      ],
+      "/assets-v2/models-p4/deep_giant_squid.glb": [
+        200
+      ],
+      "/assets-v2/models-p4/deep_sperm_whale.glb": [
+        200
+      ],
+      "/assets-v2/models/prey_school_fish.glb": [
+        200
+      ],
+      "/assets-v2/models/prey_tuna.glb": [
+        200
+      ],
+      "/assets-v2/models/prey_turtle.glb": [
+        200
+      ],
+      "/assets-v2/models/shark_great_white.glb": [
+        200
+      ],
+      "/assets-v2/models/surfer.glb": [
+        200
+      ],
+      "/assets-v2/models/vessel_cargo.glb": [
+        200
+      ],
+      "/assets-v2/models/vessel_sailboat.glb": [
+        200
+      ],
+      "/assets-v2/models/vessel_tanker.glb": [
+        200
+      ]
+    },
+    "glb_all_200": 26,
+    "glb_missing_requests": []
+  },
+  "console": {
+    "errors": [],
+    "warnings": [
+      {
+        "type": "warning",
+        "text": "Service Worker registration blocked by Playwright"
+      }
+    ],
+    "all_count": 1
+  },
+  "page_errors": [],
+  "pools_final": {
+    "prey_school_fish": {
+      "visible": true,
+      "count": 30,
+      "isGLB": true
+    },
+    "prey_tuna": {
+      "visible": false,
+      "count": 0,
+      "isGLB": true
+    },
+    "prey_turtle": {
+      "visible": true,
+      "count": 10,
+      "isGLB": true
+    },
+    "plankton": {
+      "visible": true,
+      "count": 14,
+      "isGLB": true
+    },
+    "prey_octopus": {
+      "visible": true,
+      "count": 12,
+      "isGLB": true
+    },
+    "predator_ichthyosaur": {
+      "visible": false,
+      "count": 0,
+      "isGLB": true
+    },
+    "predator_plesiosaur": {
+      "visible": false,
+      "count": 0,
+      "isGLB": true
+    },
+    "predator_mosasaur": {
+      "visible": false,
+      "count": 0,
+      "isGLB": true
+    },
+    "deep_giant_manta": {
+      "visible": false,
+      "count": 0,
+      "isGLB": true
+    },
+    "deep_giant_squid": {
+      "visible": false,
+      "count": 0,
+      "isGLB": true
+    },
+    "deep_sperm_whale": {
+      "visible": false,
+      "count": 0,
+      "isGLB": true
+    },
+    "deep_blue_whale": {
+      "visible": false,
+      "count": 0,
+      "isGLB": true
+    }
+  },
+  "dist_after": {
+    "files": 67,
+    "bytes": 13838378,
+    "tree_sha256": "d1b36a9c35478cbf6084bfc3ef9c35a958a73df12ba3d45913b66af594ec067d"
+  },
+  "dist_unchanged": true,
+  "elapsed_s": 143.1
+}

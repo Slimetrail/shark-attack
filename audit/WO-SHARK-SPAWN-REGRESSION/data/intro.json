@@ -1,0 +1,111 @@
+{
+ "timeline": [
+  {
+   "t": 3.61,
+   "state": "show",
+   "splashOpen": true,
+   "playing": [
+    "slimetrail-intro-landscape.mp4@1.8"
+   ],
+   "titleVisible": false,
+   "splashInDom": true,
+   "ptr": 0,
+   "bodyText": "PLAY\nSound: ON\nCredits\nUpdate\nDesigned and created by SlimeTrail Productions\nBuild 64 \u00b7 Version 6"
+  },
+  {
+   "t": 8.74,
+   "state": "show",
+   "splashOpen": true,
+   "playing": [
+    "shark-attack-intro-landscape.mp4@0.6"
+   ],
+   "titleVisible": false,
+   "splashInDom": true,
+   "ptr": 0,
+   "bodyText": "PLAY\nSound: ON\nCredits\nUpdate\nDesigned and created by SlimeTrail Productions\nBuild 64 \u00b7 Version 6"
+  },
+  {
+   "t": 16.45,
+   "state": "show",
+   "splashOpen": true,
+   "playing": [
+    "shark-attack-story.mp4@3.5"
+   ],
+   "titleVisible": false,
+   "splashInDom": true,
+   "ptr": 0,
+   "bodyText": "Tap to skip \u25b8\nEat fish. Grow big!\nPLAY\nSound: ON\nCredits\nUpdate\nDesigned and created by SlimeTrail Productions\nBuild 64 \u00b7 Version 6"
+  },
+  {
+   "t": 22.9,
+   "state": "show",
+   "splashOpen": true,
+   "playing": [],
+   "titleVisible": false,
+   "splashInDom": true,
+   "ptr": 0,
+   "bodyText": "Tap to skip \u25b8\nJump up and get it!\nSee the big tanker?\nPLAY\nSound: ON\nCredits\nUpdate\nDesigned and created by SlimeTrail Productions\nBuild 64 \u00b7 Version 6"
+  },
+  {
+   "t": 25.52,
+   "state": "done",
+   "splashOpen": false,
+   "playing": [],
+   "titleVisible": false,
+   "splashInDom": true,
+   "ptr": 0,
+   "bodyText": "PLAY\nSound: ON\nCredits\nUpdate\nDesigned and created by SlimeTrail Productions\nBuild 64 \u00b7 Version 6"
+  }
+ ],
+ "menuReachedAtS": null,
+ "pointerEventsReceived": 0,
+ "swControlled": false,
+ "shots": [
+  "intro_00_3.6s.png",
+  "intro_01_8.7s.png",
+  "intro_02_16.4s.png",
+  "intro_03_22.9s.png",
+  "intro_04_25.5s.png",
+  "intro_menu_final.png"
+ ],
+ "logs": {
+  "console_errors": [],
+  "console_warnings": [
+   "Service Worker registration blocked by Playwright",
+   "[.WebGL-0xcd400188400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0xcd400188400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0xcd400188400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+   "[.WebGL-0xcd400188400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "page_errors": [],
+  "http_errors": [],
+  "request_failed": []
+ },
+ "splashInfo": {
+  "state": "done",
+  "fadeWhy": null,
+  "played": [
+   {
+    "index": 0,
+    "src": "./slimesplash/slimetrail-intro-landscape.mp4",
+    "at": 2876.10000000149,
+    "endedAt": 8022.19999999553,
+    "story": false
+   },
+   {
+    "index": 1,
+    "src": "./slimesplash/shark-attack-intro-landscape.mp4",
+    "at": 8682.29999999702,
+    "endedAt": 12811.29999999702,
+    "story": false
+   },
+   {
+    "index": 2,
+    "src": "./slimesplash/shark-attack-story.mp4",
+    "at": 16381,
+    "endedAt": 23200.19999999553,
+    "story": true
+   }
+  ]
+ }
+}

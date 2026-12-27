@@ -1,0 +1,4 @@
+# Sidecar seal for lossless WebP replacements (WO-SHARK-MANIFEST-SEAL-RESTORE). Does not modify Art's SHA256SUMS.txt.
+# Verify from this folder: sha256sum -c SHA256SUMS-webp.txt
+# source title_shark_attack_v2.png seal af88746cfddaf39e44ce05a13c71044c98df184d9d36df7a61e96336a3c32db6 (Art SHA256SUMS.txt, matches git HEAD blob); lossless VP8L, 0 max RGBA diff
+ab788ad4bb5fe7fa4734a7b8749e8f670ed7eaeaf68d22513cd0e51884e464b9  title_shark_attack_v2.webp

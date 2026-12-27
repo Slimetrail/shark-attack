@@ -12,7 +12,7 @@ steerLine,
 "Challenge: complete 3 goals, then use BOOST to ram the boss.",
 "Endless: keep eating to refill energy and survive each new wave.",
 "Bigger creatures can eat you. Oil tankers need Tanker Size (300 m) and a FULL BREACH jump.",
-"3 Ocean Layers: L1 Shallows is safe, L2 Mid-Water has light risk, L3+ Deep is dangerous.",
+"3 Ocean Layers: Sunlit Shallows is safe, Twilight Waters has light risk, The Abyss is dangerous.",
 ];
 }
 export class OverlaysView {

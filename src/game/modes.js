@@ -73,7 +73,7 @@ export const HUNT_STAGES = Object.freeze([
 Object.freeze({
 id: 1,
 name: "Sunlit Reef",
-summary: "Hunt in the safe sunlit shallows and grow to Size 5.",
+summary: "Hunt in the safe Sunlit Shallows and grow to Size 5.",
 objectives: Object.freeze({
 minEaten: 12,
 minHudSize: 5,
@@ -93,7 +93,7 @@ unlockSpecies: Object.freeze(["bull", "nurse", "blue"]),
 Object.freeze({
 id: 3,
 name: "Twilight Descent",
-summary: "Dive into Layer 2, reach Size 14, and breach 2 sailboats.",
+summary: "Dive into Twilight Waters, reach Size 14, and breach 2 sailboats.",
 objectives: Object.freeze({
 minHudSize: 14,
 minLayerReached: 2,
@@ -104,7 +104,7 @@ unlockSpecies: Object.freeze(["mako", "whitetip", "whale"]),
 Object.freeze({
 id: 4,
 name: "Predator Gate",
-summary: "Break past the Level 17 gate and survive 15 s in Layer 2 or deeper.",
+summary: "Break past the Level 17 gate and survive 15 s in Twilight Waters or The Abyss.",
 objectives: Object.freeze({
 minHudSize: 17,
 minDeepTimeS: 15,
@@ -114,7 +114,7 @@ unlockSpecies: Object.freeze(["goblin", "thresher", "sixgill"]),
 Object.freeze({
 id: 5,
 name: "Abyssal Leviathan",
-summary: "Enter Layer 3, reach Size 25, and breach a Cargo Ship.",
+summary: "Enter The Abyss, reach Size 25, and breach a Cargo Ship.",
 objectives: Object.freeze({
 minHudSize: 25,
 minLayerReached: 3,
@@ -176,7 +176,7 @@ done: cur >= obj.minSurfacePrey,
 if (obj.minLayerReached != null) {
 const cur = stats.maxLayerReached || 1;
 checks.push({
-label: `Dive to Layer ${obj.minLayerReached}`,
+label: `Dive to ${obj.minLayerReached >= 3 ? "The Abyss" : obj.minLayerReached === 2 ? "Twilight Waters" : "Sunlit Shallows"}`,
 current: Math.min(cur, obj.minLayerReached),
 target: obj.minLayerReached,
 done: cur >= obj.minLayerReached,
@@ -194,7 +194,7 @@ done: cur >= obj.minSailboats,
 if (obj.minDeepTimeS != null) {
 const cur = Math.floor(stats.deepTimeS || 0);
 checks.push({
-label: `Survive ${obj.minDeepTimeS}s in Layer 2+`,
+label: `Survive ${obj.minDeepTimeS}s in Twilight Waters or The Abyss`,
 current: Math.min(cur, obj.minDeepTimeS),
 target: obj.minDeepTimeS,
 done: (stats.deepTimeS || 0) >= obj.minDeepTimeS,

@@ -134,8 +134,12 @@ env.emitBubbles(ev.x ?? px, ev.y ?? py, ev.z ?? 0, ev.count ?? 4);
 env.update(safeDt, {
 camX,
 camY,
+camZ,
 depthRaw,
 verticalSpanM: framing.verticalSpanM,
+modeId: gameState.modeId || 'freeplay',
+stageId: gameState.huntStageId || 1,
+envBeat: gameState.envBeat || null,
 });
 entities.syncGameplay(gameState, safeDt);
 r.renderFrame(safeDt);
@@ -162,6 +166,8 @@ syncWorld,
 renderPreview,
 resize,
 setQualityTier,
+setAutoQualityActive: (a) => r.setAutoQualityActive(a),
+stepAutoQuality: (dt, fps) => r.stepAutoQuality(dt, fps),
 getPerfStats,
 dispose,
 };

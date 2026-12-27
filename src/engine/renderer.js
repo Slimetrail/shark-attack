@@ -123,10 +123,65 @@ try { fn(clamped, cfg); } catch (_) {}
 }
 return cfg;
 }
+const AUTO_Q_WARMUP_S = 3.0;
+const AUTO_Q_DOWN_FPS = 45.0;
+const AUTO_Q_DOWN_HOLD_S = 3.0;
+const AUTO_Q_DOWN_COOLDOWN_S = 5.0;
+const AUTO_Q_UP_FPS = 56.0;
+const AUTO_Q_UP_HOLD_S = 8.0;
+const AUTO_Q_MAX_TIER = PERF_BUDGET.QUALITY_TIERS.length - 1;
+let autoQualityActive = false;
+let loadElapsedS = 0;
+let below45S = 0;
+let above56S = 0;
+let stepDownCooldownS = 0;
+function setAutoQualityActive(active) {
+autoQualityActive = Boolean(active);
+if (!autoQualityActive) {
+below45S = 0;
+above56S = 0;
+}
+}
+function stepAutoQuality(dt, forcedInstFps = null) {
+const safeDt = Math.max(0.0005, Math.min(0.5, Number(dt) || 0));
+loadElapsedS += safeDt;
+const hidden = typeof document !== 'undefined' && Boolean(document.hidden);
+if (!autoQualityActive || hidden || loadElapsedS < AUTO_Q_WARMUP_S) {
+return qualityTier;
+}
+const instFps = forcedInstFps != null ? Number(forcedInstFps) : (1 / safeDt);
+const alpha = 1 - Math.exp(-safeDt / 1.0);
+smoothedFps = smoothedFps + (instFps - smoothedFps) * alpha;
+if (stepDownCooldownS > 0) {
+stepDownCooldownS = Math.max(0, stepDownCooldownS - safeDt);
+below45S = 0;
+} else if (smoothedFps < AUTO_Q_DOWN_FPS) {
+below45S += safeDt;
+above56S = 0;
+if (below45S >= AUTO_Q_DOWN_HOLD_S && qualityTier < AUTO_Q_MAX_TIER) {
+setQualityTier(qualityTier + 1);
+stepDownCooldownS = AUTO_Q_DOWN_COOLDOWN_S;
+below45S = 0;
+above56S = 0;
+}
+} else {
+below45S = 0;
+}
+if (smoothedFps > AUTO_Q_UP_FPS) {
+above56S += safeDt;
+if (above56S >= AUTO_Q_UP_HOLD_S && qualityTier > 0) {
+setQualityTier(qualityTier - 1);
+above56S = 0;
+below45S = 0;
+}
+} else {
+above56S = 0;
+}
+return qualityTier;
+}
 function recordFrameDt(dt) {
 if (dt > 0.0005 && dt < 0.5) {
-const instFps = 1 / dt;
-smoothedFps = smoothedFps * 0.9 + instFps * 0.1;
+stepAutoQuality(dt, null);
 }
 }
 function renderFrame(dt = 1 / 60) {
@@ -151,6 +206,10 @@ width: currentWidth,
 height: currentHeight,
 qualityTier,
 fps: Math.round(smoothedFps * 10) / 10,
+autoQualityActive,
+below45S: Math.round(below45S * 100) / 100,
+above56S: Math.round(above56S * 100) / 100,
+stepDownCooldownS: Math.round(stepDownCooldownS * 100) / 100,
 lights: 3,
 shadowMaps: 0,
 ao: false,
@@ -222,6 +281,8 @@ camera,
 lights,
 resize,
 setQualityTier,
+setAutoQualityActive,
+stepAutoQuality,
 getTierConfig,
 renderFrame,
 getPerfStats,

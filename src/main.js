@@ -241,7 +241,18 @@ text = "Stage " + st.id + ": " + st.name + " · " + mode.tagline;
 info.textContent = text + " · " + diff.description;
 }
 }
+let lastPersistedHudSize = 1;
+function persistSizeUnlocks() {
+if (screen !== "play") return;
+const hudSize = sim.player && Number.isFinite(sim.player.hudSize) ? sim.player.hudSize : 1;
+const newly = getLevelUnlocks(hudSize, save.data.unlockedSpecies);
+if (newly.length > 0) {
+for (const key of newly) save.unlockSpecies(key);
+}
+lastPersistedHudSize = Math.max(lastPersistedHudSize, hudSize);
+}
 function persistEndless() {
+persistSizeUnlocks();
 if (screen === "play" && sim.modeId === "endless") {
 save.saveEndlessProgress(sim.score);
 if (sim.endlessWave > (save.data.endlessBestWave || 1)) save.recordEndlessWave(sim.endlessWave);
@@ -283,6 +294,8 @@ endlessBest: save.data.bestScores.endless || 0,
 });
 }
 function startRun(speciesKey, modeId) {
+persistSizeUnlocks();
+lastPersistedHudSize = 1;
 screen = "play";
 paused = false;
 countdownS = 0;
@@ -488,6 +501,9 @@ finishRun();
 }
 if (screen === "play") {
 const hudState = sim.getHudState();
+if (hudState.hudSize > lastPersistedHudSize) {
+persistSizeUnlocks();
+}
 hudState.endlessBest = Math.max(save.data.bestScores.endless || 0, hudState.modeId === "endless" ? hudState.score : 0);
 hudView.render(hudState, snap);
 if (!paused && sim.modeId === "endless") {
@@ -497,7 +513,11 @@ endlessSaveClock = 0;
 persistEndless();
 }
 }
-if (engine) engine.syncWorld(sim.getRenderState(engineEvents), dt);
+if (engine) {
+const renderState = sim.getRenderState(engineEvents);
+renderState.autoQualityActive = !paused && !isPortrait && countdownS <= 0;
+engine.syncWorld(renderState, dt);
+}
 }
 } else if (screen === "title" || screen === "pick") {
 if (engine) {

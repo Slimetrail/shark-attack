@@ -1,0 +1,4191 @@
+{
+ "seed": 1,
+ "shots": [
+  "play_s1_01_select_cards.png",
+  "play_s1_02_card_selected.png",
+  "play_s1_03_onboard.png",
+  "play_s1_04_play_start.png",
+  "play_s1_05_joystick_right.png",
+  "play_s1_06_joystick_left.png",
+  "play_s1_07_boost_held.png",
+  "play_s1_f00_t8.png",
+  "play_s1_f01_t13.png",
+  "play_s1_f02_t17.png",
+  "play_s1_f03_t22.png",
+  "play_s1_f04_t27.png",
+  "play_s1_f05_t31.png",
+  "play_s1_f06_t37.png",
+  "play_s1_f07_t41.png",
+  "play_s1_f08_t46.png",
+  "play_s1_f09_t51.png",
+  "play_s1_f10_t56.png",
+  "play_s1_f11_t61.png",
+  "play_s1_f12_t66.png",
+  "play_s1_f13_t71.png",
+  "play_s1_f14_t76.png",
+  "play_s1_f15_t81.png",
+  "play_s1_f16_t86.png",
+  "play_s1_f17_t91.png",
+  "play_s1_f18_t96.png",
+  "play_s1_f19_t101.png",
+  "play_s1_f20_t106.png",
+  "play_s1_f21_t111.png",
+  "play_s1_f22_t117.png",
+  "play_s1_f23_t122.png",
+  "play_s1_f24_t127.png",
+  "play_s1_f25_t132.png",
+  "play_s1_f26_t137.png",
+  "play_s1_f27_t142.png",
+  "play_s1_f28_t147.png",
+  "play_s1_f29_t152.png",
+  "play_s1_f30_t157.png",
+  "play_s1_f31_t162.png",
+  "play_s1_f32_t167.png",
+  "play_s1_f33_t172.png",
+  "play_s1_f34_t177.png",
+  "play_s1_f35_t182.png",
+  "play_s1_f36_t187.png",
+  "play_s1_f37_t192.png",
+  "play_s1_f38_t197.png",
+  "play_s1_f39_t202.png"
+ ],
+ "steps": {
+  "menu": {
+   "splash": "done",
+   "titleVisible": true
+  },
+  "pickVisible": true,
+  "cards": [
+   {
+    "i": 0,
+    "tag": "BUTTON",
+    "cls": "pick-shark sel",
+    "sp": null,
+    "txt": "GREAT WHITE\nSELECTED",
+    "locked": null
+   },
+   {
+    "i": 1,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 3\nHAMMERHEAD\nReach Size 3",
+    "locked": true
+   },
+   {
+    "i": 2,
+    "tag": "BUTTON",
+    "cls": "pick-shark",
+    "sp": null,
+    "txt": "TIGER SHARK\nUNLOCKED",
+    "locked": null
+   },
+   {
+    "i": 3,
+    "tag": "BUTTON",
+    "cls": "pick-shark",
+    "sp": null,
+    "txt": "BLACKTIP REEF\nUNLOCKED",
+    "locked": null
+   },
+   {
+    "i": 4,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 4\nGREY REEF\nReach Size 4",
+    "locked": true
+   },
+   {
+    "i": 5,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 6\nLEMON SHARK\nReach Size 6",
+    "locked": true
+   },
+   {
+    "i": 6,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 8\nNURSE SHARK\nReach Size 8",
+    "locked": true
+   },
+   {
+    "i": 7,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 14\nWHALE SHARK\nReach Size 14",
+    "locked": true
+   },
+   {
+    "i": 8,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 10\nSHORTFIN MAKO\nReach Size 10",
+    "locked": true
+   },
+   {
+    "i": 9,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 11\nBLUE SHARK\nReach Size 11",
+    "locked": true
+   },
+   {
+    "i": 10,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 5\nBULL SHARK\nReach Size 5",
+    "locked": true
+   },
+   {
+    "i": 11,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 12\nOCEANIC WHITETIP\nReach Size 12",
+    "locked": true
+   },
+   {
+    "i": 12,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 19\nTHRESHER\nReach Size 19",
+    "locked": true
+   },
+   {
+    "i": 13,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 21\nBLUNTNOSE SIXGILL\nReach Size 21",
+    "locked": true
+   },
+   {
+    "i": 14,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 17\nGOBLIN SHARK\nReach Size 17",
+    "locked": true
+   },
+   {
+    "i": 15,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 24\nMEGAMOUTH\nReach Size 24",
+    "locked": true
+   },
+   {
+    "i": 16,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 26\nCOOKIECUTTER\nReach Size 26",
+    "locked": true
+   },
+   {
+    "i": 17,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 28\nFRILLED SHARK\nReach Size 28",
+    "locked": true
+   },
+   {
+    "i": 18,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 30\nVELVET LANTERN\nReach Size 30",
+    "locked": true
+   },
+   {
+    "i": 19,
+    "tag": "BUTTON",
+    "cls": "pick-shark locked",
+    "sp": null,
+    "txt": "LVL 33\nGREENLAND SHARK\nReach Size 33",
+    "locked": true
+   }
+  ],
+  "cardSelect": {
+   "before": "Great White \u00b7 Open Water",
+   "tapped": {
+    "i": 2,
+    "tag": "BUTTON",
+    "cls": "pick-shark",
+    "sp": null,
+    "txt": "TIGER SHARK\nUNLOCKED",
+    "locked": null
+   },
+   "after": "Tiger Shark \u00b7 Open Water"
+  },
+  "playStart": {
+   "phase": "play",
+   "species": "tiger",
+   "x": 0,
+   "y": -2.4
+  },
+  "padBox": {
+   "x": 16,
+   "y": 286,
+   "width": 112,
+   "height": 112
+  },
+  "joystick": {
+   "before": {
+    "x": 0,
+    "y": -2.4,
+    "t": 0.8500000000000002
+   },
+   "afterRight": {
+    "x": 5.113130687819289,
+    "y": -2.4,
+    "vx": 9.736392484621172,
+    "t": 1.850000000000001
+   },
+   "afterLeft": {
+    "x": 6.531911969167693,
+    "y": -2.4,
+    "vx": -6.938902130981754,
+    "t": 2.5999999999999988
+   }
+  },
+  "boost": {
+   "box": {
+    "x": 837,
+    "y": 334,
+    "width": 64,
+    "height": 64
+   },
+   "before": {
+    "stamina": 1,
+    "active": false,
+    "speed": 2.686734456185985,
+    "boostVisible": true
+   },
+   "held": [
+    {
+     "stamina": 0.982,
+     "active": true,
+     "speed": 26.54
+    },
+    {
+     "stamina": 0.982,
+     "active": true,
+     "speed": 26.54
+    },
+    {
+     "stamina": 0.964,
+     "active": true,
+     "speed": 31.95
+    },
+    {
+     "stamina": 0.964,
+     "active": true,
+     "speed": 31.95
+    },
+    {
+     "stamina": 0.946,
+     "active": true,
+     "speed": 33.14
+    },
+    {
+     "stamina": 0.928,
+     "active": true,
+     "speed": 33.41
+    }
+   ],
+   "afterRelease": {
+    "stamina": 0.836,
+    "active": false
+   }
+  }
+ },
+ "frames": [
+  {
+   "shot": "play_s1_f00_t8.png",
+   "phase": "play",
+   "t": 8.6,
+   "px": -20,
+   "len": 6.25,
+   "camx": -18.4,
+   "span": 61.1,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -47.1,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -22.23,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 38,
+     "type": "swimmer",
+     "x": -1.95,
+     "z": -0.5,
+     "len": 1.8
+    },
+    {
+     "id": 35,
+     "type": "surfer",
+     "x": 0.3,
+     "z": -0.54,
+     "len": 2.2
+    },
+    {
+     "id": 36,
+     "type": "surfer",
+     "x": 4.09,
+     "z": 0.59,
+     "len": 2.2
+    },
+    {
+     "id": 47,
+     "type": "surfer",
+     "x": 8.54,
+     "z": -0.61,
+     "len": 2.2
+    },
+    {
+     "id": 37,
+     "type": "sailboat",
+     "x": 46.74,
+     "z": -1.79,
+     "len": 9
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f01_t13.png",
+   "phase": "play",
+   "t": 13.2,
+   "px": -13.4,
+   "len": 7.34,
+   "camx": -12.2,
+   "span": 71.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 38,
+     "type": "swimmer",
+     "x": -2.26,
+     "z": -0.5,
+     "len": 1.8
+    },
+    {
+     "id": 35,
+     "type": "surfer",
+     "x": -0.01,
+     "z": -0.54,
+     "len": 2.2
+    },
+    {
+     "id": 36,
+     "type": "surfer",
+     "x": 3.78,
+     "z": 0.59,
+     "len": 2.2
+    },
+    {
+     "id": 47,
+     "type": "surfer",
+     "x": 8.24,
+     "z": -0.61,
+     "len": 2.2
+    },
+    {
+     "id": 37,
+     "type": "sailboat",
+     "x": 63.36,
+     "z": -1.79,
+     "len": 9
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f02_t17.png",
+   "phase": "play",
+   "t": 17.7,
+   "px": -16.5,
+   "len": 8.63,
+   "camx": -18.3,
+   "span": 84.3,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 38,
+     "type": "swimmer",
+     "x": -2.56,
+     "z": -0.5,
+     "len": 1.8
+    },
+    {
+     "id": 35,
+     "type": "surfer",
+     "x": -0.31,
+     "z": -0.54,
+     "len": 2.2
+    },
+    {
+     "id": 36,
+     "type": "surfer",
+     "x": 3.48,
+     "z": 0.59,
+     "len": 2.2
+    },
+    {
+     "id": 47,
+     "type": "surfer",
+     "x": 7.94,
+     "z": -0.61,
+     "len": 2.2
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f03_t22.png",
+   "phase": "play",
+   "t": 22.4,
+   "px": -10.7,
+   "len": 10.14,
+   "camx": -8.9,
+   "span": 99.1,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 38,
+     "type": "swimmer",
+     "x": -2.88,
+     "z": -0.5,
+     "len": 1.8
+    },
+    {
+     "id": 35,
+     "type": "surfer",
+     "x": -0.63,
+     "z": -0.54,
+     "len": 2.2
+    },
+    {
+     "id": 36,
+     "type": "surfer",
+     "x": 3.16,
+     "z": 0.59,
+     "len": 2.2
+    },
+    {
+     "id": 47,
+     "type": "surfer",
+     "x": 7.62,
+     "z": -0.61,
+     "len": 2.2
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f04_t27.png",
+   "phase": "play",
+   "t": 27.2,
+   "px": -0.9,
+   "len": 10.14,
+   "camx": 1.1,
+   "span": 99.1,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 47,
+     "type": "surfer",
+     "x": 3.04,
+     "z": -0.61,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 53.8,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 93.4,
+     "z": -2.11,
+     "len": 9
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f05_t31.png",
+   "phase": "play",
+   "t": 31.9,
+   "px": -4.8,
+   "len": 11.91,
+   "camx": -6.4,
+   "span": 116.4,
+   "vessels": [
+    {
+     "id": 179,
+     "type": "surfer",
+     "x": -92.41,
+     "z": -0.63,
+     "len": 2.2
+    },
+    {
+     "id": 178,
+     "type": "surfer",
+     "x": -81.51,
+     "z": 0.59,
+     "len": 2.2
+    },
+    {
+     "id": 180,
+     "type": "surfer",
+     "x": -75.85,
+     "z": 0.69,
+     "len": 2.2
+    },
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": 55.54,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": 58.41,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": 61.49,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 85.31,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f06_t37.png",
+   "phase": "play",
+   "t": 37,
+   "px": 1.2,
+   "len": 11.91,
+   "camx": 2.9,
+   "span": 116.4,
+   "vessels": [
+    {
+     "id": 185,
+     "type": "surfer",
+     "x": -104.69,
+     "z": -0.61,
+     "len": 2.2
+    },
+    {
+     "id": 179,
+     "type": "surfer",
+     "x": -99.46,
+     "z": -0.63,
+     "len": 2.2
+    },
+    {
+     "id": 178,
+     "type": "surfer",
+     "x": -88.55,
+     "z": 0.59,
+     "len": 2.2
+    },
+    {
+     "id": 180,
+     "type": "surfer",
+     "x": -82.9,
+     "z": 0.69,
+     "len": 2.2
+    },
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": 48.5,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": 51.36,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": 54.44,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 92.36,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f07_t41.png",
+   "phase": "play",
+   "t": 41.8,
+   "px": 10.2,
+   "len": 11.91,
+   "camx": 12.1,
+   "span": 116.4,
+   "vessels": [
+    {
+     "id": 179,
+     "type": "surfer",
+     "x": -106.2,
+     "z": -0.63,
+     "len": 2.2
+    },
+    {
+     "id": 178,
+     "type": "surfer",
+     "x": -95.3,
+     "z": 0.59,
+     "len": 2.2
+    },
+    {
+     "id": 180,
+     "type": "surfer",
+     "x": -89.64,
+     "z": 0.69,
+     "len": 2.2
+    },
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": 41.75,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": 44.62,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": 47.7,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 99.1,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f08_t46.png",
+   "phase": "play",
+   "t": 46.8,
+   "px": 4.9,
+   "len": 11.91,
+   "camx": 3.2,
+   "span": 116.4,
+   "vessels": [
+    {
+     "id": 178,
+     "type": "surfer",
+     "x": -102.27,
+     "z": 0.59,
+     "len": 2.2
+    },
+    {
+     "id": 180,
+     "type": "surfer",
+     "x": -96.62,
+     "z": 0.69,
+     "len": 2.2
+    },
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": 34.78,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": 37.64,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": 40.72,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 106.08,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f09_t51.png",
+   "phase": "play",
+   "t": 51.8,
+   "px": 11.8,
+   "len": 11.91,
+   "camx": 13.6,
+   "span": 116.4,
+   "vessels": [
+    {
+     "id": 180,
+     "type": "surfer",
+     "x": -103.69,
+     "z": 0.69,
+     "len": 2.2
+    },
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": 27.71,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": 30.57,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": 33.65,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 113.15,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f10_t56.png",
+   "phase": "play",
+   "t": 56.8,
+   "px": 27.3,
+   "len": 11.91,
+   "camx": 29,
+   "span": 116.4,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": 20.8,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": 23.66,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": 26.75,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 120.06,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f11_t61.png",
+   "phase": "play",
+   "t": 61.6,
+   "px": 20.8,
+   "len": 14,
+   "camx": 19,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": 13.96,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": 16.83,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": 19.91,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 126.89,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f12_t66.png",
+   "phase": "play",
+   "t": 66.6,
+   "px": 27.5,
+   "len": 14,
+   "camx": 29.4,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": 6.99,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": 9.85,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": 12.93,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 133.87,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f13_t71.png",
+   "phase": "play",
+   "t": 71.8,
+   "px": 39.8,
+   "len": 14,
+   "camx": 41.5,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -0.22,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": 2.64,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": 5.72,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 141.08,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f14_t76.png",
+   "phase": "play",
+   "t": 76.9,
+   "px": 31.9,
+   "len": 14,
+   "camx": 29.5,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -7.36,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -4.5,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -1.42,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 148.22,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f15_t81.png",
+   "phase": "play",
+   "t": 81.6,
+   "px": 37.3,
+   "len": 14,
+   "camx": 39.4,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -14.04,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -11.17,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -8.09,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 154.89,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f16_t86.png",
+   "phase": "play",
+   "t": 86.5,
+   "px": 48.6,
+   "len": 14,
+   "camx": 50.5,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -40.43,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -28.9,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -20.87,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -18.01,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -14.93,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 161.73,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f17_t91.png",
+   "phase": "play",
+   "t": 91.7,
+   "px": 40,
+   "len": 14,
+   "camx": 37.7,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -41.9,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -30.36,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -24.51,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -22.26,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -19.01,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -13.39,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 168.94,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f18_t96.png",
+   "phase": "play",
+   "t": 96.7,
+   "px": 46.2,
+   "len": 14,
+   "camx": 48,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -44.15,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -32.61,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -26.76,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -24.51,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -21.26,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -15.64,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 176.01,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f19_t101.png",
+   "phase": "play",
+   "t": 101.7,
+   "px": 57.2,
+   "len": 14,
+   "camx": 58.8,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -46.38,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -34.84,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -28.99,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -26.74,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -23.49,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -17.87,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 118.71,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 130.31,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 144.39,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 146.85,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 158.1,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 167.72,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 170.22,
+     "z": -0.61,
+     "len": 1.8
+    },
+    {
+     "id": 184,
+     "type": "swimmer",
+     "x": 183.01,
+     "z": -0.58,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f20_t106.png",
+   "phase": "play",
+   "t": 106.7,
+   "px": 50.3,
+   "len": 14,
+   "camx": 48.4,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -48.6,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -37.07,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -31.22,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -28.97,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -25.72,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -20.1,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 111.71,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 137.31,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 151.39,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 153.85,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 160.6,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 162.85,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 165.1,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f21_t111.png",
+   "phase": "play",
+   "t": 111.7,
+   "px": 58.3,
+   "len": 14,
+   "camx": 60.5,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -50.83,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -39.3,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -33.45,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -31.19,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -27.95,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -22.32,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 104.71,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 127.48,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 144.31,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 154.65,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 156.9,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 160.59,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 162.84,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 165.09,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f22_t117.png",
+   "phase": "play",
+   "t": 117,
+   "px": 65.1,
+   "len": 14,
+   "camx": 64.8,
+   "span": 136.8,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -53.19,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -41.66,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -35.81,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -33.55,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -30.31,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -24.69,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 97.29,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 120.06,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 151.58,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 156.05,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 158.3,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 161.99,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 164.24,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 166.49,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f23_t122.png",
+   "phase": "play",
+   "t": 122.2,
+   "px": 51.7,
+   "len": 16.45,
+   "camx": 49.4,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -55.48,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -43.94,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -38.09,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -35.84,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -32.59,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -26.97,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 68.1,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 79.11,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 90.11,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 112.87,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 153.98,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 158.45,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 160.7,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 164.38,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 166.63,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 168.88,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f24_t127.png",
+   "phase": "play",
+   "t": 127.3,
+   "px": 59.5,
+   "len": 16.45,
+   "camx": 62.2,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -57.75,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -46.22,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -40.37,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -38.11,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -34.87,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -29.24,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 67.93,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 78.94,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 84.59,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 105.73,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 156.36,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 160.83,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 163.08,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 166.76,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 169.01,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 171.26,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f25_t132.png",
+   "phase": "play",
+   "t": 132.3,
+   "px": 73.4,
+   "len": 16.45,
+   "camx": 75.8,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -60,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -48.46,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -42.61,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -40.36,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -37.12,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -31.49,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 67.29,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 78.3,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 83.95,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 98.66,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 158.71,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 163.18,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 165.43,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 169.12,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 171.37,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 173.62,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f26_t137.png",
+   "phase": "play",
+   "t": 137.5,
+   "px": 65.2,
+   "len": 16.45,
+   "camx": 62.6,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -62.29,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -50.76,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -44.91,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -42.66,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -39.41,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -33.79,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 66.63,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 77.65,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 83.3,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 91.45,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 161.12,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 165.59,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 167.84,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 171.52,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 173.77,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 176.02,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f27_t142.png",
+   "phase": "play",
+   "t": 142.5,
+   "px": 64.6,
+   "len": 16.45,
+   "camx": 63.5,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -64.52,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -52.99,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -47.14,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -44.88,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -41.64,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -36.01,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 65.78,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 76.79,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 82.44,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 86.89,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 163.45,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 167.92,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 170.17,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 173.86,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 176.11,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 178.36,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f28_t147.png",
+   "phase": "play",
+   "t": 147.5,
+   "px": 73.3,
+   "len": 16.45,
+   "camx": 75.4,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -66.77,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -55.24,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -49.39,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -47.13,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -43.89,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -38.26,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 64.6,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 75.61,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 81.26,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 85.71,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 165.81,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 170.28,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 172.53,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 176.21,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 178.46,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 180.71,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f29_t152.png",
+   "phase": "play",
+   "t": 152.5,
+   "px": 66.4,
+   "len": 16.45,
+   "camx": 64.4,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -69,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -57.46,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -51.61,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -49.36,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -46.11,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -40.49,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 63.43,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 74.44,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 80.09,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 84.54,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 168.14,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 172.61,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 174.86,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 178.55,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 180.8,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 183.05,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f30_t157.png",
+   "phase": "play",
+   "t": 157.6,
+   "px": 73.8,
+   "len": 16.45,
+   "camx": 75.9,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -71.25,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -59.71,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -53.86,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -51.61,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -48.36,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -42.74,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 62.25,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 73.26,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 78.91,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 83.37,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 170.5,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 174.97,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 177.22,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 180.9,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 183.15,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 185.4,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f31_t162.png",
+   "phase": "play",
+   "t": 162.6,
+   "px": 87.1,
+   "len": 16.45,
+   "camx": 89.5,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 97,
+     "type": "sailboat",
+     "x": -73.5,
+     "z": 1.82,
+     "len": 9
+    },
+    {
+     "id": 103,
+     "type": "sailboat",
+     "x": -61.96,
+     "z": -1.71,
+     "len": 9
+    },
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -56.11,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -53.86,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -50.61,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -44.99,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 61.08,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 72.09,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 77.74,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 82.19,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 172.85,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 177.32,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 179.57,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 183.26,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 185.51,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 187.76,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f32_t167.png",
+   "phase": "play",
+   "t": 167.7,
+   "px": 78.9,
+   "len": 16.45,
+   "camx": 76.2,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -63.06,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -60.81,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -57.56,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -51.94,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 59.89,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 70.9,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 76.55,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 81,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 175.23,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 179.7,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 181.95,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 185.64,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 187.89,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 190.14,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f33_t172.png",
+   "phase": "play",
+   "t": 172.7,
+   "px": 86.1,
+   "len": 16.45,
+   "camx": 88.6,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 181,
+     "type": "surfer",
+     "x": -70.06,
+     "z": -0.62,
+     "len": 2.2
+    },
+    {
+     "id": 182,
+     "type": "swimmer",
+     "x": -67.81,
+     "z": 0.52,
+     "len": 1.8
+    },
+    {
+     "id": 183,
+     "type": "surfer",
+     "x": -64.56,
+     "z": 0.56,
+     "len": 2.2
+    },
+    {
+     "id": 313,
+     "type": "surfer",
+     "x": -58.94,
+     "z": 0.52,
+     "len": 2.2
+    },
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 58.72,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 69.73,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 75.38,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 79.83,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 177.57,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 182.04,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 184.29,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 187.97,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 190.22,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 192.47,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f34_t177.png",
+   "phase": "play",
+   "t": 177.8,
+   "px": 98.2,
+   "len": 16.45,
+   "camx": 100.3,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 57.54,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 68.55,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 74.2,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 78.65,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 179.92,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 184.39,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 186.64,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 190.33,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 192.58,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 194.83,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f35_t182.png",
+   "phase": "play",
+   "t": 182.7,
+   "px": 92,
+   "len": 16.45,
+   "camx": 89.4,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 56.4,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 67.41,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 73.06,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 77.51,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 182.21,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 186.68,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 188.93,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 192.62,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 194.87,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 197.12,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f36_t187.png",
+   "phase": "play",
+   "t": 187.6,
+   "px": 96.9,
+   "len": 16.45,
+   "camx": 98.9,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 55.24,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 66.25,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 71.9,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 76.35,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 184.52,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 188.99,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 191.24,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 194.93,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 197.18,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 199.43,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f37_t192.png",
+   "phase": "play",
+   "t": 192.7,
+   "px": 108.5,
+   "len": 16.45,
+   "camx": 110.9,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 54.06,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 65.07,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 70.72,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 75.18,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 186.88,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 191.35,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 193.6,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 197.28,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 199.53,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 201.78,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f38_t197.png",
+   "phase": "play",
+   "t": 197.8,
+   "px": 98.6,
+   "len": 16.45,
+   "camx": 95.9,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 52.87,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 63.88,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 69.53,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 73.99,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 189.26,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 193.73,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 195.98,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 199.66,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 201.91,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 204.16,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  },
+  {
+   "shot": "play_s1_f39_t202.png",
+   "phase": "play",
+   "t": 202.7,
+   "px": 105.2,
+   "len": 16.45,
+   "camx": 107.7,
+   "span": 160.7,
+   "vessels": [
+    {
+     "id": 176,
+     "type": "sailboat",
+     "x": 51.72,
+     "z": 1.93,
+     "len": 9
+    },
+    {
+     "id": 177,
+     "type": "sailboat",
+     "x": 62.73,
+     "z": -2.11,
+     "len": 9
+    },
+    {
+     "id": 320,
+     "type": "swimmer",
+     "x": 68.38,
+     "z": 0.66,
+     "len": 1.8
+    },
+    {
+     "id": 354,
+     "type": "swimmer",
+     "x": 72.83,
+     "z": 0.69,
+     "len": 1.8
+    },
+    {
+     "id": 317,
+     "type": "surfer",
+     "x": 191.57,
+     "z": -0.49,
+     "len": 2.2
+    },
+    {
+     "id": 321,
+     "type": "surfer",
+     "x": 196.04,
+     "z": 0.68,
+     "len": 2.2
+    },
+    {
+     "id": 318,
+     "type": "swimmer",
+     "x": 198.29,
+     "z": 0.5,
+     "len": 1.8
+    },
+    {
+     "id": 319,
+     "type": "swimmer",
+     "x": 201.97,
+     "z": -0.49,
+     "len": 1.8
+    },
+    {
+     "id": 322,
+     "type": "surfer",
+     "x": 204.22,
+     "z": -0.58,
+     "len": 2.2
+    },
+    {
+     "id": 325,
+     "type": "swimmer",
+     "x": 206.47,
+     "z": -0.61,
+     "len": 1.8
+    }
+   ]
+  }
+ ],
+ "telemetry": {
+  "steps": 10524,
+  "overlapPairFrames": 0,
+  "dupPairFrames": 0,
+  "minGap": 0.207,
+  "births": {
+   "sailboat": 6,
+   "surfer": 11,
+   "swimmer": 7
+  },
+  "spawnEvents": [
+   {
+    "t": 0.75,
+    "id": 45,
+    "type": "sailboat",
+    "x": -20.86,
+    "z": 1.74,
+    "nearestGap": 9.102,
+    "nearestType": "swimmer",
+    "inView": false
+   },
+   {
+    "t": 1,
+    "id": 47,
+    "type": "surfer",
+    "x": 13.27,
+    "z": -0.61,
+    "nearestGap": 0.399,
+    "nearestType": "sailboat",
+    "inView": false
+   },
+   {
+    "t": 1.25,
+    "id": 50,
+    "type": "sailboat",
+    "x": 31.68,
+    "z": -2.16,
+    "nearestGap": 2.52,
+    "nearestType": "sailboat",
+    "inView": false
+   },
+   {
+    "t": 4.25,
+    "id": 97,
+    "type": "sailboat",
+    "x": -62.88,
+    "z": 1.82,
+    "nearestGap": 55.821,
+    "nearestType": "swimmer",
+    "inView": false
+   },
+   {
+    "t": 4.5,
+    "id": 103,
+    "type": "sailboat",
+    "x": -7.47,
+    "z": -1.71,
+    "nearestGap": 0.389,
+    "nearestType": "swimmer",
+    "inView": true
+   },
+   {
+    "t": 26.97,
+    "id": 176,
+    "type": "sailboat",
+    "x": 52.78,
+    "z": 1.93,
+    "nearestGap": 43.748,
+    "nearestType": "surfer",
+    "inView": false
+   },
+   {
+    "t": 27.23,
+    "id": 177,
+    "type": "sailboat",
+    "x": 93.58,
+    "z": -2.11,
+    "nearestGap": 30.954,
+    "nearestType": "sailboat",
+    "inView": false
+   },
+   {
+    "t": 27.98,
+    "id": 178,
+    "type": "surfer",
+    "x": -75.93,
+    "z": 0.59,
+    "nearestGap": 29.898,
+    "nearestType": "sailboat",
+    "inView": false
+   },
+   {
+    "t": 28.25,
+    "id": 179,
+    "type": "surfer",
+    "x": -87.21,
+    "z": -0.63,
+    "nearestGap": 8.706,
+    "nearestType": "surfer",
+    "inView": false
+   },
+   {
+    "t": 29.32,
+    "id": 180,
+    "type": "surfer",
+    "x": -72.14,
+    "z": 0.69,
+    "nearestGap": 3.453,
+    "nearestType": "surfer",
+    "inView": false
+   },
+   {
+    "t": 30.12,
+    "id": 181,
+    "type": "surfer",
+    "x": 58.13,
+    "z": -0.62,
+    "nearestGap": 0.392,
+    "nearestType": "sailboat",
+    "inView": false
+   },
+   {
+    "t": 30.65,
+    "id": 182,
+    "type": "swimmer",
+    "x": 60.25,
+    "z": 0.52,
+    "nearestGap": 0.393,
+    "nearestType": "sailboat",
+    "inView": false
+   },
+   {
+    "t": 31.45,
+    "id": 183,
+    "type": "surfer",
+    "x": 62.21,
+    "z": 0.56,
+    "nearestGap": 0.282,
+    "nearestType": "sailboat",
+    "inView": false
+   },
+   {
+    "t": 31.72,
+    "id": 184,
+    "type": "swimmer",
+    "x": 84.96,
+    "z": -0.58,
+    "nearestGap": 0.458,
+    "nearestType": "sailboat",
+    "inView": false
+   },
+   {
+    "t": 32.25,
+    "id": 185,
+    "type": "surfer",
+    "x": -97.99,
+    "z": -0.61,
+    "nearestGap": 3.027,
+    "nearestType": "surfer",
+    "inView": false
+   },
+   {
+    "t": 86.88,
+    "id": 313,
+    "type": "surfer",
+    "x": -9.49,
+    "z": 0.52,
+    "nearestGap": 3.654,
+    "nearestType": "surfer",
+    "inView": true
+   },
+   {
+    "t": 96.88,
+    "id": 317,
+    "type": "surfer",
+    "x": 123.45,
+    "z": -0.49,
+    "nearestGap": 38.742,
+    "nearestType": "sailboat",
+    "inView": false
+   },
+   {
+    "t": 97.38,
+    "id": 318,
+    "type": "swimmer",
+    "x": 140.69,
+    "z": 0.5,
+    "nearestGap": 14.544,
+    "nearestType": "surfer",
+    "inView": false
+   },
+   {
+    "t": 97.9,
+    "id": 319,
+    "type": "swimmer",
+    "x": 152.71,
+    "z": -0.49,
+    "nearestGap": 9.447,
+    "nearestType": "swimmer",
+    "inView": false
+   },
+   {
+    "t": 98.43,
+    "id": 320,
+    "type": "swimmer",
+    "x": 123.36,
+    "z": 0.66,
+    "nearestGap": 0.31,
+    "nearestType": "surfer",
+    "inView": true
+   },
+   {
+    "t": 99.23,
+    "id": 321,
+    "type": "surfer",
+    "x": 140.87,
+    "z": 0.68,
+    "nearestGap": 0.459,
+    "nearestType": "swimmer",
+    "inView": false
+   },
+   {
+    "t": 100.3,
+    "id": 322,
+    "type": "surfer",
+    "x": 169.75,
+    "z": -0.58,
+    "nearestGap": 9.232,
+    "nearestType": "swimmer",
+    "inView": false
+   },
+   {
+    "t": 100.83,
+    "id": 325,
+    "type": "swimmer",
+    "x": 171.5,
+    "z": -0.61,
+    "nearestGap": 0.497,
+    "nearestType": "surfer",
+    "inView": false
+   },
+   {
+    "t": 108.7,
+    "id": 354,
+    "type": "swimmer",
+    "x": 131.75,
+    "z": 0.69,
+    "nearestGap": 6.29,
+    "nearestType": "surfer",
+    "inView": false
+   }
+  ],
+  "firstOverlap": null,
+  "twinSailCloseSameLaneFrames": 0,
+  "twinSailMinCenter": 11.01
+ },
+ "logs": {
+  "console_errors": [],
+  "console_warnings": 5,
+  "page_errors": [],
+  "http_errors": [],
+  "request_failed": []
+ },
+ "swControlled": false
+}

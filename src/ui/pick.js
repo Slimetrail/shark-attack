@@ -1,7 +1,7 @@
 import { SHARK_SPECIES, SHARK_SPECIES_BY_KEY } from "../config/depth-config.js";
 import { MODE_LIST, SPECIES_UNLOCK_LEVEL, getMode, getHuntStage, DIFFICULTIES, getDifficulty, getStageBoss } from "../game/modes.js";
 import { evaluateChallenges } from "../game/challenges.js";
-const ZONE_LABELS = ["Sunlit Reef", "Open Water", "Twilight Deep", "Abyss"];
+const ZONE_LABELS = ["Sunlit Shallows", "Open Water", "Twilight Waters", "The Abyss"];
 const PORTRAIT_DIR = "assets-v2/ui/select/";
 // Old shared inline SVG silhouette, kept verbatim as the per-card fallback if a portrait fails to load.
 function fallbackSilhouette() {

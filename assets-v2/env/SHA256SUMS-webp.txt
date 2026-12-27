@@ -1,0 +1,16 @@
+# Sidecar seal for lossless WebP replacements (WO-SHARK-MANIFEST-SEAL-RESTORE). Does not modify Art's SHA256SUMS.txt.
+# Verify from this folder: sha256sum -c SHA256SUMS-webp.txt
+# source seabed_sand_albedo.png seal 1f2428687e47351b885e3d91b923eea963ad5792c9b9d4e617ceaeaf68edb49e (Art SHA256SUMS.txt, matches git HEAD blob); lossless VP8L, 0 max RGBA diff
+dc617da2766224d7a8b7419397f35d66ff203fffcfaa55b6362548a4afbfde54  seabed_sand_albedo.webp
+# source seabed_sand_normal.png seal 8c948cc0e7f7deac93a17cb2a75b1c2cba8633fca0c1106882d352d9f29e96c3 (Art SHA256SUMS.txt, matches git HEAD blob); lossless VP8L, 0 max RGBA diff
+c93455dc4ddfc3ad09ae3dac9090fc6a7b034ad74400616bb9f1024e0b0a205e  seabed_sand_normal.webp
+# source seabed_rock_albedo.png seal 802ee2ff4557d34a83ca2737e504d0c476dc4c8f39ff290ebcf1e8331ed0b4ea (Art SHA256SUMS.txt, matches git HEAD blob); lossless VP8L, 0 max RGBA diff
+db405d8588d20ef9261506df2aef40bf0cdd3cc8f6b7bc655ae09b37b79bb871  seabed_rock_albedo.webp
+# source seabed_rock_normal.png seal e248979e241286fc04ff17262aa6aaea3e07fbf583e746cf442504cd7effe2ef (Art SHA256SUMS.txt, matches git HEAD blob); lossless VP8L, 0 max RGBA diff
+657157d6f07d04af92817debd91837d3dba0cc46d2cf78069c75ffd3297b5c0b  seabed_rock_normal.webp
+# source caustics_tile.png seal eb19fccf05a0a594d32ded6ba7231d860d9266e9994111315f7558cb375bde88 (Art SHA256SUMS.txt, matches git HEAD blob); lossless VP8L, 0 max RGBA diff
+51e03abfd85cdf5224d340843a76ae0b53d8d06e51508ceb940b8d8726cb732b  caustics_tile.webp
+# source water_normal_tile.png seal f6aa14e15b65ef08777a8ecb672446bd3e08829a0b0d22e2f363bf68ee2d0db5 (Art SHA256SUMS.txt, matches git HEAD blob); lossless VP8L, 0 max RGBA diff
+23571aae8fecab58a1205b849a55d1b259358175529c595278c217f334fb902d  water_normal_tile.webp
+# source godray_beam_alpha.png seal dd096058575180540c2a34a5e75874de215bb492a1403077617c81b86d7889cf (Art SHA256SUMS.txt, matches git HEAD blob); lossless VP8L, 0 max RGBA diff
+63cd58266e1876afea80153f1a6f1ebcee4623a02c0708f74e9f5e99ca59c358  godray_beam_alpha.webp

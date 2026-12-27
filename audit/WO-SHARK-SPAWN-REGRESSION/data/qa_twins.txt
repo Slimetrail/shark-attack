@@ -1,0 +1,21 @@
+{"seed":1,"framesWith2PlusSailboatsInView":2157,"of":14400,"pct":15,"gapUnder3m":0,"gapUnder1m":0,"minInViewSailEdgeGap":3.1}
+{"seed":2,"framesWith2PlusSailboatsInView":7833,"of":14400,"pct":54.4,"gapUnder3m":1916,"gapUnder1m":0,"minInViewSailEdgeGap":1.69}
+{"seed":3,"framesWith2PlusSailboatsInView":4182,"of":14400,"pct":29,"gapUnder3m":2954,"gapUnder1m":0,"minInViewSailEdgeGap":2.36}
+{"seed":4,"framesWith2PlusSailboatsInView":11048,"of":14400,"pct":76.7,"gapUnder3m":11048,"gapUnder1m":0,"minInViewSailEdgeGap":1.89}
+{"seed":5,"framesWith2PlusSailboatsInView":2361,"of":14400,"pct":16.4,"gapUnder3m":0,"gapUnder1m":0,"minInViewSailEdgeGap":34.28}
+{"seed":6,"framesWith2PlusSailboatsInView":2633,"of":14400,"pct":18.3,"gapUnder3m":1108,"gapUnder1m":0,"minInViewSailEdgeGap":2}
+{"seed":7,"framesWith2PlusSailboatsInView":2178,"of":14400,"pct":15.1,"gapUnder3m":2178,"gapUnder1m":0,"minInViewSailEdgeGap":2.06}
+{"seed":8,"framesWith2PlusSailboatsInView":8064,"of":14400,"pct":56,"gapUnder3m":6794,"gapUnder1m":6090,"minInViewSailEdgeGap":0.91}
+{"seed":9,"framesWith2PlusSailboatsInView":3300,"of":14400,"pct":22.9,"gapUnder3m":1700,"gapUnder1m":0,"minInViewSailEdgeGap":2.15}
+{"seed":10,"framesWith2PlusSailboatsInView":5352,"of":14400,"pct":37.2,"gapUnder3m":4641,"gapUnder1m":0,"minInViewSailEdgeGap":1.46}
+{"seed":11,"framesWith2PlusSailboatsInView":0,"of":14400,"pct":0,"gapUnder3m":0,"gapUnder1m":0,"minInViewSailEdgeGap":null}
+{"seed":12,"framesWith2PlusSailboatsInView":0,"of":14400,"pct":0,"gapUnder3m":0,"gapUnder1m":0,"minInViewSailEdgeGap":null}
+{"seed":13,"framesWith2PlusSailboatsInView":625,"of":14400,"pct":4.3,"gapUnder3m":8,"gapUnder1m":0,"minInViewSailEdgeGap":2.35}
+{"seed":14,"framesWith2PlusSailboatsInView":0,"of":14400,"pct":0,"gapUnder3m":0,"gapUnder1m":0,"minInViewSailEdgeGap":null}
+{"seed":15,"framesWith2PlusSailboatsInView":8790,"of":14400,"pct":61,"gapUnder3m":8,"gapUnder1m":0,"minInViewSailEdgeGap":2.41}
+{"seed":16,"framesWith2PlusSailboatsInView":1631,"of":14400,"pct":11.3,"gapUnder3m":0,"gapUnder1m":0,"minInViewSailEdgeGap":12.72}
+{"seed":17,"framesWith2PlusSailboatsInView":1613,"of":14400,"pct":11.2,"gapUnder3m":0,"gapUnder1m":0,"minInViewSailEdgeGap":7.55}
+{"seed":18,"framesWith2PlusSailboatsInView":300,"of":14400,"pct":2.1,"gapUnder3m":4,"gapUnder1m":0,"minInViewSailEdgeGap":2.54}
+{"seed":19,"framesWith2PlusSailboatsInView":0,"of":14400,"pct":0,"gapUnder3m":0,"gapUnder1m":0,"minInViewSailEdgeGap":null}
+{"seed":20,"framesWith2PlusSailboatsInView":9181,"of":14400,"pct":63.8,"gapUnder3m":0,"gapUnder1m":0,"minInViewSailEdgeGap":7.66}
+AGG {"frames":288000,"framesTwoSailInView":71248,"framesTwinGapUnder3":32359,"framesTwinGapUnder1":6090,"minInViewSailGap":0.91,"gapHist":{"0":6090,"1":18871,"2":7398,"3":5081,"4":232,"5":235,"6":243,"7":9259,"8":278,"9":268,"10":7474,"11":276,"12":522,"13":270,"14":539,"15":157,"16":167,"17":164,"18":161,"19":81,"20":78,"21":83,"22":159,"23":201,"24":186,"25":135,"26":132,"27":133,"28":139,"29":131,"30":143,"31":133,"32":131,"33":133,"34":265,"35":343,"36":455,"37":381,"38":315,"39":319,"40":304,"41":304,"42":303,"43":257,"44":141,"45":136,"46":138,"47":136,"48":135,"49":178,"50":208,"51":497,"52":142,"53":146,"54":148,"55":151,"56":192,"57":191,"58":185,"59":194,"60":189,"61":184,"62":182,"63":187,"64":193,"65":201,"66":163,"67":143,"68":583,"69":48,"70":47,"71":62,"72":112,"73":105,"74":105,"75":106,"76":108,"77":204,"78":122,"79":103,"80":299,"81":94,"82":93,"83":93,"84":84,"85":85,"86":85,"87":85,"88":84,"89":85,"90":85,"91":66,"92":62,"93":24,"94":24,"95":24,"96":25,"97":32,"98":33,"99":8,"100":8,"101":9,"102":8,"103":29,"104":81,"105":204,"106":9,"107":13,"108":11,"109":17,"110":17,"111":17,"112":21,"113":23,"114":25,"115":51,"116":49,"117":48,"118":47,"119":39,"120":38,"121":20}} pctFramesTwoSailInView 24.7

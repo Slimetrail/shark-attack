@@ -1,0 +1,3 @@
+live natural {"swimmer":201,"surfer":212,"sailboat":292,"large_ship":0,"tanker":0} overlapPairFrames 0 dupPairFrames 0 restarts 0
+live big {"swimmer":30,"surfer":30,"sailboat":20,"large_ship":5,"tanker":5} overlapPairFrames 0 dupPairFrames 0 restarts 0
+live tanker {"swimmer":5,"surfer":10,"sailboat":5,"large_ship":5,"tanker":5} overlapPairFrames 0 dupPairFrames 0 restarts 0

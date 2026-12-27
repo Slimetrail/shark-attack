@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+
+# Non-runtime / audit / build staging (never publish to GitHub Pages)
+audit-b63/
+audit-b64/
+design/
+dist/
+scripts/
+specs/
+tests/
+tools/

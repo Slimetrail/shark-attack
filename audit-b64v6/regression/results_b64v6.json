@@ -1,0 +1,306 @@
+{
+ "viewport": "915x412",
+ "dpr": 2,
+ "touch": true,
+ "server": "in-thread http.server 127.0.0.1:43653",
+ "title": {
+  "update_btn": {
+   "found": true,
+   "text": "Update",
+   "x": 516.4,
+   "y": 286,
+   "w": 80.4,
+   "h": 44,
+   "display": "block",
+   "visibility": "visible",
+   "opacity": 1,
+   "inViewport": true,
+   "visible": true,
+   "topmostHit": true
+  },
+  "credits": {
+   "found": true,
+   "text": "Designed and created by SlimeTrail Productions",
+   "x": 308.6,
+   "y": 362,
+   "w": 297.7,
+   "h": 17,
+   "display": "block",
+   "visibility": "visible",
+   "opacity": 1,
+   "inViewport": true,
+   "visible": true,
+   "topmostHit": "c"
+  },
+  "credits_exact": true,
+  "build_label": {
+   "found": true,
+   "text": "Build 64 \u00b7 Version 6",
+   "x": 401.4,
+   "y": 387,
+   "w": 112.1,
+   "h": 15,
+   "display": "block",
+   "visibility": "visible",
+   "opacity": 0.9,
+   "inViewport": true,
+   "visible": true,
+   "topmostHit": "c"
+  },
+  "meta_build": "64.6",
+  "play_btn": {
+   "found": true,
+   "text": "PLAY",
+   "x": 357.5,
+   "y": 226,
+   "w": 200,
+   "h": 52,
+   "display": "block",
+   "visibility": "visible",
+   "opacity": 1,
+   "inViewport": true,
+   "visible": true,
+   "topmostHit": true
+  },
+  "canvas": [
+   {
+    "id": "c",
+    "w": 1601,
+    "h": 721,
+    "cls": ""
+   }
+  ],
+  "credits_modal": {
+   "found": true,
+   "text": "Designed and created by SlimeTrail Productions",
+   "x": 244.5,
+   "y": 145.5,
+   "w": 426,
+   "h": 23,
+   "display": "block",
+   "visibility": "visible",
+   "opacity": 1,
+   "inViewport": true,
+   "visible": true,
+   "topmostHit": true
+  },
+  "credits_modal_exact": true,
+  "update_click_status": "Checking for update...",
+  "update_status_before": "",
+  "sw": {
+   "supported": true,
+   "controller": "http://127.0.0.1:43653/sw.js",
+   "active": "activated",
+   "caches": {
+    "shark-attack-v64-6-3d": 66
+   }
+  }
+ },
+ "gameplay": {
+  "pick_visible": true,
+  "onboard_shown": true,
+  "onboard_text": "Drag anywhere to swim. Drag farther to swim faster.\nSwim down, then surge up fast to leap through the surface.\nBigger creatures can eat you. Oil tankers need Tanker Size (300 m) and a FULL BREACH jump.\n3 Ocean Layers: L1 Shallows is safe, L2 Mid-Water has light risk, L3+ Deep is dangerous.",
+  "hud": {
+   ".hud-score-box": {
+    "found": true,
+    "text": "SCORE\n          4",
+    "x": 12,
+    "y": 15,
+    "w": 76.6,
+    "h": 34,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": 1,
+    "inViewport": true,
+    "visible": true,
+    "topmostHit": "c"
+   },
+   "#pauseBtn": {
+    "found": true,
+    "text": "",
+    "x": 98.6,
+    "y": 8,
+    "w": 48,
+    "h": 48,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": 1,
+    "inViewport": true,
+    "visible": true,
+    "topmostHit": true
+   },
+   ".hud-growth-box": {
+    "found": true,
+    "text": "SIZE 1 \u00b7 2.0 m\n          \n          \n            HP",
+    "x": 394.8,
+    "y": 8,
+    "w": 260,
+    "h": 42,
+    "display": "block",
+    "visibility": "visible",
+    "opacity": 1,
+    "inViewport": true,
+    "visible": true,
+    "topmostHit": "c"
+   },
+   "#tilt-pad": {
+    "found": true,
+    "text": "",
+    "x": 16,
+    "y": 286,
+    "w": 112,
+    "h": 112,
+    "display": "block",
+    "visibility": "visible",
+    "opacity": 1,
+    "inViewport": true,
+    "visible": true,
+    "topmostHit": true
+   },
+   "#boost": {
+    "found": true,
+    "text": "BOOST",
+    "x": 837,
+    "y": 334,
+    "w": 64,
+    "h": 64,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": 1,
+    "inViewport": true,
+    "visible": true,
+    "topmostHit": true
+   },
+   "#hudTopRight": {
+    "found": false
+   },
+   ".hud-top-right": {
+    "found": true,
+    "text": "PREDATOR NEAR",
+    "x": 903,
+    "y": 8,
+    "w": 0,
+    "h": 0,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": 1,
+    "inViewport": true,
+    "visible": false,
+    "topmostHit": "c"
+   }
+  },
+  "hud_boxes": [
+   {
+    "sel": ".hud-score-box",
+    "id": "hud-glass hud-score-box",
+    "x": 12,
+    "y": 15,
+    "r": 88.59375,
+    "b": 49
+   },
+   {
+    "sel": "#pauseBtn",
+    "id": "pauseBtn",
+    "x": 98.59375,
+    "y": 8,
+    "r": 146.59375,
+    "b": 56
+   },
+   {
+    "sel": ".hud-growth-box",
+    "id": "hud-glass hud-growth-box",
+    "x": 394.796875,
+    "y": 8,
+    "r": 654.796875,
+    "b": 50
+   },
+   {
+    "sel": "#tilt-pad",
+    "id": "tilt-pad",
+    "x": 16,
+    "y": 286,
+    "r": 128,
+    "b": 398
+   },
+   {
+    "sel": "#boost",
+    "id": "boost",
+    "x": 837,
+    "y": 334,
+    "r": 901,
+    "b": 398
+   }
+  ],
+  "hud_overlaps": [],
+  "score_start": "4",
+  "kb_idle_diff": 25827,
+  "kb_move": {
+   "ArrowRight": 18781,
+   "ArrowLeft": 4642,
+   "ArrowDown": 6899,
+   "KeyW": 6479
+  },
+  "kb_boost_shift": 4882,
+  "touch_knob_before": "translate3d(0px, 0px, 0px)",
+  "touch_knob_drag_right": "translate3d(33px, 0px, 0px)",
+  "touch_drag_scene_diff": 15187,
+  "touch_knob_after_release": "translate3d(0px, 0px, 0px)",
+  "boost_ready": {
+   "cls": "",
+   "p": "100%"
+  },
+  "boost_visible": {
+   "found": true,
+   "text": "BOOST",
+   "x": 837,
+   "y": 334,
+   "w": 64,
+   "h": 64,
+   "display": "flex",
+   "visibility": "visible",
+   "opacity": 1,
+   "inViewport": true,
+   "visible": true,
+   "topmostHit": true
+  },
+  "boost_touch_held": {
+   "cls": "on active breach",
+   "p": "96%"
+  },
+  "boost_touch_released": {
+   "cls": "on active",
+   "p": "89%"
+  },
+  "pause_escape_visible": true,
+  "pause_update_btn": {
+   "found": true,
+   "text": "Up to date",
+   "x": 244.5,
+   "y": 260,
+   "w": 426,
+   "h": 48,
+   "display": "block",
+   "visibility": "visible",
+   "opacity": 1,
+   "inViewport": true,
+   "visible": true,
+   "topmostHit": true
+  },
+  "pause_resumed": true,
+  "pause_hudbtn_visible": true,
+  "pause_escape_toggle_resumed": true,
+  "pause_P_visible": false,
+  "pause_P_resumed": true,
+  "hud_still_visible": true,
+  "score_end": "78",
+  "sw_after_play": {
+   "caches": {
+    "shark-attack-v64-6-3d": 66
+   }
+  }
+ },
+ "console_errors": [],
+ "page_errors": [],
+ "http_errors": [],
+ "request_failed": []
+}
