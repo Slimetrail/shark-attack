@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="64.18">
+<meta name="build" content="64.19">
 <title>Shark Attack</title>
-<link rel="stylesheet" href="slimesplash/splash.css?v=64.18">
-<link rel="stylesheet" href="app.css?v=64.18">
+<link rel="stylesheet" href="slimesplash/splash.css?v=64.19">
+<link rel="stylesheet" href="app.css?v=64.19">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -75,6 +75,8 @@
 
   var away = false;          // we are holding audio paused
   var hiddenByVis = false;   // document hidden (visibilitychange)
+  var hiddenByBlur = false;
+  var hiddenByNative = false;
   var hiddenByPage = false;  // pagehide without a later pageshow
   var pausedCtx = [];
   var pausedMedia = [];
@@ -127,7 +129,7 @@
   }
   function comeBack() {
     if (!away) return;
-    if (hiddenByVis || hiddenByPage || document.hidden) return; // still away by the other signal
+    if (hiddenByVis || hiddenByPage || hiddenByBlur || hiddenByNative || document.hidden) return; // still away by the other signal
     away = false;
     var cs = pausedCtx; pausedCtx = [];
     var ms = pausedMedia; pausedMedia = [];
@@ -152,12 +154,31 @@
   window.addEventListener("pagehide", function () { hiddenByPage = true; goAway(); });
   window.addEventListener("pageshow", function () { hiddenByPage = false; comeBack(); });
 
+  window.addEventListener("blur", function (e) {
+    if (e.target !== window) return;
+    hiddenByBlur = true; goAway();
+  });
+  window.addEventListener("focus", function () { hiddenByBlur = false; comeBack(); });
+  window.addEventListener("slimetrail:nativepause", function () { hiddenByNative = true; goAway(); });
+  window.addEventListener("slimetrail:nativeresume", function () {
+    hiddenByNative = false; hiddenByBlur = false; comeBack();
+  });
+  // Returning to a visible page also clears a blur if the WebView does not emit focus.
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && document.visibilityState !== "hidden" && hiddenByBlur) {
+      hiddenByBlur = false; comeBack();
+    }
+  });
+  window.addEventListener("pageshow", function () {
+    if (hiddenByBlur && !document.hidden) { hiddenByBlur = false; comeBack(); }
+  });
+
   window.__audioBgPause = {
     isAway: function () { return away; },
     held: function () { return { ctx: pausedCtx.length, media: pausedMedia.length }; }
   };
 })();
-/* WO-AUDIO-PAUSE-ON-BACKGROUND end */</script><script src="slimesplash/splash.js?v=64.18" data-base="slimesplash/" data-sound="1"></script><canvas id="c" aria-label="Shark Attack 3D Ocean"></canvas>
+/* WO-AUDIO-PAUSE-ON-BACKGROUND end */</script><script src="slimesplash/splash.js?v=64.19" data-base="slimesplash/" data-sound="1"></script><canvas id="c" aria-label="Shark Attack 3D Ocean"></canvas>
 <section id="titleUi" class="ui">
 <div class="title-emblem-wrap">
 <img src="assets-v2/ui/title_shark_attack_v2.webp" alt="SHARK ATTACK" class="title-emblem">
@@ -177,7 +198,7 @@
 </div>
 <div id="titleStatusMsg" class="title-status" aria-live="polite"></div>
 <div class="title-credits">Designed and created by SlimeTrail Productions</div>
-<div id="titleBuildLabel" class="title-build">Build 64 · Version 18</div>
+<div id="titleBuildLabel" class="title-build">Build 64 · Version 19</div>
 </div>
 </section>
 <section id="pickUi" class="ui hide" aria-label="Choose Your Shark">
@@ -327,5 +348,5 @@
 <div id="rot">
 <div>Turn your phone sideways<br><small>Shark Attack plays in landscape</small></div>
 </div>
-<script type="module" src="src/main.js?v=64.18"></script></body>
+<script type="module" src="src/main.js?v=64.19"></script></body>
 </html>

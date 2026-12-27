@@ -198,6 +198,7 @@ audio.unlock();
 const next = !save.data.settings.sound;
 save.setSoundEnabled(next);
 audio.setEnabled(next);
+window.dispatchEvent(new Event("slimetrail:soundchange"));
 titleView.setSoundEnabled(next);
 if (paused) overlaysView.showPause(next);
 if (next) audio.uiClick();
