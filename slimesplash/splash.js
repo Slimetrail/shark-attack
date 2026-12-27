@@ -16,7 +16,7 @@
      };
      Default (no config): ["./slimesplash/slimetrail-intro-landscape.mp4", "./slimesplash/shark-attack-intro-landscape.mp4"], storyVideo: "./slimesplash/shark-attack-story.mp4".
      Disable video (image logo): { videos: [] } or { videoSrc: null } / { videoSrc: "" } without a videos array.
-     Other keys: videoSrc, nextVideoSrc, imageSrc, soundSrc, durationMs, fadeMs, maxVideoMs (15000), safetyMs (1500). */
+     Other keys: videoSrc, nextVideoSrc, imageSrc, soundSrc, durationMs, fadeMs, maxVideoMs (15000), safetyMs (4500). */
 (function(){"use strict";
 if(window.SlimeSplash)return;
 var me=document.currentScript||document.querySelector('script[src*="splash.js"]');
@@ -71,7 +71,7 @@ var MEDIA={videos:CLIPS.slice(),videoSrc:CLIPS[0]||null,storyVideo:STORY_SLOT,im
  soundSrc:url(cfg.soundSrc,"logo-sound-3-neon-glow.mp3")};
 var SOUND=ds.sound!=="0"&&ds.sound!=="false";
 var HOLD_MS=num(cfg.durationMs,num(ds.hold,2000)),FADE_MS=num(cfg.fadeMs,num(ds.fade,450)),Z=+ds.z||2147483000;
-var MAX_VIDEO_MS=num(cfg.maxVideoMs,15000),SAFETY_MS=num(cfg.safetyMs,1500);
+var MAX_VIDEO_MS=num(cfg.maxVideoMs,15000),SAFETY_MS=num(cfg.safetyMs,4500);
 var KEEP=["[data-update-banner]",".update-banner","#updateBanner","#update-banner"].concat((ds.keepAbove||"").split(",").map(function(s){return s.trim()}).filter(Boolean)).join(",");
 var st="init",startedAt=0,fadeAt=0,waiters=[],lifted=[],sp,img=null,snd=null,mo=null,iv=0,holdT=0,safeT=0;
 var audioState=SOUND?"pending":"off",mode=CLIPS.length?"video":"image";
@@ -158,7 +158,7 @@ function playVideo(v){if(!v||st!=="show"||v!==els[act]||mode!=="video")return;
    if(err&&err.name==="AbortError"){setTimeout(function(){if(st!=="show"||v!==els[act]||!v.paused)return;if(backgrounded()||suspended){suspendIntro();return;}mutedRetry(v);},300);return;}
    blocked(err);mutedRetry(v);});
   else audioState=v.muted?"muted":"playing";
- }catch(e){if(backgrounded()||suspended){suspendIntro();return;}blocked(err);mutedRetry(v);}}
+ }catch(e){if(backgrounded()||suspended){suspendIntro();return;}blocked(e);mutedRetry(v);}}
 function mutedRetry(v){if(!v||st!=="show"||v!==els[act])return;
  if(backgrounded()||suspended){suspendIntro();return;}
  wantMute=true;
@@ -228,8 +228,7 @@ function checkBackground(){
 }
 function queueBackgroundCheck(){checkBackground();setTimeout(checkBackground,0);}
 document.addEventListener("visibilitychange",queueBackgroundCheck);
-["pagehide","pageshow","focus","slimetrail:nativepause","slimetrail:nativeresume"].forEach(function(n){addEventListener(n,queueBackgroundCheck);});
-addEventListener("blur",function(e){if(e.target===window)queueBackgroundCheck();});
+["pagehide","pageshow","slimetrail:nativepause","slimetrail:nativeresume"].forEach(function(n){addEventListener(n,queueBackgroundCheck);});
 function armSafety(){clearTimeout(safeT);if(st!=="show"||suspended)return;
  var ms,v=els[act];
  if(mode==="video"&&v){
