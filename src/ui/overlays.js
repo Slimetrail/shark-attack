@@ -9,7 +9,7 @@ activeSource === "keyboard"
 return [
 steerLine,
 "Swim down, then surge up fast to leap through the surface.",
-"Challenge: complete 3 goals, then use BOOST to ram the boss.",
+"Challenge: complete 3 goals, then outgrow and eat the boss.",
 "Endless: keep eating to refill energy and survive each new wave.",
 "Bigger creatures can eat you. Oil tankers need Tanker Size (300 m) and a FULL BREACH jump.",
 "3 Ocean Layers: Sunlit Shallows is safe, Twilight Waters has light risk, The Abyss is dangerous.",
@@ -98,38 +98,3 @@ if (this._overScore) this._overScore.textContent = Number(score || 0).toLocaleSt
 if (this._overBest) {
 this._overBest.textContent = isNewBest
 ? `NEW BEST: ${Number(bestScore || 0).toLocaleString()}`
-: `Best: ${Number(bestScore || 0).toLocaleString()}`;
-}
-if (this._overStats) {
-this._overStats.textContent = `Size ${hudSize} (${lengthM.toFixed(1)} m) · Prey eaten: ${eaten}${
-tankers > 0 ? ` · Tankers: ${tankers}` : ""
-}`;
-}
-if (this._overStats) {
-const modeName = modeId === "challenge" ? "Challenge" : modeId === "endless" ? "Endless" : "Free Play";
-const diffName = difficulty ? difficulty.charAt(0).toUpperCase() + difficulty.slice(1) : "Normal";
-this._overStats.textContent += " · " + modeName + " · " + diffName + (modeId === "endless" ? " · Wave " + endlessWave : "");
-}
-if (modeId === "endless" && this._overBest) {
-this._overBest.textContent = (isNewBest ? "NEW HIGH SCORE: " : "High Score: ") + Number(bestScore || 0).toLocaleString();
-}
-if (this._overUnlocks) {
-if (newlyUnlocked.length > 0) {
-this._overUnlocks.textContent = `Unlocked: ${newlyUnlocked.map((k) => (SHARK_SPECIES_BY_KEY[k] && SHARK_SPECIES_BY_KEY[k].name) || k).join(", ")}`;
-this._overUnlocks.classList.remove("hide");
-} else {
-this._overUnlocks.classList.add("hide");
-}
-}
-if (this._overEl) this._overEl.classList.remove("hide");
-}
-hideRunEnd() {
-if (this._overEl) this._overEl.classList.add("hide");
-}
-showCredits() {
-if (this._credEl) this._credEl.classList.remove("hide");
-}
-hideCredits() {
-if (this._credEl) this._credEl.classList.add("hide");
-}
-}

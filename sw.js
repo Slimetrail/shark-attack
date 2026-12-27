@@ -1,11 +1,11 @@
-// Shark Attack — offline service worker for the 3D build (Build 64 · Version 16, WO-SA646-SWAP-CONTROLS; base WO-SA-B64-V5-3D).
+// Shark Attack — offline service worker for the 3D build (Build 64 · Version 17, WO-SA646-SWAP-CONTROLS; base WO-SA-B64-V5-3D).
 // Network-first for HTML navigations, app.css, and src/*.js so live updates never mix stale shell/CSS with new JS;
 // cache-first for heavy immutable assets (.glb, .png, vendor/, icons/, slimesplash/) with 100% offline fallback.
-const CACHE = "shark-attack-v64-19-3d";
+const CACHE = "shark-attack-v64-20-3d";
 // Old Shark Attack caches on this origin: Build 63 "sharkattack-v*" (+ "sharkattack-vmeta") and any earlier "shark-attack-*".
 const OWN_CACHE = /^(sharkattack-|shark-attack-)/;
 
-// Every runtime file of the 3D build. Query strings (?v=64.16) are ignored on lookup, so entries carry no query.
+// Every runtime file of the 3D build. Query strings (?v=64.17) are ignored on lookup, so entries carry no query.
 const PRECACHE = [
   "./",
   "./index.html",
@@ -61,7 +61,7 @@ const PRECACHE = [
   "./src/game/input.js",
   "./src/game/simulation.js",
   "./src/game/modes.js",
-  "./src/game/challenges.js?v=64.16",
+  "./src/game/challenges.js?v=64.17",
   "./src/game/save.js",
   "./src/game/audio.js",
   "./src/ui/title.js",

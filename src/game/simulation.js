@@ -233,6 +233,7 @@ maxHp: 100,
 boostStamina: 1.0,
 boostLockS: 0,
 boostTapS: 0,
+boostGraceS: 0,
 boostActive: false,
 boostActiveS: 0,
 boostCooldownS: 0,
@@ -977,6 +978,11 @@ if (p.boostLockS <= 0) {
 p.boostStamina = Math.min(1, p.boostStamina + BOOST_REGEN_PER_S * dt);
 }
 }
+if (p.boostActive || p.boostTapS > 0) {
+p.boostGraceS = 0.28;
+} else if (p.boostGraceS > 0) {
+p.boostGraceS = Math.max(0, p.boostGraceS - dt);
+}
 p.boostActiveS = p.boostActive ? Math.max(0.05, p.boostStamina / BOOST_DRAIN_PER_S) : 0;
 p.boostCooldownS = p.boostLockS;
 const topSpeed = this.getPlayerTopSpeedMps();
@@ -1432,37 +1438,50 @@ const s = this.sharks[i];
 s.swimPhase += dt * 5;
 if (s.restTimerS > 0) s.restTimerS = Math.max(0, s.restTimerS - dt);
 if (s.isBoss) {
-if (s.hitCooldownS > 0) s.hitCooldownS = Math.max(0, s.hitCooldownS - dt);
 if (s.attackCooldownS > 0) s.attackCooldownS = Math.max(0, s.attackCooldownS - dt);
+// Slower-growing hunter boss: grows gently until the player outgrows it (never sneaks back bigger while fleeing)
+if (p.lengthM >= s.lengthM) s.outgrown = true;
+if (!s.outgrown && s.lengthM < s.maxGrowLenM) {
+s.lengthM = Math.min(s.maxGrowLenM, s.lengthM * (1 + (s.growthRatePerS || 0.006) * dt));
+s.radiusM = s.lengthM * 0.22;
+}
+const edible = Boolean(s.outgrown || p.lengthM >= s.lengthM);
+s.edible = edible;
+s.lethal = !edible;
 const bdx = p.x - s.x;
 const bdy = p.y - s.y;
 const bdist = Math.hypot(bdx, bdy);
-const bSpd = pTop * 0.72 * this.difficulty.predatorSpeed;
 const binv = 1 / Math.max(0.01, bdist);
-s.vx += (bdx * binv * bSpd - s.vx) * clamp(dt * 3.0, 0, 1);
-s.vy += (bdy * binv * bSpd - s.vy) * clamp(dt * 3.0, 0, 1);
+const nx = bdist > 0.01 ? bdx * binv : (p.facing >= 0 ? -1 : 1);
+const ny = bdist > 0.01 ? bdy * binv : 0;
+// While bigger: chases player at a fair, dodgeable speed. Once player outgrows it: flees!
+const dirSign = edible ? -1 : 1;
+const bSpd = pTop * (edible ? 0.60 : 0.72 * this.difficulty.predatorSpeed);
+s.vx += (dirSign * nx * bSpd - s.vx) * clamp(dt * 3.0, 0, 1);
+s.vy += (dirSign * ny * bSpd - s.vy) * clamp(dt * 3.0, 0, 1);
 s.x += s.vx * dt;
 s.y = Math.min(-1.2, s.y + s.vy * dt);
 if (Math.abs(s.vx) > 0.1) s.facing = s.vx >= 0 ? 1 : -1;
-anyWarning = true;
-if (bdist <= p.radiusM + s.radiusM) {
-if ((p.boostActive || p.boostTapS > 0 || p.jawOpen > 0.2) && s.hitCooldownS <= 0) {
-s.hp -= 1;
-s.hitCooldownS = 0.65;
+anyWarning = !edible;
+const minSep = p.radiusM + s.radiusM;
+const curDx = p.x - s.x;
+const curDy = p.y - s.y;
+const curDist = Math.hypot(curDx, curDy);
+if (curDist <= minSep) {
+if (edible) {
+// Player outgrew the boss: clean one-chomp eat with 0 player damage!
 p.jawOpen = 1.0;
 this._triggerBite(true);
-s.vx = -bdx * binv * 14;
-s.vy = -bdy * binv * 8;
-if (!this.calmMode) this.cameraShake = 0.4;
-this._emit("chomp", { x: s.x, y: s.y, points: 50, big: true });
-if (s.hp <= 0) {
+this._consumeFood(250, 4.0, s.x, s.y, true);
 this.sharks.splice(i, 1);
 this.stageBoss = null;
 this.stageBossDefeated = true;
-this.score += 250;
 this._emit("boss_defeated", { name: s.bossName, bonus: 250 });
-}
 } else if (s.attackCooldownS <= 0) {
+// Boss is still bigger: deal normal damage WITH clean i-frames and knockback separation
+const cInv = 1 / Math.max(0.01, curDist);
+const sepX = curDist > 0.01 ? curDx * cInv : nx;
+const sepY = curDist > 0.01 ? curDy * cInv : ny;
 if (this.invulnerableS <= 0) {
 if (p.shields > 0) {
 p.shields -= 1;
@@ -1470,9 +1489,17 @@ this.invulnerableS = 2.0;
 this._emit("shield_used", { remaining: p.shields });
 } else {
 p.hp = Math.max(0, p.hp - Math.round(s.damage * this.difficulty.damage));
+this.invulnerableS = Math.max(this.invulnerableS, 1.8);
 }
 }
-s.attackCooldownS = 1.1;
+s.attackCooldownS = 1.25;
+const pushOut = (minSep - curDist) + 0.65;
+p.x += sepX * pushOut * 0.65;
+p.y = Math.min(-0.8, p.y + sepY * pushOut * 0.65);
+s.x -= sepX * pushOut * 0.35;
+s.y = Math.min(-1.2, s.y - sepY * pushOut * 0.35);
+p.vx = sepX * Math.max(6.5, pTop * 0.55);
+p.vy = sepY * Math.max(3.5, pTop * 0.30);
 if (!this.calmMode) this.cameraShake = 0.45;
 this._emit("vessel_bump", { x: s.x, y: s.y, tier: "boss" });
 if (p.hp <= 0 && this.phase === "play") this._endRun("Defeated by " + s.bossName + ".");
@@ -1789,15 +1816,18 @@ _spawnStageBoss(stageId) {
 const spec = getStageBoss(stageId);
 const p = this.player;
 const side = p.facing >= 0 ? 1 : -1;
-const lenM = Math.max(p.lengthM * 1.35, 3.2) * spec.scaleMul;
-const bossHp = Math.max(2, spec.hp + this.difficulty.bossHp + (this.modeId === "endless" ? Math.floor(this.endlessWave / 3) : 0));
+const lenM = Math.max(p.lengthM * 1.35, 3.2);
+const growthRatePerS = this.difficulty.id === "easy" ? 0.004 : this.difficulty.id === "hard" ? 0.0085 : 0.006;
 const boss = {
 id: nextId(),
 kind: spec.kind,
 isBoss: true,
 bossName: spec.name,
-hp: bossHp,
-maxHp: bossHp,
+hp: 1,
+maxHp: 1,
+edible: false,
+growthRatePerS,
+maxGrowLenM: lenM * 1.45,
 damage: spec.damage,
 hitCooldownS: 0,
 attackCooldownS: 0.6,
@@ -1816,7 +1846,7 @@ restTimerS: 0,
 };
 this.sharks.push(boss);
 this.stageBoss = boss;
-this._emit("boss_spawn", { name: spec.name, hp: bossHp, stageId });
+this._emit("boss_spawn", { name: spec.name, lengthM: lenM, stageId });
 }
 getHudState() {
 const p = this.player;
@@ -1868,7 +1898,7 @@ tankerSizeReached &&
 huntStage: null,
 challenges: this.modeId === "challenge" ? evaluateChallenges(challengeLevelFor(this.modeId, this.huntStageId, p.hudSize), this.challengeCounters, this.stats) : null,
 challengeLevel: challengeLevelFor(this.modeId, this.huntStageId, p.hudSize),
-boss: this.stageBoss ? { name: this.stageBoss.bossName, hp: this.stageBoss.hp, maxHp: this.stageBoss.maxHp } : null,
+boss: this.stageBoss ? { name: this.stageBoss.bossName, lengthM: this.stageBoss.lengthM, playerLengthM: p.lengthM, edible: p.lengthM >= this.stageBoss.lengthM, progressFrac: clamp(p.lengthM / Math.max(0.1, this.stageBoss.lengthM), 0, 1), hp: p.lengthM >= this.stageBoss.lengthM ? 0 : 1, maxHp: 1 } : null,
 stats: { ...this.stats },
 endReason: this.endReason,
 };

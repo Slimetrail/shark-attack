@@ -164,7 +164,7 @@ head.textContent = `STAGE ${hud.challengeLevel || 1} GOALS`;
 if (hud.tankerFinale) {
 head.textContent = "FINAL GOAL · Destroy the tanker with a FULL BREACH";
 } else if (hud.boss) {
-head.textContent = "STAGE " + (hud.challengeLevel || 1) + " · Defeat the boss";
+head.textContent = hud.boss.edible ? ("STAGE " + (hud.challengeLevel || 1) + " · BIGGER! Eat " + hud.boss.name + "!") : ("STAGE " + (hud.challengeLevel || 1) + " · Outgrow & eat " + hud.boss.name);
 }
 e.challengeStrip.appendChild(head);
 for (const c of ch) {
@@ -188,12 +188,26 @@ e.challengeStrip.classList.add("hide");
 if (e.bossBar) {
 const b = hud.boss;
 if (b) {
-if (e.bossName) e.bossName.textContent = `BOSS: ${b.name} (${b.hp}/${b.maxHp})`;
+const edible = Boolean(b.edible);
+const pLen = Number(b.playerLengthM || 0).toFixed(1);
+const bLen = Number(b.lengthM || 0).toFixed(1);
+const dirL = hud.bossDirection < 0 ? "← " : "";
+const dirR = hud.bossDirection > 0 ? " →" : "";
+if (e.bossName) {
+e.bossName.textContent = edible ? `BIGGER! EAT ${b.name}!` : `${b.name} · ${pLen}m / ${bLen}m`;
+}
 const hint = document.getElementById("hudBossHint");
-if (hint) hint.textContent = (hud.bossDirection < 0 ? "← " : "") + "BOOST TO RAM" + (hud.bossDirection > 0 ? " →" : "");
-if (e.bossFill) e.bossFill.style.width = `${Math.max(0, Math.round((b.hp / Math.max(1, b.maxHp)) * 100))}%`;
+if (hint) {
+hint.textContent = edible ? (dirL + "EAT NOW!" + dirR) : (dirL + "GROW TO EAT" + dirR);
+}
+if (e.bossFill) {
+const pct = edible ? 100 : Math.max(5, Math.min(99, Math.round((b.progressFrac || 0) * 100)));
+e.bossFill.style.width = `${pct}%`;
+}
+e.bossBar.classList.toggle("edible", edible);
 e.bossBar.classList.remove("hide");
 } else {
+e.bossBar.classList.remove("edible");
 e.bossBar.classList.add("hide");
 }
 }
