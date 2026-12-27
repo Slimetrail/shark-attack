@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="64.20">
+<meta name="build" content="64.21">
 <title>Shark Attack</title>
-<link rel="stylesheet" href="slimesplash/splash.css?v=64.20">
-<link rel="stylesheet" href="app.css?v=64.20">
+<link rel="stylesheet" href="slimesplash/splash.css?v=64.21">
+<link rel="stylesheet" href="app.css?v=64.21">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -32,6 +32,11 @@
     var Wrapped = function () {
       var c = Reflect.construct(Orig, arguments, new.target || Wrapped);
       ctxs.push(c);
+      try {
+        c.addEventListener("statechange", function () {
+          if (away && c.state === "running") suspendCtx(c);
+        });
+      } catch (e) {}
       return c;
     };
     Wrapped.prototype = Orig.prototype;
@@ -98,10 +103,22 @@
     internal = false;
   }
   function suspendCtx(c) {
-    if (!c || c.state !== "running") return;
-    if (pausedCtx.indexOf(c) >= 0) return;
-    pausedCtx.push(c);
-    try { var p = c.suspend(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    if (!c || c.state === "closed") return;
+    if (pausedCtx.indexOf(c) >= 0 && c.state !== "running") return;
+    if (pausedCtx.indexOf(c) < 0) pausedCtx.push(c);
+    try {
+      var p = c.suspend();
+      if (p && p.then) p.then(function () {
+        // A slow suspend must not leave audio stopped after the user has returned.
+        if (!away && c.state !== "closed") {
+          try { var q = c.resume(); if (q && q.catch) q.catch(function () {}); } catch (e) {}
+        }
+      }, function () {});
+    } catch (e) {}
+  }
+  function ownsResume(m) {
+    return !!(m && ((m.dataset && m.dataset.sharkMusic === "1") ||
+      (m.classList && m.classList.contains("slsplash-clip"))));
   }
   function sweep() {
     for (var i = 0; i < ctxs.length; i++) suspendCtx(ctxs[i]);
@@ -134,13 +151,15 @@
     var ms = pausedMedia; pausedMedia = [];
     var rel = released; released = [];
     cs.forEach(function (c) {
-      if (c.state === "suspended" || c.state === "interrupted") {
+      if (c.state !== "closed") {
         try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
       }
     });
     ms.forEach(function (m) {
       if (!m.paused || m.ended) return;
       if (rel.indexOf(m) >= 0) return;
+      // The intro and music controllers resume only their currently active media.
+      if (ownsResume(m)) return;
       // If the game moved this element on (e.g. splash finished it) leave it alone.
       try { var p = m.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
     });
@@ -154,14 +173,29 @@
   window.addEventListener("pageshow", function () { hiddenByPage = false; comeBack(); });
 
   window.addEventListener("slimetrail:nativepause", function () { hiddenByNative = true; goAway(); });
-  window.addEventListener("slimetrail:nativeresume", function () { hiddenByNative = false; comeBack(); });
+  window.addEventListener("slimetrail:nativeresume", function () {
+    hiddenByNative = false;
+    // Android has confirmed that the activity is in the foreground.
+    if (!document.hidden) { hiddenByVis = false; hiddenByPage = false; }
+    comeBack();
+  });
+
+  // Notify controllers after every foreground transition, including an initial native resume.
+  ["pageshow", "slimetrail:nativeresume"].forEach(function (n) {
+    window.addEventListener(n, function () {
+      if (!away && !document.hidden) window.dispatchEvent(new Event("slimetrail:audioresume"));
+    });
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && !away) window.dispatchEvent(new Event("slimetrail:audioresume"));
+  });
 
   window.__audioBgPause = {
     isAway: function () { return away; },
     held: function () { return { ctx: pausedCtx.length, media: pausedMedia.length }; }
   };
 })();
-/* WO-AUDIO-PAUSE-ON-BACKGROUND end */</script><script src="slimesplash/splash.js?v=64.20" data-base="slimesplash/" data-sound="1"></script><canvas id="c" aria-label="Shark Attack 3D Ocean"></canvas>
+/* WO-AUDIO-PAUSE-ON-BACKGROUND end */</script><script src="slimesplash/splash.js?v=64.21" data-base="slimesplash/" data-sound="1"></script><canvas id="c" aria-label="Shark Attack 3D Ocean"></canvas>
 <section id="titleUi" class="ui">
 <div class="title-emblem-wrap">
 <img src="assets-v2/ui/title_shark_attack_v2.webp" alt="SHARK ATTACK" class="title-emblem">
@@ -181,7 +215,7 @@
 </div>
 <div id="titleStatusMsg" class="title-status" aria-live="polite"></div>
 <div class="title-credits">Designed and created by SlimeTrail Productions</div>
-<div id="titleBuildLabel" class="title-build">Build 64 · Version 20</div>
+<div id="titleBuildLabel" class="title-build">Build 64 · Version 21</div>
 </div>
 </section>
 <section id="pickUi" class="ui hide" aria-label="Choose Your Shark">
@@ -331,5 +365,5 @@
 <div id="rot">
 <div>Turn your phone sideways<br><small>Shark Attack plays in landscape</small></div>
 </div>
-<script type="module" src="src/main.js?v=64.20"></script></body>
+<script type="module" src="src/main.js?v=64.21"></script></body>
 </html>

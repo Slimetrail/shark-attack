@@ -3,32 +3,149 @@ constructor(enabled = true) {
 this._enabled = Boolean(enabled);
 this._ctx = null;
 this._noiseBuffer = null;
+this._sfxBus = null;
+this._music = {};
+this._scene = "title";
+this._musicReady = false;
+this._musicPaused = false;
+this._pendingMusic = new Map();
 }
 get enabled() {
 return this._enabled;
 }
+_away() {
+return Boolean(document.hidden || (window.__audioBgPause && window.__audioBgPause.isAway()));
+}
 setEnabled(on) {
 this._enabled = Boolean(on);
+if (this._sfxBus && this._ctx) {
+this._sfxBus.gain.setValueAtTime(this._enabled ? 1 : 0, this._ctx.currentTime);
+}
+if (this._enabled) this.unlock();
+else this.syncMusic();
 }
 unlock() {
-if (!this._enabled) return;
+if (!this._enabled || this._away()) return;
 try {
 const Ctx = globalThis.AudioContext || globalThis.webkitAudioContext;
 if (!Ctx) return;
+if (this._ctx && this._ctx.state === "closed") {
+this._ctx = null;
+this._sfxBus = null;
+this._noiseBuffer = null;
+}
 if (!this._ctx) {
 this._ctx = new Ctx();
+this._sfxBus = this._ctx.createGain();
+this._sfxBus.gain.value = this._enabled ? 1 : 0;
+this._sfxBus.connect(this._ctx.destination);
+const ctx = this._ctx;
+ctx.addEventListener("statechange", () => {
+if (ctx === this._ctx && ctx.state === "running") this.syncMusic();
+});
 }
-if (this._ctx.state === "suspended") {
-this._ctx.resume().catch(() => {});
+if (this._ctx.state !== "running") {
+const resumed = this._ctx.resume();
+if (resumed && resumed.then) resumed.then(() => this.syncMusic()).catch(() => {});
 }
 } catch {
 }
+this.syncMusic();
 }
 _ready() {
-if (!this._enabled) return null;
-if (!this._ctx) this.unlock();
-if (!this._ctx || this._ctx.state === "suspended") return null;
+if (!this._enabled || this._away()) return null;
+if (!this._ctx || this._ctx.state === "closed") this.unlock();
+if (!this._ctx) return null;
+if (this._ctx.state !== "running") {
+this.unlock();
+return null;
+}
 return this._ctx;
+}
+startMusic() {
+this._musicReady = true;
+this.unlock();
+this.syncMusic();
+}
+setMusicScene(scene) {
+const next = scene === "play" ? "game" : "title";
+if (next !== this._scene) {
+const old = this._music[this._scene];
+if (old) {
+try { old.pause(); old.currentTime = 0; } catch {}
+}
+this._scene = next;
+}
+this._musicPaused = false;
+this.syncMusic();
+}
+setMusicPaused(paused) {
+paused = Boolean(paused);
+if (this._musicPaused === paused) return;
+this._musicPaused = paused;
+this.syncMusic();
+}
+_musicWanted(key) {
+return this._musicReady && this._enabled && !this._musicPaused && !this._away() && key === this._scene;
+}
+syncMusic() {
+for (const key of Object.keys(this._music)) {
+if (!this._musicWanted(key)) {
+const m = this._music[key];
+if (!m.paused) m.pause();
+}
+}
+const key = this._scene;
+if (!this._musicWanted(key)) return;
+let m = this._music[key];
+if (!m) {
+try {
+const url = new URL(key === "game" ? "../../audio/play-swim-piano.ogg" : "../../audio/intro-scary.ogg", import.meta.url);
+m = new Audio(url.href);
+m.dataset.sharkMusic = "1";
+m.preload = "auto";
+m.loop = true;
+this._music[key] = m;
+} catch {
+return;
+}
+}
+m.muted = false;
+m.volume = key === "game" ? 0.32 : 0.5;
+if (!m.paused) return;
+if (this._pendingMusic.has(key)) {
+this._pendingMusic.get(key).again = true;
+return;
+}
+const pending = { again: false };
+this._pendingMusic.set(key, pending);
+const settle = (failed) => {
+this._pendingMusic.delete(key);
+if (!this._musicWanted(key)) {
+if (!m.paused) m.pause();
+} else if (failed && (pending.again || this._retryMusic)) {
+this._retryMusic = false;
+this.syncMusic();
+}
+};
+try {
+const result = m.play();
+if (result && result.then) result.then(() => settle(false), () => settle(true));
+else settle(false);
+} catch {
+settle(false);
+}
+}
+background() {
+for (const m of Object.values(this._music)) {
+if (!m.paused) m.pause();
+}
+}
+foreground() {
+if (this._away() || !this._musicReady) return;
+this._retryMusic = true;
+this.unlock();
+this.syncMusic();
 }
 _getNoiseBuffer(ctx) {
 if (this._noiseBuffer && this._noiseBuffer.sampleRate === ctx.sampleRate) {
@@ -56,7 +173,7 @@ gain.gain.setValueAtTime(0.001, t);
 gain.gain.linearRampToValueAtTime(big ? 0.24 : 0.16, t + 0.01);
 gain.gain.exponentialRampToValueAtTime(0.001, t + (big ? 0.15 : 0.1));
 osc.connect(gain);
-gain.connect(ctx.destination);
+gain.connect(this._sfxBus);
 osc.start(t);
 osc.stop(t + (big ? 0.16 : 0.11));
 }
@@ -77,7 +194,7 @@ gain.gain.linearRampToValueAtTime(0.18, t + 0.03);
 gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
 src.connect(filter);
 filter.connect(gain);
-gain.connect(ctx.destination);
+gain.connect(this._sfxBus);
 src.start(t);
 src.stop(t + 0.28);
 }
@@ -98,7 +215,7 @@ gain.gain.linearRampToValueAtTime(0.14 + intensity * 0.12, t + 0.015);
 gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
 src.connect(filter);
 filter.connect(gain);
-gain.connect(ctx.destination);
+gain.connect(this._sfxBus);
 src.start(t);
 src.stop(t + dur + 0.02);
 }
@@ -115,7 +232,7 @@ gain.gain.setValueAtTime(0.001, t);
 gain.gain.linearRampToValueAtTime(0.28, t + 0.02);
 gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
 osc.connect(gain);
-gain.connect(ctx.destination);
+gain.connect(this._sfxBus);
 osc.start(t);
 osc.stop(t + 0.4);
 this.splash(1.0);
@@ -132,7 +249,7 @@ osc.frequency.exponentialRampToValueAtTime(64, t + 0.14);
 gain.gain.setValueAtTime(0.2, t);
 gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
 osc.connect(gain);
-gain.connect(ctx.destination);
+gain.connect(this._sfxBus);
 osc.start(t);
 osc.stop(t + 0.17);
 }
@@ -149,7 +266,7 @@ gain.gain.setValueAtTime(0.001, t);
 gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
 gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
 osc.connect(gain);
-gain.connect(ctx.destination);
+gain.connect(this._sfxBus);
 osc.start(t);
 osc.stop(t + 0.22);
 }
@@ -168,7 +285,7 @@ gain.gain.setValueAtTime(0.001, start);
 gain.gain.linearRampToValueAtTime(0.12, start + 0.01);
 gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
 osc.connect(gain);
-gain.connect(ctx.destination);
+gain.connect(this._sfxBus);
 osc.start(start);
 osc.stop(start + 0.19);
 });
@@ -185,7 +302,7 @@ osc.frequency.exponentialRampToValueAtTime(420, t + 0.04);
 gain.gain.setValueAtTime(0.08, t);
 gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
 osc.connect(gain);
-gain.connect(ctx.destination);
+gain.connect(this._sfxBus);
 osc.start(t);
 osc.stop(t + 0.05);
 }
@@ -204,7 +321,7 @@ gain.gain.setValueAtTime(0.001, start);
 gain.gain.linearRampToValueAtTime(0.15, start + 0.015);
 gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
 osc.connect(gain);
-gain.connect(ctx.destination);
+gain.connect(this._sfxBus);
 osc.start(start);
 osc.stop(start + 0.27);
 });

@@ -194,10 +194,10 @@ overlaysView.hideCredits();
 titleView.setSoundEnabled(save.data.settings.sound);
 renderTitleOptions();
 function toggleSound() {
-audio.unlock();
 const next = !save.data.settings.sound;
 save.setSoundEnabled(next);
 audio.setEnabled(next);
+if (next) audio.unlock();
 window.dispatchEvent(new Event("slimetrail:soundchange"));
 titleView.setSoundEnabled(next);
 if (paused) overlaysView.showPause(next);
@@ -266,6 +266,7 @@ if (document.hidden) persistEndless();
 function openTitleScreen() {
 persistEndless();
 screen = "title";
+audio.setMusicScene("title");
 paused = false;
 onboardingOpen = false;
 countdownS = 0;
@@ -299,6 +300,8 @@ persistSizeUnlocks();
 lastPersistedHudSize = 1;
 screen = "play";
 paused = false;
+audio.setMusicScene("play");
+audio.unlock();
 countdownS = 0;
 input.flush();
 titleView.hide();
@@ -339,6 +342,7 @@ overlaysView.showCountdown(3);
 }
 function finishRun() {
 screen = "over";
+audio.setMusicScene("title");
 paused = false;
 input.flush();
 hudView.hide();
@@ -470,6 +474,7 @@ break;
 return engineEvents;
 }
 function frame(nowTs) {
+audio.setMusicPaused(screen === "play" && paused && !onboardingOpen);
 const dt = Math.min(0.05, Math.max(0.001, (nowTs - lastTs) / 1000));
 lastTs = nowTs;
 const isPortrait = window.innerHeight > window.innerWidth;
@@ -535,5 +540,30 @@ if (perf.width !== vw || perf.height !== vh) scheduleResize();
 input.consume();
 requestAnimationFrame(frame);
 }
+function introOpen() {
+return Boolean(window.SlimeSplash && window.SlimeSplash.open());
+}
+function beginMenuMusic() {
+if (introOpen()) return;
+audio.startMusic();
+}
+if (!window.SlimeSplash || window.SlimeSplash.state() === "done") {
+beginMenuMusic();
+} else {
+window.addEventListener("slimesplash:ended", beginMenuMusic, { once: true });
+}
+// Android grants audio activation on finger release; retry on every activation event.
+for (const eventName of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) {
+window.addEventListener(eventName, () => {
+if (introOpen()) return;
+audio.startMusic();
+}, { capture: true, passive: true });
+}
+window.addEventListener("slimetrail:nativepause", () => audio.background());
+window.addEventListener("pagehide", () => audio.background());
+document.addEventListener("visibilitychange", () => {
+if (document.hidden) audio.background();
+});
+window.addEventListener("slimetrail:audioresume", () => audio.foreground());
 initServiceWorker();
 requestAnimationFrame(frame);

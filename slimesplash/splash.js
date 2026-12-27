@@ -76,22 +76,28 @@ var KEEP=["[data-update-banner]",".update-banner","#updateBanner","#update-banne
 var st="init",startedAt=0,fadeAt=0,waiters=[],lifted=[],sp,img=null,snd=null,mo=null,iv=0,holdT=0,safeT=0;
 var audioState=SOUND?"pending":"off",mode=CLIPS.length?"video":"image";
 var els=[null,null],act=0,ci=0,clipPlayed=false,clipStartAt=0,playedClips=[],fallbackWhy=null,wantMute=false;
-var fadeMsUsed=FADE_MS,fadeWhy=null;
+var fadeMsUsed=FADE_MS,fadeWhy=null,playRetries=0;
+var NATIVE_ANDROID=location.hostname==="appassets.androidplatform.net";
 function userMuted(){
  if(!SOUND)return true;
  try{var saved=JSON.parse(localStorage.getItem("sa_v2_save")||"null");return !!(saved&&saved.settings&&saved.settings.sound===false);}catch(e){return false;}
 }
 function backgrounded(){return !!(document.hidden||(window.__audioBgPause&&window.__audioBgPause.isAway()));}
+function applySound(v){
+ v.volume=1;
+ v.defaultMuted=false;
+ v.muted=wantMute||userMuted();
+ if(!v.muted)v.removeAttribute("muted");
+}
 function syncMute(){
- var muted=wantMute||userMuted();
- for(var k=0;k<els.length;k++){if(els[k])els[k].muted=muted;}
- if(snd)snd.muted=userMuted();
+ for(var k=0;k<els.length;k++){if(els[k])applySound(els[k]);}
+ if(snd){snd.volume=1;snd.muted=userMuted();}
 }
 addEventListener("slimetrail:soundchange",syncMute);
 addEventListener("storage",syncMute);
 function mkVideo(){
  var v=document.createElement("video");v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");
- v.preload="auto";v.controls=false;v.disablePictureInPicture=true;v.muted=userMuted();v.className="slsplash-clip";
+ v.preload="auto";v.controls=false;v.disablePictureInPicture=true;applySound(v);v.className="slsplash-clip";
  try{v.style.cssText="position:absolute;object-fit:contain;object-position:center;display:block;pointer-events:none;margin:0;padding:0;border:0;max-width:none;max-height:none;background:#000;"+
   "left:0;right:0;top:0;bottom:0;width:100%;height:100%;opacity:0;z-index:1;";}catch(e){}
  return v;}
@@ -121,7 +127,7 @@ function build(){
 }
 function bindClip(v){
  v.onloadedmetadata=function(){if(v===els[act])armSafety();};
- v.onplaying=function(){if(backgrounded()||suspended){suspendIntro();return;}if(v===els[act])began(v);};
+ v.onplaying=function(){if(backgrounded()||suspended){suspendIntro();return;}if(v===els[act]){applySound(v);audioState=v.muted?"muted":"playing";began(v);}};
  v.ontimeupdate=function(){if(v!==els[act])return;if(!clipPlayed&&v.currentTime>0)began(v);};
  v.onended=function(){if(v===els[act])clipDone("ended");};
  v.onerror=function(){if(v===els[act])clipFail("error");};
@@ -151,16 +157,42 @@ function blocked(err){audioState=(err&&err.name==="NotAllowedError")?"blocked":"
 function playSound(){if(!snd)return;try{snd.muted=userMuted();snd.currentTime=0;var p=snd.play();
   if(p&&p.then)p.then(function(){audioState="playing";},blocked);else audioState="playing";}catch(e){blocked(e);}}
 function playVideo(v){if(!v||st!=="show"||v!==els[act]||mode!=="video")return;
- try{v.muted=wantMute||userMuted();var p=v.play();
-  if(p&&p.then)p.then(function(){if(v!==els[act]||st!=="show")return;v.muted=wantMute||userMuted();if(backgrounded()){suspendIntro();return;}audioState=v.muted?"muted":"playing";},function(err){
-   if(st!=="show"||v!==els[act])return;
-   if(backgrounded()||suspended){suspendIntro();return;}
-   if(err&&err.name==="AbortError"){setTimeout(function(){if(st!=="show"||v!==els[act]||!v.paused)return;if(backgrounded()||suspended){suspendIntro();return;}mutedRetry(v);},300);return;}
-   blocked(err);mutedRetry(v);});
+ if(backgrounded()||suspended){suspendIntro();return;}
+ var token=(v.splashPlayToken||0)+1;v.splashPlayToken=token;
+ function current(){return st==="show"&&v===els[act]&&mode==="video"&&v.splashPlayToken===token;}
+ function failed(err){
+  if(!current())return;
+  if(backgrounded()||suspended){suspendIntro();return;}
+  // Autoplay may already have started this clip; keep that playback audible.
+  if(!v.paused&&v.readyState>=2&&v.currentTime>0){applySound(v);return;}
+  if(playRetries<3){
+   playRetries++;
+   setTimeout(function(){
+    if(!current())return;
+    if(backgrounded()||suspended){suspendIntro();return;}
+    playVideo(v);
+   },250*playRetries);
+   return;
+  }
+  blocked(err);
+  if(NATIVE_ANDROID){
+   // Android permits audible autoplay. Never turn the native intro into a silent one.
+   v.addEventListener("canplay",function once(){
+    v.removeEventListener("canplay",once);
+    if(current()&&v.paused){if(backgrounded()||suspended)suspendIntro();else playVideo(v);}
+   });
+   return;
+  }
+  mutedRetry(v);
+ }
+ try{applySound(v);var p=v.play();
+  if(p&&p.then)p.then(function(){if(!current())return;applySound(v);if(backgrounded()||suspended){suspendIntro();return;}audioState=v.muted?"muted":"playing";},failed);
   else audioState=v.muted?"muted":"playing";
- }catch(e){if(backgrounded()||suspended){suspendIntro();return;}blocked(e);mutedRetry(v);}}
+ }catch(e){failed(e);}}
 function mutedRetry(v){if(!v||st!=="show"||v!==els[act])return;
  if(backgrounded()||suspended){suspendIntro();return;}
+ if(NATIVE_ANDROID)return;
+ // Browser-only fallback when the browser blocks audible autoplay.
  wantMute=true;
  try{v.muted=true;var q=v.play();if(q&&q.then)q.then(function(){audioState="muted";},function(){if(st!=="show"||v!==els[act])return;if(backgrounded()||suspended){suspendIntro();return;}clipFail("muted-play-failed");});}
  catch(e){clipFail("muted-play-threw");}}
@@ -190,9 +222,10 @@ function clipDone(why){if(st!=="show"||mode!=="video")return;
  v.onloadedmetadata=null;v.onplaying=null;v.ontimeupdate=null;v.onended=null;v.onerror=null;
  bindClip(v);
  if(!v.getAttribute("src")||v.src!==new URL(CLIPS[ci],location.href).href){v.src=CLIPS[ci];}
- try{v.currentTime=0;}catch(e){}
+ try{cur.pause();}catch(e){}
+ try{if(v.currentTime!==0)v.currentTime=0;}catch(e){}
  frameClip(v);
- if(isStory())wantMute=false;
+ wantMute=false;playRetries=0;
  // Keep the finished clip's last frame underneath until the next clip actually paints (no black/white flash).
  playVideo(v);
  armSafety();
@@ -209,6 +242,7 @@ function resumeIntro(){
  if(!suspended||backgrounded())return;
  suspended=false;
  if(st!=="show")return;
+ wantMute=false;playRetries=0;
  syncMute();
  if(mode==="video"){
   var v=els[act];
@@ -223,8 +257,12 @@ function resumeIntro(){
  armSafety();
 }
 function checkBackground(){
- if(backgrounded())suspendIntro();
- else resumeIntro();
+ if(backgrounded()){suspendIntro();return;}
+ if(suspended){resumeIntro();return;}
+ if(st==="show"&&mode==="video"){
+  var v=els[act];
+  if(v&&v.paused&&!v.ended)playVideo(v);
+ }
 }
 function queueBackgroundCheck(){checkBackground();setTimeout(checkBackground,0);}
 document.addEventListener("visibilitychange",queueBackgroundCheck);
@@ -256,9 +294,12 @@ function fade(why){if(st!=="show")return;
  setTimeout(end,fadeMsUsed);}
 
 function end(){st="done";sp.hidden=true;document.documentElement.classList.remove("slsplash-open");clearInterval(iv);if(mo)mo.disconnect();unlift();
- try{for(var k=0;k<2;k++)if(els[k])els[k].pause();if(snd)snd.pause();}catch(e){}}
+ try{for(var k=0;k<2;k++)if(els[k])els[k].pause();if(snd)snd.pause();}catch(e){}
+ try{dispatchEvent(new Event("slimesplash:ended"));}catch(e){}}
 // Optional silent skip: a tap/key during the intro may end it early, but is never required.
-function guard(e){if(st==="done"||st==="fade")return;if(inKeep(e.target))return;
+function guard(e){if(st==="done"||st==="fade")return;
+ if(wantMute&&(e.type==="pointerup"||e.type==="touchend"||e.type==="click")){wantMute=false;syncMute();}
+ if(inKeep(e.target))return;
  e.stopImmediatePropagation();if(e.cancelable&&e.type!=="pointerdown")e.preventDefault();
  if(e.type==="pointerup"||e.type==="click"||e.type==="touchend")fade("skip");}
 ["pointerdown","pointerup","pointermove","pointercancel","mousedown","mouseup","click","dblclick","touchstart","touchend","touchmove","contextmenu"].forEach(function(n){addEventListener(n,guard,{capture:true,passive:false});});
