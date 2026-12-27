@@ -174,6 +174,13 @@ float wavePhase = uSwimTime * uSwimSpeed - bodyT * 4.4 + saInstPhase;
 float tailMask = smoothstep(0.30, 1.0, bodyT);
 transformed.z += sin(wavePhase) * (uSwimAmp * uHalfLen) * pow(tailMask, 1.65);
 `;
+const MESHY_SWIM_GLSL = String.fromCharCode(10) + [
+'float bodyT = clamp((uHalfLen - transformed.x) / max(0.01, uHalfLen * 2.0), 0.0, 1.0);',
+'float wavePhase = uSwimTime * uSwimSpeed - bodyT * 4.4 + saInstPhase;',
+'float swimStart = min(0.8, uRigHinge.x - 0.08);',
+'float tailMask = 1.0 - smoothstep(-2.0, swimStart, transformed.x);',
+'transformed.z += sin(wavePhase) * (uSwimAmp * uHalfLen) * pow(tailMask, 1.65);'
+].join(String.fromCharCode(10)) + String.fromCharCode(10);
 function attachSwimShader(material, lenM = 4.5, opts = {}) {
 const mode = SWIM_GLSL[opts.mode] ? opts.mode : SWIM_MODES.TAIL_S_CURVE;
 const uniforms = {
@@ -206,12 +213,16 @@ uniform vec2 uRigHinge;`
 .replace(
 '#include <begin_vertex>',
 `#include <begin_vertex>
-float saInstPhase = 0.0;` + INST_PHASE_GLSL + (opts.articulated ? RIG_SWIM_GLSL : SWIM_GLSL[mode]) + `
+float saInstPhase = 0.0;` + INST_PHASE_GLSL + (opts.meshy ? (opts.rigHead ? '' : MESHY_SWIM_GLSL) : opts.articulated ? RIG_SWIM_GLSL : SWIM_GLSL[mode]) + `
 `
 );
 applySharkSkin(material, shader);
+if (material.userData.meshyGlow) {
+shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' +
+'{ float meshyBlue = smoothstep(0.025, 0.16, diffuseColor.b - max(diffuseColor.r, diffuseColor.g * 0.85)); totalEmissiveRadiance += diffuseColor.rgb * meshyBlue * 0.65; }');
+}
 };
-material.customProgramCacheKey = () => `sa_swim_${mode}_${opts.instanced ? 'inst' : 'single'}_${opts.articulated ? 'rig' : 'base'}` + sharkSkinCacheKey(material);
+material.customProgramCacheKey = () => `sa_swim_${mode}_${opts.instanced ? 'inst' : 'single'}_${opts.articulated ? 'rig' : 'base'}` + sharkSkinCacheKey(material) + (opts.meshy ? (opts.rigHead ? '_meshy_head' : '_meshy_body') : '') + (material.userData.meshyGlow ? '_meshy_glow' : '');
 material.userData.saSwimMode = mode;
 material.needsUpdate = true;
 return uniforms;
@@ -306,6 +317,17 @@ return { object: clone, lengthM: tpl.lengthM, uniforms, swimUniforms, material: 
 }
 function buildArticulatedShark(key, opts = {}) {
 const built = createArticulatedShark(key);
+if (built.isMeshy) {
+const swim = { mode: SWIM_MODES.TAIL_S_CURVE, swimSpeed: opts.swimSpeed ?? 5.5, swimAmp: opts.swimAmp ?? 0.12, articulated: true, meshy: true };
+const bodyU = attachSwimShader(built.material, built.lengthM, swim);
+const headU = attachSwimShader(built.headMaterial, built.lengthM, { ...swim, rigHead: true });
+const mouthU = attachSwimShader(built.mouthMaterial, built.lengthM, { ...swim, rigHead: true });
+built.attachMouthShader?.();
+built.onMeshyLoad((model) => { bodyU.uRigHinge.value.set(model.pivot.x, 0); });
+built.uniforms = bodyU;
+built.swimUniforms = [bodyU, headU, mouthU];
+return built;
+}
 const headMat = built.material.clone();
 copySharkJawVisibility(built.material, headMat);
 built.upperPivot.children[0].material = headMat;

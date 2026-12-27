@@ -7,8 +7,12 @@ if (!current) return;
 scene.remove(current.object);
 const geos = new Set();
 current.object.traverse((o) => { if (o.geometry) geos.add(o.geometry); });
-for (const g of geos) g.dispose();
-if (current.material) current.material.dispose();
+if (!current.isMeshy) for (const g of geos) g.dispose();
+if (current.isMeshy) {
+const mats = new Set();
+current.object.traverse((o) => { if (o.material) mats.add(o.material); });
+for (const m of mats) m.dispose();
+} else if (current.material) current.material.dispose();
 current = null;
 }
 return function renderPreview(target, key, dt) {

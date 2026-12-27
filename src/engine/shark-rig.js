@@ -1,5 +1,6 @@
 
 import * as THREE from '../../vendor/three/three.module.min.js';
+import { hasMeshyShark, createMeshyShark } from './shark-meshy.js';
 import { SHARK_PALETTES, createSharkMaterial, createJawVisibility } from './shark-skin.js';
 
 // Each selectable species has its own silhouette. Length is normalized to 4 m.
@@ -244,6 +245,7 @@ export function sharkEyePosition(key) {
 
 export function createArticulatedShark(speciesKey = 'white') {
   const key = SHARK_DESIGNS[speciesKey] ? speciesKey : (speciesKey === 'meg' ? 'megalodon' : 'white');
+  if (hasMeshyShark(key)) return createMeshyShark(key);
   const d = SHARK_DESIGNS[key];
   const pal = SHARK_PALETTES[key];
   const backC = new THREE.Color(pal[0]), bodyC = new THREE.Color(pal[1]);

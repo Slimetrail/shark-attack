@@ -1,3 +1,4 @@
+import { preloadMeshySharks } from './shark-meshy.js';
 import { createRenderer } from './renderer.js';
 import { createSharkPreview } from './shark-preview.js';
 import { createAssetLoader } from './assets.js';
@@ -52,7 +53,7 @@ env.setQuality(cfg);
 });
 env.setQuality(r.getTierConfig());
 async function loadAssets(onProgress) {
-const report = await assets.loadAll(onProgress);
+const [report] = await Promise.all([assets.loadAll(onProgress), preloadMeshySharks()]);
 env.initFromAssets();
 entities.initFromAssets(true);
 if (mode === 'title') {
