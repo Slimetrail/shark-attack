@@ -1,6 +1,7 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 import { SHARK_SPECIES_BY_KEY, SCALE_LADDER } from '../config/depth-config.js';
 import { createArticulatedShark, SHARK_DESIGNS } from './shark-rig.js';
+import { applySharkSkin, sharkSkinCacheKey, copySharkJawVisibility } from './shark-skin.js';
 import { createPerson, createVessel, createBuoy } from './surface-props.js';
 export const SPECIES_TO_ARCHETYPE = Object.freeze({
 white: 'shark_great_white',
@@ -208,8 +209,9 @@ uniform vec2 uRigHinge;`
 float saInstPhase = 0.0;` + INST_PHASE_GLSL + (opts.articulated ? RIG_SWIM_GLSL : SWIM_GLSL[mode]) + `
 `
 );
+applySharkSkin(material, shader);
 };
-material.customProgramCacheKey = () => `sa_swim_${mode}_${opts.instanced ? 'inst' : 'single'}_${opts.articulated ? 'rig' : 'base'}`;
+material.customProgramCacheKey = () => `sa_swim_${mode}_${opts.instanced ? 'inst' : 'single'}_${opts.articulated ? 'rig' : 'base'}` + sharkSkinCacheKey(material);
 material.userData.saSwimMode = mode;
 material.needsUpdate = true;
 return uniforms;
@@ -305,6 +307,7 @@ return { object: clone, lengthM: tpl.lengthM, uniforms, swimUniforms, material: 
 function buildArticulatedShark(key, opts = {}) {
 const built = createArticulatedShark(key);
 const headMat = built.material.clone();
+copySharkJawVisibility(built.material, headMat);
 built.upperPivot.children[0].material = headMat;
 built.lowerPivot.children[0].material = headMat;
 built.upperPivot.getObjectByName('SA_ClosedLips').material = headMat;

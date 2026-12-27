@@ -1,11 +1,11 @@
-// Shark Attack — offline service worker for the 3D build (Build 64 · Version 13, WO-SA646-SWAP-CONTROLS; base WO-SA-B64-V5-3D).
+// Shark Attack — offline service worker for the 3D build (Build 64 · Version 14, WO-SA646-SWAP-CONTROLS; base WO-SA-B64-V5-3D).
 // Network-first for HTML navigations, app.css, and src/*.js so live updates never mix stale shell/CSS with new JS;
 // cache-first for heavy immutable assets (.glb, .png, vendor/, icons/, slimesplash/) with 100% offline fallback.
-const CACHE = "shark-attack-v64-16-3d";
+const CACHE = "shark-attack-v64-17-3d";
 // Old Shark Attack caches on this origin: Build 63 "sharkattack-v*" (+ "sharkattack-vmeta") and any earlier "shark-attack-*".
 const OWN_CACHE = /^(sharkattack-|shark-attack-)/;
 
-// Every runtime file of the 3D build. Query strings (?v=64.13) are ignored on lookup, so entries carry no query.
+// Every runtime file of the 3D build. Query strings (?v=64.14) are ignored on lookup, so entries carry no query.
 const PRECACHE = [
   "./",
   "./index.html",
@@ -33,12 +33,13 @@ const PRECACHE = [
   "./src/engine/entities3d.js",
   "./src/engine/mesh-kit.js",
   "./src/engine/shark-rig.js",
+  "./src/engine/shark-skin.js",
   "./src/engine/surface-props.js",
   "./src/engine/shark-preview.js",
   "./src/game/input.js",
   "./src/game/simulation.js",
   "./src/game/modes.js",
-  "./src/game/challenges.js?v=64.13",
+  "./src/game/challenges.js?v=64.14",
   "./src/game/save.js",
   "./src/game/audio.js",
   "./src/ui/title.js",
@@ -46,6 +47,28 @@ const PRECACHE = [
   "./src/ui/hud.js",
   "./src/ui/overlays.js",
   "./assets-v2/ui/title_shark_attack_v2.webp",
+  "./assets-v2/shark-skins/white.webp",
+  "./assets-v2/shark-skins/hammer.webp",
+  "./assets-v2/shark-skins/tiger.webp",
+  "./assets-v2/shark-skins/blacktip.webp",
+  "./assets-v2/shark-skins/reef.webp",
+  "./assets-v2/shark-skins/lemon.webp",
+  "./assets-v2/shark-skins/nurse.webp",
+  "./assets-v2/shark-skins/whale.webp",
+  "./assets-v2/shark-skins/mako.webp",
+  "./assets-v2/shark-skins/blue.webp",
+  "./assets-v2/shark-skins/bull.webp",
+  "./assets-v2/shark-skins/whitetip.webp",
+  "./assets-v2/shark-skins/thresher.webp",
+  "./assets-v2/shark-skins/sixgill.webp",
+  "./assets-v2/shark-skins/goblin.webp",
+  "./assets-v2/shark-skins/megamouth.webp",
+  "./assets-v2/shark-skins/cookie.webp",
+  "./assets-v2/shark-skins/frilled.webp",
+  "./assets-v2/shark-skins/lantern.webp",
+  "./assets-v2/shark-skins/greenland.webp",
+  "./assets-v2/shark-skins/megalodon.webp",
+  "./assets-v2/shark-skins/sawshark.webp",
   "./assets-v2/ui/select/white.webp",
   "./assets-v2/ui/select/hammer.webp",
   "./assets-v2/ui/select/tiger.webp",

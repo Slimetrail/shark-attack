@@ -1,6 +1,6 @@
+
 import * as THREE from '../../vendor/three/three.module.min.js';
-import { SHARK_SPECIES_BY_KEY } from '../config/depth-config.js';
-import { MeshBuilder, vertexMaterial } from './mesh-kit.js';
+import { SHARK_PALETTES, createSharkMaterial, createJawVisibility } from './shark-skin.js';
 
 // Each selectable species has its own silhouette. Length is normalized to 4 m.
 // h/w: body height and width; hinge: back of the mouth; mouth: mouth-line height.
@@ -35,164 +35,431 @@ export const SHARK_DESIGNS = Object.freeze({
   sawshark: D({ h: 0.28, w: 0.36, hinge: 1.05, mouth: -0.08, nose: 1.55, lower: 1.50, dorsal: 0.43, dorsalX: -0.05, second: 0.35, pec: 0.85, pecW: 0.43, tail: 0.52, tailLow: 0.20, head: 'saw', pattern: 'spots', teeth: 0.08, eye: 0.09 }),
 });
 
-const EXTRA_COLORS = {
-  megalodon: { body: '#3d4650', hi: '#687583', belly: '#d9d5c8', ext: '#20262c' },
-  sawshark: { body: '#8b7355', hi: '#b49b75', belly: '#e8dfca', ext: '#4b3b2b' },
+// Species-specific sculpting: vertical and lateral head taper exponents.
+// Larger first exponent keeps the head fuller; smaller second exponent rounds the tip.
+const HEAD_SHAPES = {
+  white:     [1.45, 0.82, 1.35, 0.88],
+  hammer:    [1.50, 0.75, 1.40, 0.70],
+  tiger:     [1.65, 0.78, 1.85, 0.62],
+  blacktip:  [1.30, 0.95, 1.25, 0.98],
+  reef:      [1.45, 0.82, 1.50, 0.80],
+  lemon:     [1.75, 0.72, 1.80, 0.65],
+  nurse:     [1.80, 0.65, 2.00, 0.55],
+  whale:     [2.40, 0.48, 3.40, 0.32],
+  mako:      [1.12, 1.12, 1.10, 1.12],
+  blue:      [1.20, 1.02, 1.20, 1.00],
+  bull:      [1.90, 0.65, 2.05, 0.58],
+  whitetip:  [1.65, 0.72, 1.75, 0.66],
+  thresher:  [1.55, 0.78, 1.45, 0.82],
+  sixgill:   [1.80, 0.68, 1.85, 0.64],
+  goblin:    [1.80, 0.65, 1.65, 0.70],
+  megamouth: [2.80, 0.45, 2.80, 0.42],
+  cookie:    [1.90, 0.62, 1.80, 0.65],
+  frilled:   [1.55, 0.72, 1.70, 0.65],
+  lantern:   [1.40, 0.85, 1.45, 0.82],
+  greenland: [1.70, 0.70, 1.75, 0.68],
+  megalodon: [1.50, 0.80, 1.50, 0.80],
+  sawshark:  [1.60, 0.70, 1.80, 0.65],
 };
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, t) => a + (b - a) * t;
-const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const V = (p) => new THREE.Vector3(...p);
+
+// Monotone cubic interpolation gives a continuous, muscular longitudinal profile.
+function curve(points) {
+  const n = points.length;
+  const dx = [], dy = [], m = new Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) {
+    dx[i] = points[i + 1][0] - points[i][0];
+    dy[i] = (points[i + 1][1] - points[i][1]) / dx[i];
+  }
+  m[0] = dy[0]; m[n - 1] = dy[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    if (dy[i - 1] * dy[i] <= 0) m[i] = 0;
+    else {
+      const w1 = 2 * dx[i] + dx[i - 1], w2 = dx[i] + 2 * dx[i - 1];
+      m[i] = (w1 + w2) / (w1 / dy[i - 1] + w2 / dy[i]);
+    }
+  }
+  return (x) => {
+    if (x <= points[0][0]) return points[0][1];
+    if (x >= points[n - 1][0]) return points[n - 1][1];
+    let i = 0;
+    while (i < n - 2 && x > points[i + 1][0]) i++;
+    const t = (x - points[i][0]) / dx[i], t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * points[i][1] + (t3 - 2 * t2 + t) * dx[i] * m[i]
+      + (-2 * t3 + 3 * t2) * points[i + 1][1] + (t3 - t2) * dx[i] * m[i + 1];
+  };
+}
+
+// Indexed mesh: mask 1 = painted skin, 0 = solid detail; gloss 1 = wet eye.
+class SharkMesh {
+  constructor() { this.pos = []; this.nor = []; this.col = []; this.uv = []; this.mask = []; this.idx = []; }
+
+  surface(rows, paint, orient) {
+    const R = rows.length, C = rows[0].length;
+    const start = this.pos.length / 3;
+    const normals = new Float32Array(R * C * 3);
+    const tris = [];
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    const ab = new THREE.Vector3(), ac = new THREE.Vector3(), cr = new THREE.Vector3();
+    let score = 0;
+    for (let i = 0; i < R - 1; i++) for (let j = 0; j < C - 1; j++) {
+      const p = i * C + j, q = p + 1, r = p + C, s = r + 1;
+      for (const tri of [[p, q, r], [q, s, r]]) {
+        a.fromArray(rows[Math.floor(tri[0] / C)][tri[0] % C]);
+        b.fromArray(rows[Math.floor(tri[1] / C)][tri[1] % C]);
+        c.fromArray(rows[Math.floor(tri[2] / C)][tri[2] % C]);
+        cr.crossVectors(ab.subVectors(b, a), ac.subVectors(c, a));
+        if (cr.lengthSq() < 1e-16) continue;
+        tris.push(tri);
+        for (const k of tri) {
+          normals[k * 3] += cr.x; normals[k * 3 + 1] += cr.y; normals[k * 3 + 2] += cr.z;
+        }
+        if (orient !== 'double') {
+          const center = [(a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3];
+          const o = typeof orient === 'function' ? orient(center) : orient;
+          score += cr.x * o[0] + cr.y * o[1] + cr.z * o[2];
+        }
+      }
+    }
+    const flip = orient !== 'double' && score < 0;
+
+    // Weld normals across seams and collapsed tips without merging different UV coordinates.
+    const welded = new Map();
+    const keys = [];
+    for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) {
+      const p = rows[i][j], k = i * C + j;
+      const id = p.map((v) => Math.round(v * 100000)).join(',');
+      keys.push(id);
+      let w = welded.get(id);
+      if (!w) { w = [0, 0, 0]; welded.set(id, w); }
+      w[0] += normals[k * 3]; w[1] += normals[k * 3 + 1]; w[2] += normals[k * 3 + 2];
+    }
+    const sides = orient === 'double' ? [1, -1] : [flip ? -1 : 1];
+    for (const side of sides) {
+      const offset = this.pos.length / 3;
+      for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) {
+        const p = rows[i][j], k = i * C + j;
+        const w = welded.get(keys[k]);
+        const n = new THREE.Vector3(w[0], w[1], w[2]);
+        if (n.lengthSq() < 1e-20) n.set(1, 0, 0); else n.normalize();
+        n.multiplyScalar(side);
+        const info = paint(p[0], p[1], p[2], i / Math.max(1, R - 1), j / Math.max(1, C - 1));
+        const col = info.color || info;
+        this.pos.push(p[0], p[1], p[2]);
+        this.nor.push(n.x, n.y, n.z);
+        this.col.push(col.r, col.g, col.b);
+        this.uv.push(info.uv ? info.uv[0] : 0, info.uv ? info.uv[1] : 0);
+        this.mask.push(info.uv ? 1 : 0, info.gloss || 0, info.mouth || 0, info.seam || 0);
+      }
+      for (const t of tris) {
+        if (side < 0) this.idx.push(offset + t[0], offset + t[2], offset + t[1]);
+        else this.idx.push(offset + t[0], offset + t[1], offset + t[2]);
+      }
+    }
+    return start;
+  }
+
+  inner(rows, color) { return this.surface(rows, typeof color === 'function' ? color : solid(color), 'double'); }
+
+  ellipsoid(center, ax, ay, az, paint, seg = 12, rings = 8) {
+    const C = V(center), X = V(ax), Y = V(ay), Z = V(az);
+    const rows = [];
+    for (let i = 0; i <= rings; i++) {
+      const th = Math.PI * i / rings;
+      const row = [];
+      for (let j = 0; j <= seg; j++) {
+        const ph = 2 * Math.PI * j / seg;
+        const p = C.clone().addScaledVector(X, -Math.cos(th))
+          .addScaledVector(Y, Math.sin(th) * Math.cos(ph))
+          .addScaledVector(Z, Math.sin(th) * Math.sin(ph));
+        row.push(p.toArray());
+      }
+      rows.push(row);
+    }
+    return this.surface(rows, typeof paint === 'function' ? paint : solid(paint),
+      (p) => [p[0] - C.x, p[1] - C.y, p[2] - C.z]);
+  }
+
+  rod(a, b, r1, r2, paint, sides = 8, flatten = 1) {
+    const A = V(a), B = V(b);
+    const dir = B.clone().sub(A).normalize();
+    let ref = Math.abs(dir.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+    const U = new THREE.Vector3().crossVectors(dir, ref).normalize();
+    const W = new THREE.Vector3().crossVectors(dir, U).normalize();
+    const rows = [];
+    for (let i = 0; i <= 2; i++) {
+      const t = i / 2, row = [];
+      const c = A.clone().lerp(B, t);
+      const r = lerp(r1, r2, t);
+      for (let j = 0; j <= sides; j++) {
+        const ang = j / sides * Math.PI * 2;
+        row.push(c.clone().addScaledVector(U, Math.cos(ang) * r).addScaledVector(W, Math.sin(ang) * r * flatten).toArray());
+      }
+      rows.push(row);
+    }
+    return this.surface(rows, typeof paint === 'function' ? paint : solid(paint), (p) => {
+      const q = V(p).sub(A);
+      q.addScaledVector(dir, -q.dot(dir));
+      return q.toArray();
+    });
+  }
+
+  build(offset = null) {
+    const g = new THREE.BufferGeometry();
+    const pos = new Float32Array(this.pos);
+    if (offset) for (let i = 0; i < pos.length; i += 3) {
+      pos[i] -= offset[0]; pos[i + 1] -= offset[1]; pos[i + 2] -= offset[2];
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute('saSkin', new THREE.Float32BufferAttribute(this.mask, 4));
+    g.setIndex(this.idx);
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    return g;
+  }
+}
+
+function solid(color, gloss = 0) {
+  const c = color instanceof THREE.Color ? color : new THREE.Color(color);
+  return () => ({ color: c, gloss });
+}
+
+export function sharkGillPositions(key) {
+  const d = SHARK_DESIGNS[key];
+  const spacing = d.gills === 6 ? 0.075 : 0.095;
+  return Array.from({ length: d.gills }, (_, g) => d.hinge - 0.12 - g * spacing);
+}
+
+export function sharkEyePosition(key) {
+  const d = SHARK_DESIGNS[key];
+  return d.hinge + (d.nose - d.hinge) * (d.head === 'whale' ? 0.72 : d.head === 'goblin' ? 0.40 : 0.32);
+}
 
 export function createArticulatedShark(speciesKey = 'white') {
   const key = SHARK_DESIGNS[speciesKey] ? speciesKey : (speciesKey === 'meg' ? 'megalodon' : 'white');
   const d = SHARK_DESIGNS[key];
-  const colors = SHARK_SPECIES_BY_KEY[key]?.colors || EXTRA_COLORS[key] || EXTRA_COLORS.megalodon;
-  const bodyC = new THREE.Color(colors.body), hiC = new THREE.Color(colors.hi);
-  const bellyC = new THREE.Color(colors.belly), extC = new THREE.Color(colors.ext);
-  const black = new THREE.Color('#15191d'), white = new THREE.Color('#f4f1e5');
-  const glow = new THREE.Color('#42d9ef');
+  const pal = SHARK_PALETTES[key];
+  const backC = new THREE.Color(pal[0]), bodyC = new THREE.Color(pal[1]);
+  const bellyC = new THREE.Color(pal[2]);
   const H = d.hinge, M = d.mouth;
-  const body = new MeshBuilder(), upper = new MeshBuilder(), lower = new MeshBuilder();
+  const body = new SharkMesh(), upper = new SharkMesh(), lower = new SharkMesh();
+  const hs = HEAD_SHAPES[key];
+
+  const elongated = key === 'frilled' || key === 'cookie';
+  const heavyHead = d.head === 'whale' || d.head === 'megamouth';
+  const hingeFull = heavyHead ? 0.96 : key === 'tiger' || key === 'bull' ? 0.88 : key === 'mako' ? 0.80 : 0.83;
+  const torso = curve(elongated
+    ? [[0, 0.24], [0.15, 0.43], [0.38, 0.78], [0.62, 1], [0.82, 0.98], [1, 0.90]]
+    : [[0, 0.115], [0.12, 0.19], [0.30, 0.43], [0.49, 0.77], [0.65, 1], [0.80, 0.97], [1, hingeFull]]);
 
   function profile(x) {
-    let f;
     if (x <= H) {
-      const t = Math.max(0, Math.min(1, (x - d.tailBase) / (H - d.tailBase)));
-      if (key === 'frilled' || key === 'cookie') f = 0.28 + 0.72 * Math.sin(Math.min(1, t * 1.35) * Math.PI / 2);
-      else {
-        // Full through the shoulders, tapering to a narrow tail stalk.
-        const peak = 0.62;
-        f = t < peak ? 0.13 + 0.87 * Math.sin((t / peak) * Math.PI / 2) : 1 - 0.22 * Math.pow((t - peak) / (1 - peak), 1.5);
-        if (d.head === 'megamouth' || d.head === 'whale') f = t < peak ? 0.13 + 0.87 * Math.sin((t / peak) * Math.PI / 2) : 1 - 0.05 * (t - peak) / (1 - peak);
-      }
-      return { top: d.h * f, bot: -d.h * 0.88 * f, w: d.w * f };
+      const t = clamp((x - d.tailBase) / (H - d.tailBase));
+      const f = torso(t);
+      // Slightly arched back and a flatter, muscular underside.
+      const arch = 0.025 * Math.sin(Math.PI * t);
+      const widthF = heavyHead ? Math.pow(f, 0.88) : f;
+      return { top: d.h * f + arch * f, bot: -d.h * (key === 'nurse' || heavyHead ? 0.76 : 0.84) * f, w: d.w * widthF };
     }
     const base = profile(H);
-    const t = Math.min(1, (x - H) / (d.nose - H));
-    f = Math.pow(Math.max(0, 1 - Math.pow(t, 1.7 / Math.max(0.45, d.blunt))), 0.65 * Math.max(0.55, Math.min(1.5, d.blunt)));
-    if (d.head === 'whale' || d.head === 'megamouth') f = Math.pow(Math.max(0, 1 - Math.pow(t, 5)), 0.45);
-    if (d.head === 'hammer') f = 1 - 0.35 * t;
-    return { top: M + (base.top - M) * f, bot: M + (base.bot - M) * f, w: base.w * (d.head === 'hammer' ? 1 - 0.15 * t : f) };
+    const t = clamp((x - H) / (d.nose - H));
+    const fy = Math.pow(Math.max(0, 1 - Math.pow(t, hs[0])), hs[1]);
+    const fz = Math.pow(Math.max(0, 1 - Math.pow(t, hs[2])), hs[3]);
+    if (d.head === 'hammer') {
+      const close = Math.sqrt(Math.max(0, 1 - Math.pow(smooth(0.72, 1, t), 2)));
+      return {
+        top: M + (base.top - M) * (1 - 0.48 * smooth(0, 1, t)) * close,
+        bot: M + (base.bot - M) * (1 - 0.55 * t) * close,
+        w: base.w * (1 - 0.30 * t) * close,
+      };
+    }
+    // Flatten the upper cranial slope slightly, especially on bottom-dwelling sharks.
+    const flat = d.head === 'whale' ? 0.78 : key === 'nurse' ? 0.82 : key === 'tiger' ? 0.94 : 1;
+    const topF = t >= 1 ? 0 : Math.min(1, fy * lerp(1, flat, Math.sin(Math.PI * t * 0.5)));
+    return {
+      top: M + (base.top - M) * topF,
+      bot: M + (base.bot - M) * fy,
+      w: base.w * fz,
+    };
+  }
+
+  function normalized(x, y) {
+    const p = profile(clamp(x, d.tailBase, d.nose));
+    const mid = (p.top + p.bot) * 0.5;
+    const half = Math.max(0.018, (p.top - p.bot) * 0.5);
+    return clamp((y - mid) / half, -1, 1);
   }
 
   function skin(x, y, z) {
-    const p = profile(Math.min(x, d.nose));
-    const mid = (p.top + p.bot) * 0.5;
-    const half = Math.max(0.025, (p.top - p.bot) * 0.5);
-    const n = (y - mid) / half;
-    let line = -0.30;
-    if (d.pattern === 'jagged') line += 0.13 * Math.sin(x * 13.0) + 0.06 * Math.sin(x * 27);
-    if (d.pattern === 'highbelly') line = 0.02;
-    const c = new THREE.Color();
-    const dorsal = smooth(-0.2, 1.0, n);
-    c.copy(bodyC).lerp(hiC, 0.30 * dorsal);
-    c.lerp(bellyC, 1 - smooth(line - 0.13, line + 0.13, n));
-    if (n > -0.35) {
-      if (d.pattern === 'stripes') {
-        const s = Math.sin(x * 10.5 + Math.sin(n * 4 + x * 2) * 0.8);
-        if (s > 0.48 && x < 1.45) c.lerp(extC, 0.88 * smooth(-0.35, 0.05, n));
-      } else if (d.pattern === 'whale') {
-        const gx = (x + 3) * 5.2, gy = (n + 1) * 3.6;
-        const fx = gx - Math.floor(gx) - 0.5, fy = gy - Math.floor(gy) - 0.5;
-        if (fx * fx + fy * fy < 0.075) c.lerp(white, 0.88);
-        else if (Math.abs(fx) < 0.07 && x < 0.6) c.lerp(hiC, 0.65);
-      } else if (d.pattern === 'spots' || d.pattern === 'mottled') {
-        const v = Math.sin(x * 17.3 + Math.sin(z * 9) * 2) * Math.sin(y * 21.1 + x * 5.3 + z * 8);
-        if (v > 0.62) c.lerp(d.pattern === 'spots' ? extC : hiC, 0.65);
-      } else if (d.pattern === 'lateral') {
-        if (Math.abs(n - 0.05) < 0.09) c.lerp(hiC, 0.75);
-      } else if (d.pattern === 'scars') {
-        const s = Math.sin(x * 8 + y * 15);
-        if (s > 0.96 && x > -0.8 && x < 0.8) c.lerp(hiC, 0.85);
-      }
+    const n = normalized(x, y);
+    const c = bodyC.clone().lerp(backC, smooth(0.05, 1, n));
+    c.lerp(bellyC, 1 - smooth(pal[4] - 0.10, pal[4] + 0.10, n));
+    const u = clamp((x + 2) / 4);
+    const imageY = 0.012 + (1 - n) * 0.5 * 0.696;
+    return { color: c, uv: [lerp(0.004, 0.996, u), 1 - imageY] };
+  }
+
+  function finPaint(x, y, z, u, v, tail = false) {
+    const imageY = 0.745 + clamp(v) * 0.240;
+    const imageX = (tail ? 0.5 : 0) + 0.008 + clamp(u) * 0.484;
+    return { color: bodyC.clone().lerp(backC, 0.35), uv: [imageX, 1 - imageY] };
+  }
+
+  const ex = sharkEyePosition(key);
+  const eyeR = key === 'thresher' || key === 'lantern' || key === 'cookie' ? d.eye * 0.62
+    : key === 'goblin' || key === 'greenland' ? 0.027 : 0.039;
+  const ep = profile(ex);
+  const ey = M + (ep.top - M) * (d.head === 'whale' ? 0.40 : 0.43);
+
+  function sculpt(pt) {
+    let [x, y, z] = pt;
+    const p = profile(clamp(x, d.tailBase, d.nose));
+    const side = Math.sign(z);
+    if (d.head !== 'hammer' && Math.abs(z) > 0.001) {
+      const dx = (x - ex) / (eyeR * 1.65), dy = (y - ey) / (eyeR * 1.25);
+      const socket = Math.exp(-(dx * dx + dy * dy));
+      z -= side * eyeR * 0.24 * socket;
+      // Low brow ridge above the eye.
+      const bx = (x - ex) / (eyeR * 2.5), by = (y - ey - eyeR * 1.35) / (eyeR * 0.8);
+      z += side * eyeR * 0.12 * Math.exp(-(bx * bx + by * by));
     }
-    if (d.pattern === 'collar' && x > 0.82 && x < 1.13) c.lerp(extC, 0.92);
-    if (d.pattern === 'lantern') {
-      if (n < -0.25) c.copy(new THREE.Color('#17627e'));
-      if (Math.abs(n + 0.12) < 0.16 && Math.sin(x * 24) > 0.25) c.copy(glow);
+    if (d.head === 'whale' && x < H + 0.15) {
+      const n = normalized(x, y);
+      const fade = smooth(d.tailBase, d.tailBase + 0.35, x) * (1 - smooth(H - 0.2, H + 0.15, x));
+      const ridge = Math.exp(-Math.pow((n - 0.48) / 0.10, 2)) + 0.65 * Math.exp(-Math.pow((n - 0.05) / 0.10, 2));
+      z += side * 0.018 * ridge * fade;
     }
-    return c;
+    // Caudal keels on fast pelagic sharks.
+    if ((key === 'mako' || key === 'white' || key === 'tiger' || key === 'megalodon') && x < d.tailBase + 0.48) {
+      const n = normalized(x, y);
+      const k = (1 - smooth(d.tailBase + 0.12, d.tailBase + 0.48, x)) * Math.exp(-Math.pow(n / 0.22, 2));
+      z += side * p.w * 0.28 * k;
+    }
+    return [x, y, z];
   }
 
   // Cross-section split exactly along the mouth plane in the head.
   function ringPoint(x, a, part) {
     const p = profile(x);
     const ca = Math.cos(a), sa = Math.sin(a);
-    if (part === 'upper') return [x, M + (p.top - M) * ca, p.w * sa];
+    const boxy = d.head === 'whale' ? 0.72 : d.head === 'megamouth' ? 0.86 : key === 'nurse' ? 0.88 : 1;
+    const cy = boxy === 1 ? ca : Math.sign(ca) * Math.pow(Math.abs(ca), boxy);
+    const sz = boxy === 1 ? sa : Math.sign(sa) * Math.pow(Math.abs(sa), boxy);
+    if (part === 'upper') return [x, M + (p.top - M) * cy, p.w * sz];
     if (part === 'lower') {
-      const t = Math.max(0, Math.min(1, (x - H) / (d.lower - H)));
-      const end = d.lower >= d.nose - 0.01 ? 1 : Math.sqrt(Math.max(0, 1 - Math.pow(t, 3)));
+      const t = clamp((x - H) / (d.lower - H));
       const base = profile(H);
-      let depth = (M - base.bot) * Math.pow(Math.max(0, 1 - t * t), 0.65);
-      let width = Math.min(p.w, base.w * (d.head === 'hammer' ? 1 : end));
-      if (d.head === 'whale' || d.head === 'megamouth') {
-        depth = (M - p.bot);
+      let depth, width;
+      if (heavyHead) {
+        depth = M - p.bot;
         width = p.w;
+      } else {
+        const endPower = d.head === 'goblin' ? 2.6 : 2.0;
+        depth = (M - base.bot) * Math.pow(Math.max(0, 1 - Math.pow(t, endPower)), 0.78);
+        const close = Math.sqrt(Math.max(0, 1 - Math.pow(smooth(0.58, 1, t), 2)));
+        width = p.w * close;
+        if (d.head === 'hammer') width = p.w * close;
       }
       if (t >= 1) { depth = 0; width = 0; }
-      return [x, M - depth * ca, width * sa];
+      return [x, M - depth * cy, width * sz];
     }
     const mid = (p.top + p.bot) / 2;
-    return [x, mid + (p.top - p.bot) / 2 * ca, p.w * sa];
+    return [x, mid + (p.top - p.bot) / 2 * cy, p.w * sz];
   }
 
-  // Body: angle 0 = top, increasing toward +z.
+  const axial = (p) => {
+    const pr = profile(clamp(p[0], d.tailBase, d.nose));
+    return [0, p[1] - (pr.top + pr.bot) / 2, p[2]];
+  };
+
+  // Body: continuous cross-section from the caudal peduncle into the jaw hinge.
   {
     const rows = [];
-    const N = 24, R = 18;
+    const N = 36, R = 28;
     for (let i = 0; i <= N; i++) {
       const x = lerp(d.tailBase, H, i / N);
       const p = profile(x);
       const row = [];
       for (let j = 0; j <= R; j++) {
-        // Use the same split parameterization near the hinge and blend into an ellipse behind it.
         const u = j / R;
-        let pt;
         const blend = smooth(H - 0.65, H, x);
-        const a = u * Math.PI * 2;
-        const mid = (p.top + p.bot) / 2;
-        const ell = [x, mid + (p.top - p.bot) / 2 * Math.cos(a), p.w * Math.sin(a)];
-        if (u <= 0.5) {
-          const b = lerp(-Math.PI / 2, Math.PI / 2, u * 2);
-          pt = [x, M + (p.top - M) * Math.cos(b), p.w * Math.sin(b)];
-        } else {
+        const ea = -Math.PI / 2 + u * Math.PI * 2;
+        const ell = ringPoint(x, ea, 'body');
+        let pt;
+        if (u <= 0.5) pt = ringPoint(x, lerp(-Math.PI / 2, Math.PI / 2, u * 2), 'upper');
+        else pt = ringPoint(x, lerp(Math.PI / 2, -Math.PI / 2, (u - 0.5) * 2), 'lowerBody');
+        if (u > 0.5) {
           const b = lerp(Math.PI / 2, -Math.PI / 2, (u - 0.5) * 2);
-          pt = [x, M - (M - p.bot) * Math.cos(b), p.w * Math.sin(b)];
+          const boxy = d.head === 'whale' ? 0.72 : d.head === 'megamouth' ? 0.86 : key === 'nurse' ? 0.88 : 1;
+          const cb = Math.cos(b), sb = Math.sin(b);
+          pt = [x,
+            M - (M - p.bot) * Math.sign(cb) * Math.pow(Math.abs(cb), boxy),
+            p.w * Math.sign(sb) * Math.pow(Math.abs(sb), boxy)];
         }
-        // The split parameterization starts at the left side; align the ellipse to it.
-        const ea = -Math.PI / 2 + a;
-        ell[1] = mid + (p.top - p.bot) / 2 * Math.cos(ea);
-        ell[2] = p.w * Math.sin(ea);
-        row.push([x, lerp(ell[1], pt[1], blend), lerp(ell[2], pt[2], blend)]);
+        row.push(sculpt([x, lerp(ell[1], pt[1], blend), lerp(ell[2], pt[2], blend)]));
       }
       rows.push(row);
     }
-    body.surface(rows, skin, false);
+    body.surface(rows, skin, axial);
   }
 
   const upperRows = [], lowerRows = [];
-  const HN = 14, HR = 12;
+  const HN = 22, HR = 14;
   for (let i = 0; i <= HN; i++) {
-    const t = i / HN;
-    const xu = lerp(H, d.nose, t);
-    const xl = lerp(H, d.lower, t);
+    // Concentrate a few more rings near the snout.
+    const linear = i / HN;
+    const t = i === HN ? 1 : 1 - Math.pow(1 - linear, 1.12);
+    const xu = lerp(H, d.nose, t), xl = lerp(H, d.lower, t);
     const ur = [], lr = [];
     for (let j = 0; j <= HR; j++) {
       const a = lerp(-Math.PI / 2, Math.PI / 2, j / HR);
-      ur.push(ringPoint(xu, a, 'upper'));
+      ur.push(sculpt(ringPoint(xu, a, 'upper')));
       lr.push(ringPoint(xl, -a, 'lower'));
     }
     upperRows.push(ur);
     lowerRows.push(lr);
   }
-  upper.surface(upperRows, skin, false);
-  lower.surface(lowerRows, skin, true);
+  const headSkin = (x, y, z) => {
+    const info = skin(x, y, z);
+    info.mouth = y - M;
+    info.seam = 1 - smooth(lipBoundary - 0.035, lipBoundary + 0.015, x);
+    return info;
+  };
+  const lipBoundary = heavyHead ? d.nose + 0.02 : d.lower;
+  upper.surface(upperRows, headSkin, (p) => [0.15, p[1] - M, p[2]]);
+  lower.surface(lowerRows, headSkin, (p) => [0.05, p[1] - M, p[2]]);
+
+  // Cover the torso/head junction with a narrow overlapping skin collar.
+  {
+    const rings = [];
+    for (const [dx, scale] of [[-0.025, 1.003], [0, 1.006], [0.025, 1.003]]) {
+      const ring = [];
+      for (let j = 0; j <= 28; j++) {
+        let pt;
+        if (j <= 14) pt = ringPoint(H + dx, lerp(-Math.PI / 2, Math.PI / 2, j / 14), 'upper');
+        else pt = ringPoint(H + dx, lerp(Math.PI / 2, -Math.PI / 2, (j - 14) / 14), 'lower');
+        const pr = profile(H + dx), mid = (pr.top + pr.bot) / 2;
+        ring.push([pt[0], mid + (pt[1] - mid) * scale, pt[2] * scale]);
+      }
+      rings.push(ring);
+    }
+    body.surface(rings, skin, axial);
+  }
 
   const dark = new THREE.Color('#250609'), red = new THREE.Color('#8e2428');
-  const gum = new THREE.Color('#b44743');
-  function mouthColor(x, y, z) {
+  const gum = new THREE.Color('#8d3d39');
+  function mouthColor(x) {
     const t = smooth(H, d.nose, x);
-    return dark.clone().lerp(red, 0.25 + 0.65 * t);
+    return solid(dark.clone().lerp(red, 0.25 + 0.65 * t))();
   }
+
   // Palate and floor close the inside of each rigid jaw.
   for (const [builder, rows, sign] of [[upper, upperRows, 1], [lower, lowerRows, -1]]) {
     const cap = [];
@@ -203,14 +470,24 @@ export function createArticulatedShark(speciesKey = 'white') {
         const u = j / 8;
         const x = lerp(a[0], b[0], u);
         const z = lerp(a[2], b[2], u);
-        const recess = sign * 0.035 * Math.sin(Math.PI * u);
+        const recess = sign * 0.035 * Math.sin(Math.PI * u) * Math.sin(Math.PI * clamp((x - H) / (d.nose - H)));
         line.push([x, M + recess, z]);
       }
       cap.push(line);
     }
-    builder.inner(cap, mouthColor);
+    builder.inner(cap, (x, y, z, u, v) => {
+      // The underside of an overhanging snout is natural skin, not exposed mouth.
+      if (sign > 0 && !heavyHead && x > d.lower - 0.015) {
+        const s = skin(x, y, z);
+        s.color = bellyC.clone();
+        s.uv = [s.uv[0], 1 - (0.012 + 0.94 * 0.696)];
+        return s;
+      }
+      return mouthColor(x);
+    });
   }
-  // Dark throat at the hinge, attached to the upper cranium.
+
+  // Dark throat at the hinge.
   {
     const p = profile(H);
     const rows = [];
@@ -225,211 +502,318 @@ export function createArticulatedShark(speciesKey = 'white') {
     body.inner(rows, '#2b080b');
   }
 
-  // Two distinct rows of teeth on each jaw.
+  // Preserve the two distinct rows of teeth on each rigid jaw.
   for (const [builder, sign, endX] of [[upper, 1, d.nose], [lower, -1, d.lower]]) {
+    const toothEnd = sign > 0 && !heavyHead ? Math.min(endX, d.lower + 0.06) : endX;
     for (let row = 0; row < 2; row++) {
       const count = d.head === 'whale' ? 11 : 9;
       for (const side of [-1, 1]) {
         for (let k = 0; k < count; k++) {
           const t = 0.10 + (k + (row ? 0.45 : 0)) / count * 0.84;
           if (t > 0.97) continue;
-          const x = lerp(H, endX, t);
+          const x = lerp(H, toothEnd, t);
           const edge = ringPoint(x, Math.PI / 2, sign > 0 ? 'upper' : 'lower');
           const z = side * Math.max(0.015, Math.abs(edge[2]) * (row ? 0.60 : 0.76) - 0.012);
           const size = d.teeth * (row ? 0.62 : 1) * (0.72 + 0.28 * Math.sin(Math.PI * t));
-          const r = Math.max(0.018, size * 0.36);
-          builder.rod([x, M + sign * 0.012, z], [x - size * 0.16, M - sign * size, z * 0.97], r, 0.002, row ? '#e9dcc0' : '#fffdf0', 5);
+          const r = Math.max(0.016, size * 0.34);
+          builder.rod([x, M + sign * 0.012, z], [x - size * 0.16, M - sign * size, z * 0.97],
+            r, 0.002, solid(row ? '#e9dcc0' : '#fffdf0', -1), 5, 0.65);
         }
       }
     }
-    // Gum line following the lips.
     for (const side of [-1, 1]) {
       for (let k = 0; k < 12; k++) {
         const t0 = 0.04 + k / 12 * 0.92, t1 = 0.04 + (k + 1) / 12 * 0.92;
-        const x0 = lerp(H, endX, t0), x1 = lerp(H, endX, t1);
+        const x0 = lerp(H, toothEnd, t0), x1 = lerp(H, toothEnd, t1);
         const p0 = ringPoint(x0, Math.PI / 2, sign > 0 ? 'upper' : 'lower');
         const p1 = ringPoint(x1, Math.PI / 2, sign > 0 ? 'upper' : 'lower');
-        builder.rod([x0, M + sign * 0.008, side * p0[2] * 0.78], [x1, M + sign * 0.008, side * p1[2] * 0.78], 0.018, 0.018, d.head === 'megamouth' ? '#f1e8dc' : gum, 5);
+        builder.rod([x0, M + sign * 0.008, side * p0[2] * 0.78],
+          [x1, M + sign * 0.008, side * p1[2] * 0.78], 0.014, 0.014,
+          solid(d.head === 'megamouth' ? '#e5ddcf' : gum, -1), 5);
       }
     }
   }
 
-  // Thick, curved fins. Points are a base-front, tip and base-back in model space.
-  function fin(builder, front, tip, back, normal, thickness = 0.055, tailFin = false) {
-    const F = new THREE.Vector3(...front), T = new THREE.Vector3(...tip), B = new THREE.Vector3(...back);
-    const N = new THREE.Vector3(...normal).normalize();
-    const rows = [];
-    const U = 10, V = 8;
-    for (let side = 0; side < 2; side++) {
-      const s = side === 0 ? 1 : -1;
-      const rr = [];
+  // Curved, tapered fins with an airfoil cross-section and a concave trailing edge.
+  function fin(builder, front, tip, back, normal, thickness = 0.05, kind = 'dorsal') {
+    const F = V(front), T = V(tip), B = V(back);
+    const N = V(normal).normalize();
+    const chord = F.clone().sub(B);
+    const rounded = (key === 'whitetip' || key === 'nurse' || key === 'greenland') && kind !== 'tail';
+    const U = 12, W = 6;
+
+    const bez = (a, b, c, t) => a.clone().multiplyScalar((1 - t) * (1 - t))
+      .addScaledVector(b, 2 * (1 - t) * t).addScaledVector(c, t * t);
+
+    let lead, trail;
+    if (kind === 'whip') {
+      lead = (u) => bez(F, new THREE.Vector3(-1.05, 0.64, 0), T, u);
+      trail = (u) => {
+        const l = lead(u);
+        const width = (0.25 * Math.pow(1 - u, 1.15));
+        return l.add(new THREE.Vector3(width * 0.40, -width, 0));
+      };
+    } else {
+      const lc = F.clone().lerp(T, 0.52).addScaledVector(chord, kind === 'tail' ? 0.02 : 0.10);
+      // Trailing edge sweeps inward, leaving a sharp, swept tip.
+      const tc = B.clone().lerp(T, 0.43).addScaledVector(chord, kind === 'tail' ? 0.48 : 0.43);
+      lead = (u) => bez(F, lc, T, u);
+      trail = (u) => bez(B, tc, T, u);
+      if (rounded) {
+        lead = (u) => {
+          const c = F.clone().lerp(T, u);
+          return c.addScaledVector(chord, 0.16 * Math.sin(Math.PI * u));
+        };
+        trail = (u) => {
+          const c = B.clone().lerp(T, u);
+          return c.addScaledVector(chord, -0.30 * Math.sin(Math.PI * u) * (1 - 0.25 * u));
+        };
+      }
+    }
+
+    for (const s of [1, -1]) {
+      const rows = [];
       for (let i = 0; i <= U; i++) {
         const u = i / U;
+        const L = lead(u), R = trail(u);
         const row = [];
-        // Sweep the leading edge backward and curve the trailing edge inward.
-        const lead = F.clone().lerp(T, u);
-        const trail = B.clone().lerp(T, u);
-        const bend = Math.sin(Math.PI * u);
-        if (d.rounded) {
-          lead.lerp(trail, -0.10 * bend);
-          trail.lerp(lead, -0.18 * bend);
-        } else {
-          trail.add(F.clone().sub(B).multiplyScalar(0.24 * bend));
+        for (let j = 0; j <= W; j++) {
+          const v = j / W;
+          const p = L.clone().lerp(R, v);
+          const foil = Math.sin(Math.PI * Math.pow(v, 0.78));
+          const thick = thickness * foil * Math.pow(1 - u, 0.85);
+          p.addScaledVector(N, s * thick);
+          row.push(p.toArray());
         }
-        for (let j = 0; j <= V; j++) {
-          const v = j / V;
-          const p = lead.clone().lerp(trail, v);
-          p.addScaledVector(N, s * thickness * Math.sin(Math.PI * v) * (1 - u * 0.92));
-          row.push([p.x, p.y, p.z]);
-        }
-        rr.push(row);
+        rows.push(row);
       }
-      rows.push(rr);
+      builder.surface(rows, (x, y, z, u, v) => finPaint(x, y, z, u, v, kind === 'tail' || kind === 'whip'),
+        N.clone().multiplyScalar(s).toArray());
     }
-    const finColor = (x, y, z) => {
-      const p = new THREE.Vector3(x, y, z);
-      const base = F.clone().add(B).multiplyScalar(0.5);
-      const axis = T.clone().sub(base);
-      const u = p.sub(base).dot(axis) / Math.max(0.0001, axis.lengthSq());
-      const c = bodyC.clone().lerp(extC, 0.18 + 0.25 * Math.max(0, u));
-      if (d.pattern === 'blacktips' && u > 0.70) return black;
-      if (d.pattern === 'whitetips' && u > 0.72) return white;
-      if (d.pattern === 'darkedge' && tailFin && u > 0.62) return black;
-      if (d.pattern === 'whale' && u < 0.75 && Math.sin(x * 24) * Math.sin(y * 25 + z * 20) > 0.55) return white;
-      if (d.pattern === 'stripes' && Math.sin(x * 12 + y * 5) > 0.65 && u < 0.7) return extC;
-      return c;
-    };
-    // Determine orientation from the first nondegenerate area.
-    const e1 = new THREE.Vector3(...rows[0][1][0]).sub(new THREE.Vector3(...rows[0][0][0]));
-    const e2 = new THREE.Vector3(...rows[0][0][1]).sub(new THREE.Vector3(...rows[0][0][0]));
-    // surface(rows): a->b is across columns, a->c is across rows.
-    const cross = e2.cross(e1);
-    const outward = cross.dot(N) >= 0;
-    builder.surface(rows[0], finColor, !outward);
-    builder.surface(rows[1], finColor, outward);
   }
+
+  // Keep rear fins on the torso of the short-bodied thresher.
+  const rear = (x) => d.head === 'thresher'
+    ? lerp(d.tailBase + 0.12, H, (x + 1.28) / (H + 1.28))
+    : x;
 
   function dorsal(x, height, width, second = false) {
     if (height <= 0) return;
     const p = profile(x);
-    const y = p.top - 0.035;
-    fin(body, [x + width * 0.55, profile(x + width * 0.4).top - 0.04, 0],
-      [x - width * 0.38, y + height, 0],
-      [x - width * 0.55, profile(x - width * 0.5).top - 0.04, 0],
-      [0, 0, 1], second ? 0.045 : 0.075);
+    const y = p.top - 0.025;
+    fin(body,
+      [x + width * 0.55, profile(x + width * 0.55).top - 0.035, 0],
+      [x - width * (key === 'hammer' ? 0.52 : 0.43), y + height, 0],
+      [x - width * 0.60, profile(x - width * 0.60).top - 0.035, 0],
+      [0, 0, 1], second ? 0.030 : 0.052, 'dorsal');
   }
-  dorsal(d.dorsalX, d.dorsal, key === 'frilled' ? 0.40 : 0.72);
-  dorsal(-0.88, d.second, 0.40, true);
+  const dorsalWidth = key === 'frilled' ? 0.40 : key === 'whale' ? 0.62 : 0.72;
+  dorsal(d.dorsalX, d.dorsal, dorsalWidth);
+  dorsal(rear(-0.88), d.second, key === 'lemon' ? 0.60 : 0.38, true);
 
   for (const side of [-1, 1]) {
     const x = H - 0.48;
     const p = profile(x);
-    const y = -d.h * 0.38;
+    const y = -d.h * 0.40;
+    const baseZ = p.w * 0.72;
     fin(body,
-      [x + d.pecW * 0.55, y, side * p.w * 0.78],
-      [x - d.pec * 0.48, y - d.pec * 0.43, side * (p.w + d.pec * 0.78)],
-      [x - d.pecW * 0.55, y - 0.02, side * p.w * 0.76],
-      [0, side, 0], 0.055);
-    const px = -0.65, pp = profile(px);
-    fin(body, [px + 0.17, -pp.top * 0.55, side * pp.w * 0.65],
-      [px - 0.30, -pp.top * 0.85 - 0.16, side * (pp.w + 0.25)],
-      [px - 0.20, -pp.top * 0.55, side * pp.w * 0.60], [0, side, 0], 0.035);
+      [x + d.pecW * 0.58, y + 0.015, side * baseZ],
+      [x - d.pec * 0.62, y - d.pec * 0.52, side * (p.w + d.pec * 0.64)],
+      [x - d.pecW * 0.52, y - 0.025, side * baseZ * 0.98],
+      [0, side, 0], 0.038, 'pectoral');
+
+    const px = rear(-0.65), pp = profile(px);
+    fin(body,
+      [px + 0.16, -pp.top * 0.57, side * pp.w * 0.60],
+      [px - 0.30, -pp.top * 0.85 - 0.15, side * (pp.w + 0.22)],
+      [px - 0.17, -pp.top * 0.57, side * pp.w * 0.55],
+      [0, side, 0], 0.025, 'pelvic');
   }
-  {
-    const x = -0.91, p = profile(x);
-    fin(body, [x + 0.18, p.bot + 0.03, 0], [x - 0.22, p.bot - 0.20, 0], [x - 0.18, p.bot + 0.03, 0], [0, 0, 1], 0.035);
+  if (key !== 'lantern') {
+    const x = rear(-0.91), p = profile(x);
+    fin(body, [x + 0.17, p.bot + 0.025, 0], [x - 0.27, p.bot - 0.18, 0],
+      [x - 0.18, p.bot + 0.025, 0], [0, 0, 1], 0.024, 'anal');
   }
 
-  // Caudal fin.
+  // Heterocercal caudal fin; the mako retains its nearly symmetrical crescent.
   {
     const x = d.tailBase + 0.08;
+    const p = profile(x);
     if (d.head === 'thresher') {
-      fin(body, [x + 0.18, 0.08, 0], [-2.0, 0.78, 0], [x - 0.12, -0.04, 0], [0, 0, 1], 0.065, true);
-      // Broaden the thresher's whip by adding a second overlapping blade.
-      fin(body, [x + 0.05, 0.16, 0], [-2.0, 0.78, 0], [-1.25, 0.25, 0], [0, 0, 1], 0.06, true);
+      fin(body, [x + 0.20, p.top * 0.85, 0], [-2.0, 0.80, 0], [x - 0.08, -0.04, 0],
+        [0, 0, 1], 0.045, 'whip');
     } else {
-      fin(body, [x + 0.16, 0.07, 0], [-1.94, d.tail, 0], [x - 0.22, 0.0, 0], [0, 0, 1], 0.065, true);
+      fin(body, [x + 0.20, Math.max(0.055, p.top * 0.85), 0], [-1.98, d.tail, 0],
+        [x - 0.23, 0.0, 0], [0, 0, 1], 0.045, 'tail');
     }
-    fin(body, [x - 0.20, 0.01, 0], [-1.83, -d.tailLow, 0], [x + 0.16, -0.08, 0], [0, 0, 1], 0.055, true);
-    body.shape('sphere', colors.body, [x - 0.02, 0, 0], [0.25, Math.max(0.07, d.h * 0.17), Math.max(0.05, d.w * 0.16)]);
+    fin(body, [x + 0.16, -Math.max(0.05, -p.bot * 0.85), 0],
+      [key === 'mako' ? -1.91 : -1.84, -d.tailLow, 0],
+      [x - 0.23, 0.015, 0], [0, 0, 1], 0.038, 'tail');
+    body.ellipsoid([x - 0.04, 0, 0], [0.27, 0, 0], [0, Math.max(0.055, p.top * 0.92), 0],
+      [0, 0, Math.max(0.035, p.w * 0.95)], skin, 12, 8);
   }
 
-  // Eyes and gills.
+  // Natural dark eyes set into shallow sockets.
   for (const side of [-1, 1]) {
     if (d.head !== 'hammer') {
-      const ex = H + (d.nose - H) * (d.head === 'whale' ? 0.68 : 0.30);
-      const p = profile(ex);
-      const ey = M + (p.top - M) * 0.48;
-      const q = (ey - M) / Math.max(0.001, p.top - M);
-      const ez = side * p.w * Math.sqrt(Math.max(0.05, 1 - q * q));
-      const iris = key === 'cookie' || key === 'lantern' || key === 'sixgill' ? '#8ed6a0' : '#b9c6bd';
-      upper.shape('sphere', iris, [ex, ey, ez], [d.eye * 1.18, d.eye * 1.18, d.eye * 0.55]);
-      upper.shape('sphere', '#080c10', [ex + d.eye * 0.12, ey, ez + side * d.eye * 0.30], [d.eye * 0.82, d.eye * 0.88, d.eye * 0.43]);
-      upper.shape('small', '#ffffff', [ex + d.eye * 0.35, ey + d.eye * 0.35, ez + side * d.eye * 0.70], [d.eye * 0.22, d.eye * 0.22, d.eye * 0.12]);
-    }
-    for (let g = 0; g < d.gills; g++) {
-      const gx = H - 0.13 - g * (d.gills === 6 ? 0.085 : 0.105);
-      const p = profile(gx);
-      const pts = [];
-      for (let j = 0; j <= 4; j++) {
-        const yy = lerp(-0.40, 0.43, j / 4) * d.h;
-        const mid = (p.top + p.bot) / 2;
-        const n = (yy - mid) / ((p.top - p.bot) / 2);
-        const zz = side * (p.w * Math.sqrt(Math.max(0.05, 1 - n * n)) + 0.008);
-        pts.push([gx + Math.sin(j / 4 * Math.PI) * 0.035, yy, zz]);
+      const q = (ey - M) / Math.max(0.001, ep.top - M);
+      const ez = side * ep.w * Math.sqrt(Math.max(0.05, 1 - q * q));
+      // Align the eye with the local head surface.
+      const before = profile(ex - 0.025), after = profile(ex + 0.025);
+      const slope = (after.w - before.w) / 0.05;
+      const normal = new THREE.Vector3(-slope * Math.sqrt(Math.max(0.05, 1 - q * q)), q * 0.65, side).normalize();
+      const tangent = new THREE.Vector3(1, 0, side * slope).normalize();
+      const vertical = new THREE.Vector3().crossVectors(normal, tangent).normalize();
+      if (vertical.y < 0) vertical.negate();
+
+      const center = new THREE.Vector3(ex, ey, ez).addScaledVector(normal, -eyeR * 0.20);
+      const arr = (v, s) => v.clone().multiplyScalar(s).toArray();
+      upper.ellipsoid(center.toArray(), arr(tangent, eyeR * 1.32), arr(vertical, eyeR * 1.08),
+        arr(normal, eyeR * 0.38), solid(backC.clone().multiplyScalar(0.48)), 14, 8);
+      const iris = key === 'cookie' || key === 'lantern' ? '#596b50'
+        : key === 'greenland' ? '#46504c' : '#171b19';
+      const c2 = center.clone().addScaledVector(normal, eyeR * 0.16);
+      upper.ellipsoid(c2.toArray(), arr(tangent, eyeR), arr(vertical, eyeR * 0.82),
+        arr(normal, eyeR * 0.43), solid(iris, 1), 14, 8);
+      const c3 = center.clone().addScaledVector(normal, eyeR * 0.30);
+      upper.ellipsoid(c3.toArray(), arr(tangent, eyeR * 0.72), arr(vertical, eyeR * 0.68),
+        arr(normal, eyeR * 0.32), solid('#050809', 1), 12, 8);
+
+      // Small nostril slits near the front underside of the snout.
+      if (d.head !== 'goblin' && d.head !== 'whale') {
+        const nx = lerp(H, d.nose, 0.76), np = profile(nx);
+        const ny = M + (np.top - M) * 0.20;
+        const nz = side * np.w * Math.sqrt(1 - 0.20 * 0.20);
+        upper.ellipsoid([nx, ny, nz], [0.025, 0.006, 0], [0, 0.007, 0], [0, 0, side * 0.006],
+          solid(backC.clone().multiplyScalar(0.35)), 8, 4);
       }
-      for (let j = 0; j < 4; j++) body.rod(pts[j], pts[j + 1], d.head === 'frilled' ? 0.025 : 0.014, d.head === 'frilled' ? 0.025 : 0.014, d.head === 'frilled' ? colors.hi : colors.ext, 5);
+    }
+  }
+
+  // Gill slits are painted into the skin texture; frilled sharks also have layered gill folds.
+  if (d.head === 'frilled') {
+    for (const side of [-1, 1]) for (const gx of sharkGillPositions(key)) {
+      const rows = [];
+      for (let j = 0; j <= 8; j++) {
+        const t = j / 8;
+        const n = lerp(-0.65, 0.62, t);
+        const p = profile(gx);
+        const y = (p.top + p.bot) / 2 + n * (p.top - p.bot) / 2;
+        const z = side * p.w * Math.sqrt(Math.max(0, 1 - n * n));
+        const lift = Math.sin(Math.PI * t) * 0.018;
+        rows.push([[gx + 0.018, y, z], [gx - 0.018, y, z + side * lift], [gx - 0.035, y, z]]);
+      }
+      body.surface(rows, skin, [0, 0, side]);
     }
   }
 
   if (d.head === 'hammer') {
-    const p = profile(1.65);
-    const hx = 1.72, hy = M + 0.13;
-    upper.shape('sphere', colors.body, [hx, hy, 0], [0.28, 0.13, 0.98]);
-    upper.shape('sphere', colors.belly, [hx + 0.01, hy - 0.055, 0], [0.26, 0.065, 0.94]);
+    // Swept, flattened cephalofoil with a shallow central notch and eyes at both ends.
+    const rows = [];
+    const S = 32, R = 16;
+    const span = 0.91;
+    for (let i = 0; i <= S; i++) {
+      const s = lerp(-1, 1, i / S);
+      const a = Math.abs(s);
+      const end = Math.sqrt(Math.max(0, 1 - Math.pow(smooth(0.82, 1, a), 2)));
+      const centerX = 1.80 - 0.13 * a * a - 0.035 * a;
+      const halfX = (0.205 - 0.055 * a + 0.025 * Math.sin(Math.PI * a)) * end;
+      const halfY = (0.125 - 0.050 * a) * Math.sqrt(end);
+      const cy = M + 0.125 - 0.025 * a;
+      const row = [];
+      for (let j = 0; j <= R; j++) {
+        const ang = j / R * Math.PI * 2;
+        row.push([centerX + halfX * Math.cos(ang), cy + halfY * Math.sin(ang), s * span]);
+      }
+      rows.push(row);
+    }
+    upper.surface(rows, (x, y, z) => {
+      const cy = M + 0.125;
+      const n = clamp((y - cy) / 0.10, -1, 1);
+      const s = skin(x, y, z);
+      s.color = n > -0.25 ? bodyC.clone().lerp(backC, smooth(0, 1, n)) : bellyC.clone();
+      s.uv = [s.uv[0], 1 - (0.012 + (1 - n) * 0.5 * 0.696)];
+      return s;
+    }, (p) => {
+      const a = Math.abs(p[2]) / span;
+      return [p[0] - (1.80 - 0.13 * a * a - 0.035 * a), p[1] - (M + 0.125 - 0.025 * a), 0];
+    });
     for (const side of [-1, 1]) {
-      upper.shape('sphere', '#101418', [hx + 0.06, hy + 0.015, side * 0.94], [0.085, 0.085, 0.075]);
-      upper.shape('small', '#ffffff', [hx + 0.10, hy + 0.045, side * 0.995], [0.022, 0.022, 0.015]);
+      upper.ellipsoid([1.635, M + 0.103, side * 0.875], [0.052, 0, 0], [0, 0.043, 0],
+        [0, 0, side * 0.039], solid('#080b0c', 1), 12, 8);
     }
   } else if (d.head === 'goblin') {
-    upper.shape('sphere', colors.hi, [1.65, M + 0.16, 0], [0.43, 0.075, 0.15]);
-    upper.rod([1.40, M + 0.17, 0], [2.0, M + 0.20, 0], 0.13, 0.008, colors.hi, 10);
+    // Long, flattened blade-like rostrum.
+    const rows = [];
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16, row = [];
+      const x = lerp(1.30, 2.02, t);
+      const f = Math.pow(1 - t, 0.85);
+      for (let j = 0; j <= 12; j++) {
+        const a = j / 12 * Math.PI * 2;
+        row.push([x, M + 0.16 + 0.035 * t + 0.065 * f * Math.cos(a), 0.145 * f * Math.sin(a)]);
+      }
+      rows.push(row);
+    }
+    upper.surface(rows, skin, (p) => [0, p[1] - (M + 0.16), p[2]]);
   } else if (d.head === 'saw') {
-    upper.rod([1.35, M + 0.12, 0], [2.0, M + 0.13, 0], 0.12, 0.025, colors.hi, 8);
+    const rows = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = i / 12, row = [];
+      for (let j = 0; j <= 10; j++) {
+        const a = j / 10 * Math.PI * 2;
+        row.push([lerp(1.35, 2.0, t), M + 0.12 + 0.045 * (1 - t * 0.85) * Math.cos(a),
+          0.12 * (1 - t * 0.85) * Math.sin(a)]);
+      }
+      rows.push(row);
+    }
+    upper.surface(rows, skin, (p) => [0, p[1] - M - 0.12, p[2]]);
     for (let k = 0; k < 6; k++) for (const side of [-1, 1]) {
       const x = 1.43 + k * 0.10;
-      upper.rod([x, M + 0.12, side * 0.04], [x - 0.025, M + 0.12, side * 0.19], 0.025, 0.002, '#fff8e6', 5);
+      upper.rod([x, M + 0.12, side * 0.04], [x - 0.025, M + 0.12, side * 0.19], 0.025, 0.002, '#e8dfc9', 5);
     }
   } else if (d.head === 'nurse') {
-    for (const side of [-1, 1]) upper.rod([1.76, M + 0.02, side * 0.16], [1.91, M - 0.17, side * 0.22], 0.025, 0.008, colors.hi, 6);
-  } else if (d.head === 'whale') {
     for (const side of [-1, 1]) {
-      for (let k = 0; k < 2; k++) {
-        for (let j = 0; j < 12; j++) {
-          const x0 = lerp(-1.15, 0.9, j / 12), x1 = lerp(-1.15, 0.9, (j + 1) / 12);
-          const pt = (x) => { const p = profile(x); const a = side * (0.65 + k * 0.45); return [x, (p.top + p.bot) / 2 + (p.top - p.bot) / 2 * Math.cos(a), p.w * Math.sin(a)]; };
-          body.rod(pt(x0), pt(x1), 0.025, 0.025, colors.hi, 5);
-        }
-      }
+      const p = profile(1.84);
+      upper.rod([1.84, M + 0.005, side * p.w * 0.65], [1.94, M - 0.16, side * 0.15],
+        0.018, 0.005, solid('#a18465'), 7);
     }
   } else if (d.head === 'lantern') {
     for (const x of [d.dorsalX + 0.20, -0.73]) {
       const p = profile(x);
-      body.rod([x, p.top - 0.02, 0], [x - 0.08, p.top + 0.30, 0], 0.035, 0.003, '#d5e5df', 6);
+      body.rod([x, p.top - 0.02, 0], [x - 0.08, p.top + 0.22, 0], 0.022, 0.003, '#a9b5ad', 6);
     }
-    for (const side of [-1, 1]) for (let k = 0; k < 14; k++) {
-      const x = -1.15 + k * 0.15, p = profile(x);
-      body.shape('small', '#55e6ff', [x, -p.top * 0.30, side * p.w * 0.96], [0.035, 0.035, 0.018]);
+  }
+
+  // Match shading normals across the joint between torso and cranium.
+  {
+    const id = (arr, i) => [arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]]
+      .map((v) => Math.round(v * 10000)).join(',');
+    const sums = new Map();
+    const meshes = [body, upper, lower];
+    for (const mesh of meshes) {
+      for (let i = 0; i < mesh.pos.length / 3; i++) {
+        if (Math.abs(mesh.pos[i * 3] - H) > 0.0001 || mesh.mask[i * 4] < 0.5) continue;
+        const k = id(mesh.pos, i);
+        const sum = sums.get(k) || [0, 0, 0];
+        for (let j = 0; j < 3; j++) sum[j] += mesh.nor[i * 3 + j];
+        sums.set(k, sum);
+      }
+    }
+    for (const mesh of meshes) {
+      for (let i = 0; i < mesh.pos.length / 3; i++) {
+        if (Math.abs(mesh.pos[i * 3] - H) > 0.0001 || mesh.mask[i * 4] < 0.5) continue;
+        const sum = sums.get(id(mesh.pos, i));
+        const n = new THREE.Vector3(...sum).normalize();
+        mesh.nor[i * 3] = n.x; mesh.nor[i * 3 + 1] = n.y; mesh.nor[i * 3 + 2] = n.z;
+      }
     }
   }
 
   const root = new THREE.Group();
   root.name = 'SA_ArticulatedShark_' + key;
-  const material = vertexMaterial({ roughness: 0.48 });
-  if (key === 'lantern' || key === 'cookie') {
-    material.emissive.set('#123f55');
-    material.emissiveIntensity = 0.35;
-  }
+  const material = createSharkMaterial(key);
+  const jawVisibility = createJawVisibility(material);
   const pivot = [H, M, 0];
   const bodyMesh = new THREE.Mesh(body.build(), material);
   bodyMesh.name = 'SA_SharkBody';
@@ -447,27 +831,11 @@ export function createArticulatedShark(speciesKey = 'white') {
   lowerPivot.add(lowerMesh);
   root.add(bodyMesh, upperPivot, lowerPivot);
 
-  // Outer lips cover the seam and teeth only while the jaws are shut.
-  const lips = new MeshBuilder();
-  for (const side of [-1, 1]) {
-    const rows = [];
-    for (let i = 0; i <= 18; i++) {
-      const t = i / 18;
-      const x = lerp(H, d.nose, t);
-      const up = ringPoint(x, Math.PI / 2, 'upper');
-      const lo = x < d.lower ? ringPoint(x, Math.PI / 2, 'lower') : [x, M, 0];
-      const z = side * (Math.max(Math.abs(up[2]), Math.abs(lo[2])) + 0.012 * (1 - t));
-      const taper = Math.min(1, (1 - t) * 12, 0.25 + t * 12);
-      rows.push([
-        [x, M + 0.035 * taper, z],
-        [x, M, z],
-        [x, M - 0.12 * taper, z],
-      ]);
-    }
-    lips.inner(rows, (x, y, z) => Math.abs(y - M) < 0.006 ? bodyC.clone().lerp(bellyC, 0.5).lerp(black, 0.35) : skin(x, y, z));
-  }
-  const lipMesh = new THREE.Mesh(lips.build(pivot), material);
+  // Retain the named lip object for compatibility with the existing rig interface.
+  // The closed seam is now rendered directly on the upper and lower jaw surfaces.
+  const lipMesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
   lipMesh.name = 'SA_ClosedLips';
+  lipMesh.visible = false;
   upperPivot.add(lipMesh);
 
   // Keep unusually wide or long designs within a consistent overall length.
@@ -480,7 +848,9 @@ export function createArticulatedShark(speciesKey = 'white') {
     const o = Math.max(0, Math.min(1, Number(open) || 0));
     lowerPivot.rotation.set(0, 0, -gape * o);
     upperPivot.rotation.set(0, 0, 0.13 * o);
-    lipMesh.visible = o < 0.08;
+    // The jaws now meet directly; the shader draws their natural closed seam.
+    lipMesh.visible = false;
+    jawVisibility.value = o < 0.08 ? 0 : 1;
     root.userData.jawOpen = o;
   }
   setJaw(0);
