@@ -3,7 +3,7 @@ import { InputManager } from "./game/input.js";
 import { GameSimulation } from "./game/simulation.js";
 import { SaveManager } from "./game/save.js";
 import { AudioSynth } from "./game/audio.js";
-import { getLevelUnlocks, getHuntStage } from "./game/modes.js";
+import { getLevelUnlocks, getHuntStage, MODE_LIST, DIFFICULTIES, getMode, getDifficulty } from "./game/modes.js";
 import { TitleView } from "./ui/title.js";
 import { PickView } from "./ui/pick.js";
 import { HudView } from "./ui/hud.js";
@@ -21,6 +21,8 @@ let deferredInstallPrompt = null;
 let swRegistration = null;
 let swWaiting = null;
 let resizeRaf = 0;
+let runInitialBest = 0;
+let endlessSaveClock = 0;
 const input = new InputManager({
 canvas,
 boostEl,
@@ -132,6 +134,10 @@ onSelectMode: (modeId) => {
 audio.uiClick();
 save.setSelectedMode(modeId);
 },
+onSelectDifficulty: (id) => {
+audio.uiClick();
+save.setDifficulty(id);
+},
 onStart: (speciesKey, modeId) => {
 audio.unlock();
 audio.uiClick();
@@ -186,6 +192,7 @@ overlaysView.hideCredits();
 },
 });
 titleView.setSoundEnabled(save.data.settings.sound);
+renderTitleOptions();
 function toggleSound() {
 audio.unlock();
 const next = !save.data.settings.sound;
@@ -195,7 +202,57 @@ titleView.setSoundEnabled(next);
 if (paused) overlaysView.showPause(next);
 if (next) audio.uiClick();
 }
+function renderTitleOptions() {
+const mode = getMode(save.data.selectedMode);
+const diff = getDifficulty(save.data.difficulty);
+const modes = document.getElementById("titleModeTabs");
+const diffs = document.getElementById("titleDifficulty");
+const info = document.getElementById("titleModeInfo");
+function button(label, active, attr, value, action) {
+const b = document.createElement("button");
+b.type = "button";
+b.className = "mode-tab" + (active ? " active" : "");
+b.textContent = label;
+b.setAttribute(attr, value);
+b.setAttribute("aria-pressed", String(active));
+b.addEventListener("click", () => {
+audio.unlock();
+audio.uiClick();
+action();
+renderTitleOptions();
+});
+return b;
+}
+if (modes) {
+modes.textContent = "";
+for (const m of MODE_LIST) modes.appendChild(button(m.label, m.id === mode.id, "data-mode", m.id, () => save.setSelectedMode(m.id)));
+}
+if (diffs) {
+diffs.innerHTML = '<span class="option-label">Difficulty</span>';
+for (const d of Object.values(DIFFICULTIES)) diffs.appendChild(button(d.label, d.id === diff.id, "data-difficulty", d.id, () => save.setDifficulty(d.id)));
+}
+if (info) {
+let text = mode.tagline;
+if (mode.id === "endless") text += " · High Score: " + Number(save.data.bestScores.endless || 0).toLocaleString();
+if (mode.id === "challenge") {
+const st = getHuntStage(save.data.huntProgress.currentStage);
+text = "Stage " + st.id + ": " + st.name + " · " + mode.tagline;
+}
+info.textContent = text + " · " + diff.description;
+}
+}
+function persistEndless() {
+if (screen === "play" && sim.modeId === "endless") {
+save.saveEndlessProgress(sim.score);
+if (sim.endlessWave > (save.data.endlessBestWave || 1)) save.recordEndlessWave(sim.endlessWave);
+}
+}
+window.addEventListener("pagehide", persistEndless);
+document.addEventListener("visibilitychange", () => {
+if (document.hidden) persistEndless();
+});
 function openTitleScreen() {
+persistEndless();
 screen = "title";
 paused = false;
 onboardingOpen = false;
@@ -205,6 +262,7 @@ sim.resetRun({ startInTitle: true });
 pickView.hide();
 hudView.hide();
 overlaysView.hideAll();
+renderTitleOptions();
 titleView.show();
 if (engine) engine.startTitleStage();
 }
@@ -220,6 +278,8 @@ selectedShark: save.data.selectedShark,
 selectedMode: save.data.selectedMode,
 unlockedSpecies: save.data.unlockedSpecies,
 huntStageId: save.data.huntProgress.currentStage,
+difficulty: save.data.difficulty,
+endlessBest: save.data.bestScores.endless || 0,
 });
 }
 function startRun(speciesKey, modeId) {
@@ -231,9 +291,12 @@ titleView.hide();
 pickView.hide();
 overlaysView.hideAll();
 hudView.show();
+runInitialBest = save.data.bestScores[getMode(modeId).id] || 0;
+endlessSaveClock = 0;
 sim.resetRun({
 speciesKey,
 modeId,
+difficulty: save.data.difficulty,
 huntStageId: save.data.huntProgress.currentStage,
 startInTitle: false,
 });
@@ -245,6 +308,7 @@ overlaysView.showOnboarding(input.activeSource);
 }
 function openPause() {
 if (screen !== "play" || paused) return;
+persistEndless();
 audio.uiClick();
 paused = true;
 countdownS = 0;
@@ -269,7 +333,7 @@ const hud = sim.getHudState();
 const levelUnlocks = getLevelUnlocks(hud.hudSize, save.data.unlockedSpecies);
 let completedStage = null;
 let stageUnlocks = [];
-if (hud.modeId === "hunt" && hud.phase === "stage_complete") {
+if (hud.modeId === "challenge" && hud.phase === "stage_complete") {
 const stg = getHuntStage(sim.huntStageId);
 completedStage = stg.id;
 stageUnlocks = [...stg.unlockSpecies];
@@ -283,12 +347,18 @@ tankers: hud.stats.tankersEaten,
 completedStage,
 unlocked: [...levelUnlocks, ...stageUnlocks],
 });
+if (hud.modeId === "endless") save.recordEndlessWave(hud.endlessWave);
 audio.gameOver();
 overlaysView.showRunEnd({
+modeId: hud.modeId,
+difficulty: hud.difficulty,
+endlessWave: hud.endlessWave,
+victory: hud.phase === "stage_complete",
+nextStage: hud.modeId === "challenge" && hud.phase === "stage_complete" && sim.huntStageId < 6,
 reason: hud.endReason,
 score: hud.score,
 bestScore: save.data.bestScores[hud.modeId] || hud.score,
-isNewBest: result.isNewBest,
+isNewBest: result.isNewBest || (hud.score > 0 && hud.score > runInitialBest),
 hudSize: hud.hudSize,
 lengthM: hud.lengthM,
 eaten: hud.stats.eaten,
@@ -298,8 +368,8 @@ newlyUnlocked: result.newlyUnlocked,
 }
 function applyResize() {
 resizeRaf = 0;
-const w = Math.max(1, window.innerWidth || 844);
-const h = Math.max(1, window.innerHeight || 390);
+const w = Math.max(1, Math.round(window.innerWidth || document.documentElement.clientWidth || 844));
+const h = Math.max(1, Math.round(window.innerHeight || document.documentElement.clientHeight || 390));
 sim.setViewportAspect(w / h);
 if (engine) engine.resize(w, h);
 if (h > w) {
@@ -314,6 +384,8 @@ resizeRaf = requestAnimationFrame(applyResize);
 }
 }
 window.addEventListener("resize", scheduleResize);
+window.addEventListener("pageshow", scheduleResize);
+document.addEventListener("fullscreenchange", scheduleResize);
 window.addEventListener("orientationchange", scheduleResize);
 if (window.visualViewport) {
 window.visualViewport.addEventListener("resize", scheduleResize);
@@ -343,6 +415,30 @@ break;
 case "tanker_destroy":
 audio.breachBoom();
 engineEvents.push({ type: "breach", x: ev.x, y: 0, intensity: 3.0 });
+break;
+case "challenge_complete":
+audio.levelUp && audio.levelUp();
+hudView.showToast(`GOAL DONE: ${ev.label} (+${ev.bonus})`);
+break;
+case "boss_spawn":
+audio.predatorWarning && audio.predatorWarning();
+hudView.showToast(`BOSS APPROACHES: ${ev.name}!`);
+break;
+case "boss_defeated":
+audio.breachBoom && audio.breachBoom();
+hudView.showToast(`BOSS DEFEATED: ${ev.name}! (+${ev.bonus})`);
+break;
+case "endless_wave":
+audio.levelUp && audio.levelUp();
+hudView.showToast("WAVE " + ev.wave + " · Predators are getting faster (+" + ev.bonus + ")");
+persistEndless();
+break;
+case "tanker_finale":
+audio.levelUp && audio.levelUp();
+hudView.showToast("FINAL GOAL: Hold BOOST, dive, then leap into the tanker!");
+break;
+case "shield_used":
+hudView.showToast("Shield used · " + ev.remaining + " left");
 break;
 case "vessel_bump":
 audio.bump();
@@ -391,11 +487,29 @@ finishRun();
 }
 }
 if (screen === "play") {
-hudView.render(sim.getHudState(), snap);
+const hudState = sim.getHudState();
+hudState.endlessBest = Math.max(save.data.bestScores.endless || 0, hudState.modeId === "endless" ? hudState.score : 0);
+hudView.render(hudState, snap);
+if (!paused && sim.modeId === "endless") {
+endlessSaveClock += dt;
+if (endlessSaveClock >= 2) {
+endlessSaveClock = 0;
+persistEndless();
+}
+}
 if (engine) engine.syncWorld(sim.getRenderState(engineEvents), dt);
 }
 } else if (screen === "title" || screen === "pick") {
-if (engine) engine.syncWorld({ mode: "title" }, dt);
+if (engine) {
+engine.syncWorld({ mode: "title" }, dt);
+if (screen === "pick" && engine.renderPreview) engine.renderPreview(document.getElementById("pickPreviewCanvas"), pickView.previewSpecies, dt);
+}
+}
+if (engine && engine.getPerfStats) {
+const perf = engine.getPerfStats();
+const vw = Math.max(1, Math.round(window.innerWidth || 844));
+const vh = Math.max(1, Math.round(window.innerHeight || 390));
+if (perf.width !== vw || perf.height !== vh) scheduleResize();
 }
 input.consume();
 requestAnimationFrame(frame);

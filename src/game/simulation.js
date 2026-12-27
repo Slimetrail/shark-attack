@@ -16,7 +16,8 @@ lengthAtLevel,
 growthNeedForLevel,
 cameraFramingForLength,
 } from "../config/depth-config.js";
-import { getMode, getHuntStage, evaluateHuntStage } from "./modes.js";
+import { getMode, getHuntStage, evaluateHuntStage, getStageBoss, getDifficulty } from "./modes.js";
+import { createChallengeCounters, noteChallengeEat, challengeLevelFor, evaluateChallenges } from "./challenges.js";
 const DEPTH_M_PER_H = UNIT_SCALE.depthMPerScreenHeight;
 export const SEABED_FLOOR_Y = -Infinity;
 const BOOST_MULT = 3.0;
@@ -158,20 +159,32 @@ this._rng = opts.rng || Math.random;
 this.viewportAspect = opts.viewportAspect || 16 / 9;
 this.calmMode = Boolean(opts.calmMode);
 this.phase = "title";
-this.modeId = "timed";
+this.modeId = "freeplay";
 this.huntStageId = 1;
 this.speciesKey = "white";
 this.events = [];
-this.resetRun({ speciesKey: "white", modeId: "timed", huntStageId: 1, startInTitle: true });
+this.resetRun({ speciesKey: "white", modeId: "freeplay", huntStageId: 1, startInTitle: true });
 }
-resetRun({ speciesKey = "white", modeId = "timed", huntStageId = 1, startInTitle = false } = {}) {
+resetRun({ speciesKey = "white", modeId = "freeplay", huntStageId = 1, startInTitle = false, difficulty = "normal" } = {}) {
 const sp = SHARK_SPECIES_BY_KEY[speciesKey] || SHARK_SPECIES_BY_KEY.white;
 const mode = getMode(modeId);
 this.speciesKey = sp.key;
 this.species = sp;
 this.modeId = mode.id;
 this.mode = mode;
+this.difficulty = getDifficulty(difficulty);
+this.endlessWave = 1;
+this.hunger = 100;
+this.combo = 0;
+this.comboTimerS = 0;
+this.survivalScoreS = 0;
+this.invulnerableS = 0;
+this.tankerFinale = false;
 this.huntStageId = huntStageId || 1;
+this.challengeCounters = createChallengeCounters();
+this.completedChallenges = new Set();
+this.stageBoss = null;
+this.stageBossDefeated = false;
 this.phase = startInTitle ? "title" : "play";
 this.events = [];
 const startLenM = lengthAtLevel(sp, 0);
@@ -225,6 +238,9 @@ boostCooldownS: 0,
 biteCooldownS: 0,
 stunS: 0,
 jawOpen: 0,
+biteAnimS: -1,
+jawVisual: 0,
+shields: this.difficulty.shields,
 swimPhase: 0,
 breachState: "SUBMERGED",
 airborne: false,
@@ -773,14 +789,127 @@ this.stats.deepTimeS += dt;
 }
 this.stats.hudSize = this.player.hudSize;
 this.stats.lengthM = this.player.lengthM;
-if (this.modeId === "hunt") {
-const evalRes = evaluateHuntStage(this.huntStageId, this.stats);
-if (evalRes.completed) {
+if (this.phase !== "play") return;
+this._updateModeRules(dt);
+if (this.phase !== "play") return;
+this.stats.hudSize = this.player.hudSize;
+this.stats.lengthM = this.player.lengthM;
+if (this.modeId === "challenge") {
+const curChallenges = evaluateChallenges(challengeLevelFor(this.modeId, this.huntStageId, this.player.hudSize), this.challengeCounters, this.stats);
+let allGoalsDone = curChallenges.length > 0;
+for (const ch of curChallenges) {
+if (!ch.done) allGoalsDone = false;
+if (ch.done && !this.completedChallenges.has(ch.label)) {
+this.completedChallenges.add(ch.label);
+this._grantChallengeReward(ch.label, 50);
+}
+}
+if (allGoalsDone) {
+if (!this.stageBoss && !this.stageBossDefeated) {
+this._spawnStageBoss(this.huntStageId);
+} else if (this.stageBossDefeated) {
+const stg = getHuntStage(this.huntStageId);
+if (stg.id === 6 && this.stats.tankersEaten < 1) {
+if (!this.tankerFinale) {
+this.tankerFinale = true;
+this._growToLength(SCALE_LADDER.tanker);
+this._emit("tanker_finale", {});
+}
+this._maintainFinaleTanker();
+} else {
 this.phase = "stage_complete";
-this.endReason = `Stage ${evalRes.stage.id}: ${evalRes.stage.name} Complete!`;
-this._emit("stage_complete", { stageId: evalRes.stage.id, stageName: evalRes.stage.name });
+if (stg.id === 6) this.score += 1000;
+this.endReason = stg.id === 6 ? "Tanker Destroyed! You rule the ocean!" : "Stage " + stg.id + ": " + stg.name + " Complete!";
+this._emit("stage_complete", { stageId: stg.id, stageName: stg.name });
 }
 }
+}
+}
+}
+_growToLength(target) {
+const p = this.player;
+let guard = 0;
+while (p.lengthM < target && guard++ < 100) {
+p.internalLvl += 1;
+p.hudSize = hudSizeFromLevel(p.internalLvl);
+p.lengthM = lengthAtLevel(this.species, p.internalLvl);
+p.radiusM = p.lengthM * 0.22;
+p.growthNeed = growthNeedForLevel(p.internalLvl);
+p.growthPts = 0;
+}
+}
+_maintainFinaleTanker() {
+const p = this.player;
+const spanX = cameraFramingForLength(p.lengthM, this.viewportAspect).horizontalSpanM;
+let tanker = this.vessels.find((v) => v.rungId === "tanker");
+if (tanker && Math.abs(tanker.x - p.x) > spanX * 0.9) {
+this.vessels = this.vessels.filter((v) => v !== tanker);
+tanker = null;
+}
+if (!tanker) {
+const side = p.facing >= 0 ? 1 : -1;
+const x = p.x + side * (p.lengthM * 0.5 + 150 + Math.max(70, p.lengthM * 0.25));
+this.vessels = this.vessels.filter((v) => Math.abs(v.x - x) > 150 + v.lengthM * 0.5 + 5);
+const rung = SCALE_LADDER.byId.tanker;
+tanker = {
+id: nextId(), kind: "vessel", rungId: "tanker", asset: rung.asset,
+x, y: 0, vx: 0, vy: 0, facing: -side,
+lengthM: rung.lengthM, radiusM: rung.collisionRadiusM,
+eatThresholdM: rung.eatThresholdM, growthPts: rung.growthPts,
+points: rung.points, bumpImmuneS: 0, gapExtraM: 0, z: 0, finale: true,
+};
+this.vessels.push(tanker);
+this._separateSurfaceVessels();
+}
+}
+_updateModeRules(dt) {
+const p = this.player;
+if (this.invulnerableS > 0) this.invulnerableS = Math.max(0, this.invulnerableS - dt);
+if (this.modeId !== "endless") return;
+const wave = 1 + Math.floor(this.timeS / 30);
+if (wave !== this.endlessWave) {
+this.endlessWave = wave;
+const bonus = 50 * (wave - 1);
+this.score += bonus;
+this._emit("endless_wave", { wave, bonus });
+if (wave % 3 === 0 && !this.stageBoss) {
+this._spawnStageBoss(Math.min(6, wave / 3));
+}
+}
+const drain = (1.6 + Math.min(12, wave - 1) * 0.22) * (this.difficulty.id === "easy" ? 0.7 : this.difficulty.id === "hard" ? 1.3 : 1);
+this.hunger = Math.max(0, this.hunger - drain * dt);
+if (this.hunger <= 0) {
+p.hp = Math.max(0, p.hp - 8 * dt);
+if (p.hp <= 0) {
+this._endRun("Your shark ran out of energy.");
+return;
+}
+}
+if (this.comboTimerS > 0) {
+this.comboTimerS -= dt;
+if (this.comboTimerS <= 0) {
+this.comboTimerS = 0;
+this.combo = 0;
+}
+}
+this.survivalScoreS += dt;
+if (this.survivalScoreS >= 1) {
+this.survivalScoreS -= 1;
+this.score += wave;
+}
+}
+_predatorDamage(reason) {
+const p = this.player;
+if (this.invulnerableS > 0) return;
+if (p.shields > 0) {
+p.shields -= 1;
+this.invulnerableS = 2.0;
+p.hp = Math.max(1, p.hp - 20);
+this._emit("shield_used", { remaining: p.shields });
+return;
+}
+p.hp = 0;
+if (this.phase === "play") this._endRun(reason);
 }
 _updatePlayer(dt, input) {
 const p = this.player;
@@ -796,6 +925,7 @@ p.breachState = "SUBMERGED";
 }
 }
 if (p.jawOpen > 0) p.jawOpen = Math.max(0, p.jawOpen - dt * 4.0);
+this._updateJaw(dt);
 const wasBoosting = Boolean(p.boostActive);
 if (input.boostEdge && !p.airborne && p.stunS <= 0 && p.boostLockS <= 0 && p.boostStamina > 0.05) {
 p.boostTapS = Math.max(p.boostTapS, BOOST_TAP_BURST_S);
@@ -911,6 +1041,8 @@ p.apexM = 0;
 p.apexScreenFrac = 0;
 p.predictedApexFrac = targetApexM / viewH;
 this._emit("breach_launch", { x: p.x, y: 0, power, exitAngleDeg });
+this.challengeCounters.leaps += 1;
+this._triggerBite(true);
 } else {
 p.y = surfaceThresholdY;
 if (p.vy > 0) p.vy = 0;
@@ -968,10 +1100,10 @@ this.vessels = this.vessels.filter(
 }
 this.sharks = this.sharks.filter(
 (s) =>
-Math.abs(s.x - this.player.x) <= cullX &&
+s.isBoss || (Math.abs(s.x - this.player.x) <= cullX &&
 (s.deepBelow
 ? Math.abs(s.y - this.player.y) <= DEEP_BELOW_SPAN_M + 80
-: Math.abs(s.y - this.player.y) <= Math.max(cullX, this.camera.framing.verticalSpanM * 1.9))
+: Math.abs(s.y - this.player.y) <= Math.max(cullX, this.camera.framing.verticalSpanM * 1.9)))
 );
 this.vessels = this.vessels.filter((v) => Math.abs(v.x - this.player.x) <= cullX * 1.3);
 const playerLayer = getDepthLayer(this.getDepthRaw());
@@ -1222,6 +1354,7 @@ if (dist <= p.radiusM + e.radiusM) {
 if (p.lengthM >= e.eatThresholdM || e.lengthM <= p.lengthM * PREDATOR_RULES.FOOD_REL) {
 if (this._isTooSmallToEat(e.lengthM)) continue;
 this._consumeFood(e.points, e.growthPts, e.x, e.y, false);
+noteChallengeEat(this.challengeCounters, e.rungId);
 this.prey.splice(i, 1);
 }
 }
@@ -1244,6 +1377,55 @@ for (let i = this.sharks.length - 1; i >= 0; i--) {
 const s = this.sharks[i];
 s.swimPhase += dt * 5;
 if (s.restTimerS > 0) s.restTimerS = Math.max(0, s.restTimerS - dt);
+if (s.isBoss) {
+if (s.hitCooldownS > 0) s.hitCooldownS = Math.max(0, s.hitCooldownS - dt);
+if (s.attackCooldownS > 0) s.attackCooldownS = Math.max(0, s.attackCooldownS - dt);
+const bdx = p.x - s.x;
+const bdy = p.y - s.y;
+const bdist = Math.hypot(bdx, bdy);
+const bSpd = pTop * 0.72 * this.difficulty.predatorSpeed;
+const binv = 1 / Math.max(0.01, bdist);
+s.vx += (bdx * binv * bSpd - s.vx) * clamp(dt * 3.0, 0, 1);
+s.vy += (bdy * binv * bSpd - s.vy) * clamp(dt * 3.0, 0, 1);
+s.x += s.vx * dt;
+s.y = Math.min(-1.2, s.y + s.vy * dt);
+if (Math.abs(s.vx) > 0.1) s.facing = s.vx >= 0 ? 1 : -1;
+anyWarning = true;
+if (bdist <= p.radiusM + s.radiusM) {
+if ((p.boostActive || p.boostTapS > 0 || p.jawOpen > 0.2) && s.hitCooldownS <= 0) {
+s.hp -= 1;
+s.hitCooldownS = 0.65;
+p.jawOpen = 1.0;
+this._triggerBite(true);
+s.vx = -bdx * binv * 14;
+s.vy = -bdy * binv * 8;
+if (!this.calmMode) this.cameraShake = 0.4;
+this._emit("chomp", { x: s.x, y: s.y, points: 50, big: true });
+if (s.hp <= 0) {
+this.sharks.splice(i, 1);
+this.stageBoss = null;
+this.stageBossDefeated = true;
+this.score += 250;
+this._emit("boss_defeated", { name: s.bossName, bonus: 250 });
+}
+} else if (s.attackCooldownS <= 0) {
+if (this.invulnerableS <= 0) {
+if (p.shields > 0) {
+p.shields -= 1;
+this.invulnerableS = 2.0;
+this._emit("shield_used", { remaining: p.shields });
+} else {
+p.hp = Math.max(0, p.hp - Math.round(s.damage * this.difficulty.damage));
+}
+}
+s.attackCooldownS = 1.1;
+if (!this.calmMode) this.cameraShake = 0.45;
+this._emit("vessel_bump", { x: s.x, y: s.y, tier: "boss" });
+if (p.hp <= 0 && this.phase === "play") this._endRun("Defeated by " + s.bossName + ".");
+}
+}
+continue;
+}
 const sLayer = getDepthLayer(this.getDepthRaw(s.y));
 const isLethalNow = !s.filter && s.lengthM >= p.lengthM * PREDATOR_RULES.EAT_REL;
 s.lethal = isLethalNow;
@@ -1258,9 +1440,10 @@ s.telegraphS += dt;
 if (s.telegraphS >= PREDATOR_TELEGRAPH_S) {
 s.chaseTimerS += dt;
 const [cLo, cHi] = sLayer === 2 ? PREDATOR_RULES.L2_CHASE_SPEED_FRAC : PREDATOR_RULES.L3_CHASE_SPEED_FRAC;
-const chaseSpd = PREHISTORIC_DINO_PREDATORS.has(s.kind)
+const endlessSpeed = this.modeId === "endless" ? 1 + Math.min(8, this.endlessWave - 1) * 0.06 : 1;
+const chaseSpd = (PREHISTORIC_DINO_PREDATORS.has(s.kind)
 ? pTop * DINO_CHASE_FRAC
-: pTop * ((cLo + cHi) * 0.5);
+: pTop * ((cLo + cHi) * 0.5)) * this.difficulty.predatorSpeed * endlessSpeed;
 chasingNow = true;
 const inv = 1 / Math.max(0.01, dist);
 s.vx += (dx * inv * chaseSpd - s.vx) * clamp(dt * 3.5, 0, 1);
@@ -1268,9 +1451,15 @@ s.vy += (dy * inv * chaseSpd - s.vy) * clamp(dt * 3.5, 0, 1);
 if (s.chaseTimerS >= PREDATOR_CHASE_MAX_S) {
 s.chaseTimerS = 0;
 s.restTimerS = PREDATOR_REST_S;
+if (this.challengeCounters) this.challengeCounters.survived += 1;
+s._wasChasing = false;
+} else {
+s._wasChasing = true;
 }
 }
 } else {
+if (s._wasChasing && playerInLayer1 && this.phase === "play" && this.challengeCounters) this.challengeCounters.survived += 1;
+s._wasChasing = false;
 s.telegraphS = Math.max(0, s.telegraphS - dt * 2);
 s.chaseTimerS = 0;
 s.vy *= Math.exp(-dt * 2);
@@ -1313,8 +1502,7 @@ if (s.lengthM <= p.lengthM * PREDATOR_RULES.FOOD_REL && !this._isTooSmallToEat(s
 this._consumeFood(12, 2.5, s.x, s.y, true);
 this.sharks.splice(i, 1);
 } else if (isLethalNow && !p.airborne && getDepthLayer(this.getDepthRaw(p.y)) >= 2) {
-p.hp = 0;
-if (this.phase === "play") this._endRun("Gulp! Eaten by a larger predator.");
+this._predatorDamage("Gulp! Eaten by a larger predator.");
 }
 }
 }
@@ -1405,6 +1593,7 @@ this.stats.fullBreaches += 1;
 this._emit("tanker_destroy", { x: v.x, y: v.y, points: v.points });
 }
 this.vesselRespawnCooldownS = Math.max(this.vesselRespawnCooldownS, TANKER_BREACH.vesselRespawnMinS);
+noteChallengeEat(this.challengeCounters, v.rungId);
 this.vessels.splice(i, 1);
 } else if (verdict === "bump") {
 v.bumpImmuneS = 1.5;
@@ -1423,12 +1612,73 @@ _isTooSmallToEat(targetLenM) {
 const ratio = PREDATOR_RULES.MIN_EDIBLE_RATIO ?? 0.08;
 return Number(targetLenM) < this.player.lengthM * ratio;
 }
+_triggerBite(force = false) {
+const p = this.player;
+// Finish the current bite before starting another, so frequent feeding
+// cannot prevent the jaws from snapping shut.
+if (p.biteAnimS < 0 || p.biteAnimS >= 0.30 || (force && p.biteAnimS >= 0.20)) {
+p.biteAnimS = 0;
+}
+}
+_updateJaw(dt) {
+const p = this.player;
+if (p.biteAnimS >= 0) {
+p.biteAnimS += dt;
+const t = p.biteAnimS;
+if (t < 0.14) {
+const u = t / 0.14;
+p.jawVisual = u * u * (3 - 2 * u);
+} else if (t < 0.22) {
+p.jawVisual = 1;
+} else if (t < 0.29) {
+const u = (t - 0.22) / 0.07;
+p.jawVisual = 1 - u * u;
+} else {
+p.jawVisual = 0;
+p.biteAnimS = -1;
+}
+return;
+}
+let approaching = false;
+for (const e of this.prey) {
+const dx = e.x - p.x, dy = e.y - p.y;
+if (dx * (p.facing || 1) >= -p.radiusM * 0.2 &&
+Math.hypot(dx, dy) < (p.radiusM + e.radiusM) * 1.65 &&
+(p.lengthM >= e.eatThresholdM || e.lengthM <= p.lengthM * PREDATOR_RULES.FOOD_REL) &&
+!this._isTooSmallToEat(e.lengthM)) {
+approaching = true;
+break;
+}
+}
+if (!approaching) {
+for (const v of this.vessels) {
+if (p.lengthM >= v.eatThresholdM &&
+Math.abs(v.x - p.x) < p.lengthM * 0.85 + v.radiusM &&
+Math.abs(v.y - p.y) < p.lengthM * 0.65 + v.radiusM) {
+approaching = true;
+break;
+}
+}
+}
+const target = approaching ? 0.65 : 0;
+p.jawVisual += (target - p.jawVisual) * (1 - Math.exp(-dt * 16));
+if (p.jawVisual < 0.002) p.jawVisual = 0;
+}
 _consumeFood(points, growthPts, x, y, big) {
 const p = this.player;
-this.score += points;
+let awarded = points;
+if (this.modeId === "endless") {
+this.combo = this.comboTimerS > 0 ? this.combo + 1 : 1;
+this.comboTimerS = 4.0;
+awarded = points * Math.min(5, 1 + Math.floor((this.combo - 1) / 3));
+this.hunger = Math.min(100, this.hunger + (big ? 22 : 12));
+}
+awarded = Math.round(awarded * this.difficulty.score);
+this.score += awarded;
+this._triggerBite();
 this.stats.eaten += 1;
 p.jawOpen = 1.0;
-const gainScale = Math.pow(GROWTH_CURVES.GAIN_RATIO, p.internalLvl) * (this.species.grow || 1.0) * this.mode.incomeMult;
+const gainScale = Math.pow(GROWTH_CURVES.GAIN_RATIO, p.internalLvl) * (this.species.grow || 1.0) * this.mode.incomeMult * this.difficulty.growth;
 const barFrac = growthPts / GROWTH_CURVES.NEED_BASE;
 const gained = p.growthNeed * barFrac * gainScale * (GROWTH_CURVES.PACE_MULT ?? 0.45);
 p.growthPts += gained;
@@ -1466,6 +1716,54 @@ this.phase = "gameover";
 this.endReason = reason;
 this._emit("game_over", { reason, score: this.score, hudSize: this.player.hudSize });
 }
+_grantChallengeReward(label, bonus = 50) {
+const p = this.player;
+this.score += bonus;
+p.growthPts += p.growthNeed * 0.15;
+while (p.growthPts >= p.growthNeed) {
+p.growthPts -= p.growthNeed;
+p.internalLvl += 1;
+p.hudSize = hudSizeFromLevel(p.internalLvl);
+p.growthNeed = growthNeedForLevel(p.internalLvl);
+p.lengthM = lengthAtLevel(this.species, p.internalLvl);
+p.radiusM = p.lengthM * 0.22;
+this._emit("level_up", { internalLvl: p.internalLvl, hudSize: p.hudSize, lengthM: p.lengthM, crossedLevel17: p.internalLvl === LEVEL_17.INTERNAL_LVL_16 });
+}
+this._emit("challenge_complete", { label, bonus });
+}
+_spawnStageBoss(stageId) {
+const spec = getStageBoss(stageId);
+const p = this.player;
+const side = p.facing >= 0 ? 1 : -1;
+const lenM = Math.max(p.lengthM * 1.35, 3.2) * spec.scaleMul;
+const bossHp = Math.max(2, spec.hp + this.difficulty.bossHp + (this.modeId === "endless" ? Math.floor(this.endlessWave / 3) : 0));
+const boss = {
+id: nextId(),
+kind: spec.kind,
+isBoss: true,
+bossName: spec.name,
+hp: bossHp,
+maxHp: bossHp,
+damage: spec.damage,
+hitCooldownS: 0,
+attackCooldownS: 0.6,
+x: p.x + side * Math.max(p.lengthM * 1.8, this.camera.framing.horizontalSpanM * 0.38),
+y: Math.min(-2.2, p.y),
+vx: -side * 3.5,
+vy: 0,
+facing: -side,
+lengthM: lenM,
+radiusM: lenM * 0.22,
+lethal: true,
+swimPhase: 0,
+telegraphS: 0,
+chaseTimerS: 0,
+restTimerS: 0,
+};
+this.sharks.push(boss);
+this.stageBoss = boss;
+this._emit("boss_spawn", { name: spec.name, hp: bossHp, stageId });
+}
 getHudState() {
 const p = this.player;
 const depthRaw = this.getDepthRaw();
@@ -1475,6 +1773,15 @@ const boostFrac = clamp(p.boostStamina, 0, 1);
 return {
 phase: this.phase,
 modeId: this.modeId,
+difficulty: this.difficulty.id,
+endlessWave: this.endlessWave,
+hunger: this.hunger,
+combo: this.combo,
+comboMultiplier: Math.min(5, 1 + Math.floor(Math.max(0, this.combo - 1) / 3)),
+shields: p.shields,
+tankerFinale: this.tankerFinale,
+victory: Boolean(this.tankerFinale && this.phase === "stage_complete"),
+bossDirection: this.stageBoss ? (this.stageBoss.x < p.x ? -1 : 1) : 0,
 score: this.score,
 timeS: this.timeS,
 timeLeftS: this.timeLeftS,
@@ -1504,7 +1811,10 @@ tankerSizeReached &&
 (p.airborne
 ? TANKER_BREACH.canBreachVessel("tanker", p, this.species.leap)
 : p.breachCharge >= TANKER_BREACH.minLaunchPower),
-huntStage: this.modeId === "hunt" ? evaluateHuntStage(this.huntStageId, this.stats) : null,
+huntStage: null,
+challenges: this.modeId === "challenge" ? evaluateChallenges(challengeLevelFor(this.modeId, this.huntStageId, p.hudSize), this.challengeCounters, this.stats) : null,
+challengeLevel: challengeLevelFor(this.modeId, this.huntStageId, p.hudSize),
+boss: this.stageBoss ? { name: this.stageBoss.bossName, hp: this.stageBoss.hp, maxHp: this.stageBoss.maxHp } : null,
 stats: { ...this.stats },
 endReason: this.endReason,
 };
@@ -1560,8 +1870,9 @@ angle: p.angle,
 facing: p.facing,
 lengthM: p.lengthM,
 radiusM: p.radiusM,
-chomp: p.jawOpen,
+chomp: p.jawVisual,
 jawOpen: p.jawOpen,
+jawVisual: p.jawVisual,
 swimPhase: p.swimPhase,
 airborne: p.airborne,
 boost: Boolean(p.boostActive),

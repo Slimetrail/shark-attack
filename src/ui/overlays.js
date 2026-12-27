@@ -9,6 +9,8 @@ activeSource === "keyboard"
 return [
 steerLine,
 "Swim down, then surge up fast to leap through the surface.",
+"Challenge: complete 3 goals, then use BOOST to ram the boss.",
+"Endless: keep eating to refill energy and survive each new wave.",
 "Bigger creatures can eat you. Oil tankers need Tanker Size (300 m) and a FULL BREACH jump.",
 "3 Ocean Layers: L1 Shallows is safe, L2 Mid-Water has light risk, L3+ Deep is dangerous.",
 ];
@@ -87,7 +89,9 @@ if (this._onboardEl) this._onboardEl.classList.remove("hide");
 hideOnboarding() {
 if (this._onboardEl) this._onboardEl.classList.add("hide");
 }
-showRunEnd({ reason, score, bestScore, isNewBest, hudSize, lengthM, eaten, tankers, newlyUnlocked = [] } = {}) {
+showRunEnd({ reason, score, bestScore, isNewBest, hudSize, lengthM, eaten, tankers, newlyUnlocked = [], modeId, difficulty, endlessWave, nextStage } = {}) {
+const again = document.getElementById("overAgainBtn");
+if (again) again.textContent = nextStage ? "Next Stage" : "Play Again";
 const safeReason = reason && /time/i.test(String(reason)) ? "Run Complete" : reason;
 if (this._overReason) this._overReason.textContent = safeReason || "Run Complete";
 if (this._overScore) this._overScore.textContent = Number(score || 0).toLocaleString();
@@ -100,6 +104,14 @@ if (this._overStats) {
 this._overStats.textContent = `Size ${hudSize} (${lengthM.toFixed(1)} m) · Prey eaten: ${eaten}${
 tankers > 0 ? ` · Tankers: ${tankers}` : ""
 }`;
+}
+if (this._overStats) {
+const modeName = modeId === "challenge" ? "Challenge" : modeId === "endless" ? "Endless" : "Free Play";
+const diffName = difficulty ? difficulty.charAt(0).toUpperCase() + difficulty.slice(1) : "Normal";
+this._overStats.textContent += " · " + modeName + " · " + diffName + (modeId === "endless" ? " · Wave " + endlessWave : "");
+}
+if (modeId === "endless" && this._overBest) {
+this._overBest.textContent = (isNewBest ? "NEW HIGH SCORE: " : "High Score: ") + Number(bestScore || 0).toLocaleString();
 }
 if (this._overUnlocks) {
 if (newlyUnlocked.length > 0) {

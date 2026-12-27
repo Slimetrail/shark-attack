@@ -1,4 +1,5 @@
 import { createRenderer } from './renderer.js';
+import { createSharkPreview } from './shark-preview.js';
 import { createAssetLoader } from './assets.js';
 import { createEnvironment } from './environment.js';
 import { createEntities3D, SPECIES_TO_ARCHETYPE } from './entities3d.js';
@@ -34,6 +35,12 @@ const r = createRenderer(canvas, opts);
 const assets = createAssetLoader(opts);
 const env = createEnvironment(r.scene, r.lights, assets);
 const entities = createEntities3D(r.scene, assets);
+const drawPreview = createSharkPreview(r.renderer, canvas);
+function renderPreview(target, key, dt) {
+if (!target || !target.clientWidth || !target.clientHeight) return;
+drawPreview(target, key, dt);
+r.renderer.render(r.scene, r.camera);
+}
 let mode = 'title';
 let camX = 0;
 let camY = -4;
@@ -151,6 +158,7 @@ return {
 loadAssets,
 startTitleStage,
 syncWorld,
+renderPreview,
 resize,
 setQualityTier,
 getPerfStats,

@@ -22,8 +22,8 @@ l3FogAbyss: '#0A1426',
 l3HemiSky: '#12284A',
 l3HemiGround: '#03070F',
 l3Rim: '#3A5E8C',
-skyZenith: '#4EA8E8',
-skyHorizon: '#B8E8F8',
+skyZenith: '#168FE0',
+skyHorizon: '#8DDCFA',
 };
 const _cBg1 = new THREE.Color();
 const _cBg2 = new THREE.Color();
@@ -113,28 +113,55 @@ skyMesh.renderOrder = -10;
 root.add(skyMesh);
 const waterGeo = new THREE.PlaneGeometry(1800, 900, 48, 24);
 waterGeo.rotateX(-Math.PI / 2);
-const waterMat = new THREE.MeshStandardMaterial({
-color: new THREE.Color('#4CD0F0'),
-emissive: new THREE.Color('#1F8EB5'),
-emissiveIntensity: 0.52,
-roughness: 0.18,
-metalness: 0.08,
+const waterUniforms = { uTime: { value: 0 }, uScale: { value: 1 }, uDeep: { value: 0 } };
+const waterMat = new THREE.ShaderMaterial({
+uniforms: waterUniforms,
+vertexShader: `
+uniform float uTime;
+uniform float uScale;
+varying vec3 vWaterWorld;
+void main() {
+vec3 p = position;
+vec2 q = (modelMatrix * vec4(p, 1.0)).xz / uScale;
+p.y += (sin(q.x * 0.75 + uTime * 1.6) * 0.025 + cos(q.y * 0.9 - uTime * 1.3) * 0.020) * uScale;
+vec4 w = modelMatrix * vec4(p, 1.0);
+vWaterWorld = w.xyz;
+gl_Position = projectionMatrix * viewMatrix * w;
+}
+`,
+fragmentShader: `
+uniform float uTime;
+uniform float uScale;
+uniform float uDeep;
+varying vec3 vWaterWorld;
+void main() {
+vec2 q = vWaterWorld.xz / uScale;
+float a = sin(q.x * 1.35 + q.y * 0.65 + uTime * 1.5);
+float b = sin(q.x * -0.72 + q.y * 1.85 - uTime * 1.8);
+float c = sin(q.x * 2.8 - q.y * 2.3 + uTime * 2.4);
+float d = sin(q.x * 5.1 + q.y * 3.7 - uTime * 3.1 + a);
+float waves = (a + b + c * 0.55 + d * 0.25) / 2.8;
+vec3 deepBlue = vec3(0.0, 0.30, 0.62);
+vec3 turquoise = vec3(0.0, 0.64, 0.76);
+vec3 col = mix(deepBlue, turquoise, 0.52 + 0.38 * waves);
+float crest = smoothstep(0.84, 0.98, sin(q.y * 2.4 + a * 1.3 + c * 0.45 + uTime * 1.2) * 0.5 + 0.5);
+float broken = smoothstep(0.15, 0.8, b * 0.5 + 0.5);
+float nearFade = 1.0 - smoothstep(3.0, 18.0, max(0.0, vWaterWorld.z / uScale)) * 0.85;
+col = mix(col, vec3(0.65, 0.94, 0.96), crest * broken * 0.30 * nearFade);
+float glint = pow(max(0.0, sin(q.x * 3.3 + q.y * 1.1 - uTime * 2.0) * sin(q.y * 4.2 - q.x * 1.7 + uTime * 1.7)), 12.0);
+float sunPath = exp(-pow((q.x - cameraPosition.x / uScale) / 24.0 - 0.35, 2.0));
+col += vec3(1.0, 0.91, 0.62) * glint * (0.15 + 0.40 * sunPath) * nearFade;
+float dist = length(cameraPosition - vWaterWorld) / uScale;
+col = mix(col, vec3(0.0, 0.48, 0.76), smoothstep(35.0, 180.0, dist) * 0.55);
+col = mix(col, col * vec3(0.15, 0.28, 0.45), uDeep);
+float alpha = cameraPosition.y >= 0.0 ? 1.0 : 0.88;
+gl_FragColor = vec4(col, alpha);
+#include <colorspace_fragment>
+}
+`,
 transparent: true,
-opacity: 0.95, // EGL-66: leap view sees the surface from above; less pale sky shows through
 side: THREE.DoubleSide,
 });
-const waterUniforms = { uTime: { value: 0 } };
-waterMat.onBeforeCompile = (shader) => {
-shader.uniforms.uTime = waterUniforms.uTime;
-shader.vertexShader = shader.vertexShader
-.replace('#include <common>', `#include <common>
-uniform float uTime;`)
-.replace('#include <begin_vertex>', `#include <begin_vertex>
-float w1 = sin(transformed.x * 0.18 + uTime * 1.9) * 0.28;
-float w2 = cos(transformed.z * 0.22 - uTime * 1.45) * 0.20;
-float w3 = sin((transformed.x + transformed.z) * 0.07 + uTime * 0.9) * 0.35;
-transformed.y += w1 + w2 + w3;`);
-};
 const waterMesh = new THREE.Mesh(waterGeo, waterMat);
 waterMesh.position.set(0, 0, 0);
 root.add(waterMesh);
@@ -700,12 +727,6 @@ function initFromAssets() {
 if (!assetLoader) return;
 const tex = assetLoader.state.textures;
 const zData = assetLoader.state.zones;
-if (tex.water_normal_tile) {
-tex.water_normal_tile.repeat.set(32, 16);
-waterMat.normalMap = tex.water_normal_tile;
-waterMat.normalScale.set(0.6, 0.6);
-waterMat.needsUpdate = true;
-}
 if (tex.godray_beam_alpha) {
 rayUniforms.uMap.value = tex.godray_beam_alpha;
 rayUniforms.uHasMap.value = 1.0;
@@ -814,12 +835,15 @@ if (scene.environment && 'environmentIntensity' in scene) {
 scene.environmentIntensity = 1.0 * blend.l1 + 0.6 * blend.l2 + 0.25 * blend.l3;
 }
 }
-skyMesh.position.x = camX;
-skyMesh.visible = camY > -45;
+// Expand the horizon backdrop as the shark grows, especially for the tanker finale.
+const backdropScale = Math.max(1.0, verticalSpanM / 60.0);
+skyMesh.scale.setScalar(backdropScale);
+skyMesh.position.set(camX, 445 * backdropScale, -380 * backdropScale);
+skyMesh.visible = camY > -45 * backdropScale;
 waterMesh.position.x = camX;
-if (waterMat.normalMap) {
-waterMat.normalMap.offset.set(time * 0.035, time * 0.02);
-}
+waterMesh.scale.set(backdropScale, 1, backdropScale);
+waterUniforms.uScale.value = Math.max(1.0, verticalSpanM / 12.0);
+waterUniforms.uDeep.value = titleMode ? 0.0 : blend.l3 * 0.85;
 const rayOpacity = (0.18 * blend.l1 + 0.08 * blend.l2) * Math.max(0, 1 - airBlend * 2.2) * (titleMode ? 0.5 : 1.0);
 const activeRays = rayOpacity > 0.015 ? Math.min(MAX_RAYS, qualityGodRayCount) : 0;
 rayInst.count = activeRays;

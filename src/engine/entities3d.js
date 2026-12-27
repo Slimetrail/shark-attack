@@ -1,5 +1,7 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 import { SHARK_SPECIES_BY_KEY, SCALE_LADDER } from '../config/depth-config.js';
+import { createArticulatedShark, SHARK_DESIGNS } from './shark-rig.js';
+import { createPerson, createVessel, createBuoy } from './surface-props.js';
 export const SPECIES_TO_ARCHETYPE = Object.freeze({
 white: 'shark_great_white',
 tiger: 'shark_tiger',
@@ -163,6 +165,14 @@ transformed.y += sin(flukePhase) * (uSwimAmp * uHalfLen) * 1.15 * flukeEnv;
 // Subtle counter-pitch heave on the anterior head so colossal whales glide with weighty momentum
 transformed.y -= sin(uSwimTime * uSwimSpeed + saInstPhase) * (uSwimAmp * uHalfLen) * 0.05 * (1.0 - smoothstep(0.0, 0.32, cBodyT));`,
 };
+const RIG_SWIM_GLSL = `
+float rigX = uRigHinge.y > 0.5 ? uRigHinge.x : transformed.x;
+float bodyT = clamp((uHalfLen - rigX) / max(0.01, uHalfLen * 2.0), 0.0, 1.0);
+float wavePhase = uSwimTime * uSwimSpeed - bodyT * 4.4 + saInstPhase;
+// Only the rear body and tail swim; the head and both jaws remain rigid.
+float tailMask = smoothstep(0.30, 1.0, bodyT);
+transformed.z += sin(wavePhase) * (uSwimAmp * uHalfLen) * pow(tailMask, 1.65);
+`;
 function attachSwimShader(material, lenM = 4.5, opts = {}) {
 const mode = SWIM_GLSL[opts.mode] ? opts.mode : SWIM_MODES.TAIL_S_CURVE;
 const uniforms = {
@@ -173,12 +183,14 @@ uChomp: { value: 0 },
 uHalfLen: { value: Math.max(0.15, lenM * 0.5) },
 };
 uniforms.mode = mode;
+uniforms.uRigHinge = { value: new THREE.Vector2(opts.rigHinge ?? 0, opts.rigHead ? 1 : 0) };
 material.onBeforeCompile = (shader) => {
 shader.uniforms.uSwimTime = uniforms.uSwimTime;
 shader.uniforms.uSwimSpeed = uniforms.uSwimSpeed;
 shader.uniforms.uSwimAmp = uniforms.uSwimAmp;
 shader.uniforms.uChomp = uniforms.uChomp;
 shader.uniforms.uHalfLen = uniforms.uHalfLen;
+shader.uniforms.uRigHinge = uniforms.uRigHinge;
 shader.vertexShader = shader.vertexShader
 .replace(
 '#include <common>',
@@ -187,25 +199,17 @@ uniform float uSwimTime;
 uniform float uSwimSpeed;
 uniform float uSwimAmp;
 uniform float uChomp;
-uniform float uHalfLen;`
+uniform float uHalfLen;
+uniform vec2 uRigHinge;`
 )
 .replace(
 '#include <begin_vertex>',
 `#include <begin_vertex>
-float saInstPhase = 0.0;` + INST_PHASE_GLSL + SWIM_GLSL[mode] + `
-float nx = clamp(transformed.x / max(uHalfLen, 0.01), -1.0, 1.0);
-if (uChomp > 0.001 && nx > 0.35) {
-float jawMask = smoothstep(0.35, 0.92, nx);
-float openAmt = uChomp * uHalfLen * 0.22 * jawMask;
-if (transformed.y < 0.0) {
-transformed.y -= openAmt;
-} else {
-transformed.y += openAmt * 0.35;
-}
-}`
+float saInstPhase = 0.0;` + INST_PHASE_GLSL + (opts.articulated ? RIG_SWIM_GLSL : SWIM_GLSL[mode]) + `
+`
 );
 };
-material.customProgramCacheKey = () => `sa_swim_${mode}_${opts.instanced ? 'inst' : 'single'}`;
+material.customProgramCacheKey = () => `sa_swim_${mode}_${opts.instanced ? 'inst' : 'single'}_${opts.articulated ? 'rig' : 'base'}`;
 material.userData.saSwimMode = mode;
 material.needsUpdate = true;
 return uniforms;
@@ -297,6 +301,19 @@ if (!primaryMat) primaryMat = mat;
 }
 });
 return { object: clone, lengthM: tpl.lengthM, uniforms, swimUniforms, material: primaryMat };
+}
+function buildArticulatedShark(key, opts = {}) {
+const built = createArticulatedShark(key);
+const headMat = built.material.clone();
+built.upperPivot.children[0].material = headMat;
+built.lowerPivot.children[0].material = headMat;
+built.upperPivot.getObjectByName('SA_ClosedLips').material = headMat;
+const swim = { mode: SWIM_MODES.TAIL_S_CURVE, swimSpeed: opts.swimSpeed ?? 5.5, swimAmp: opts.swimAmp ?? 0.12, articulated: true };
+const bodyU = attachSwimShader(built.material, built.lengthM, swim);
+const headU = attachSwimShader(headMat, built.lengthM, { ...swim, rigHead: true, rigHinge: built.upperPivot.position.x });
+built.uniforms = bodyU;
+built.swimUniforms = [bodyU, headU];
+return built;
 }
 export function createEntities3D(scene, assetLoader) {
 const worldGroup = new THREE.Group();
@@ -414,54 +431,35 @@ titleSharkProcedural = false;
 }
 }
 function applySpeciesLook(speciesKey) {
-const aliasArch = !SHARK_SPECIES_BY_KEY[speciesKey] ? SPECIES_TO_ARCHETYPE[speciesKey] : null;
-const sp = SHARK_SPECIES_BY_KEY[speciesKey] || SHARK_SPECIES_BY_KEY.white;
-currentSpeciesKey = aliasArch ? speciesKey : sp.key;
-const archKey = aliasArch || SPECIES_TO_ARCHETYPE[sp.key] || 'shark_great_white';
-const slot = playerArchetypes[archKey] || playerArchetypes.shark_great_white;
+let key = speciesKey;
+if (!SHARK_DESIGNS[key]) {
+if (key === 'meg') key = 'megalodon';
+else key = 'white';
+}
+currentSpeciesKey = key;
+if (!initialized) return;
+let slot = playerArchetypes[key];
+if (!slot) {
+slot = buildArticulatedShark(key, {
+swimSpeed: key === 'whale' ? 3.8 : 5.5,
+swimAmp: key === 'thresher' ? 0.16 : 0.12,
+});
+attachSharkVisionRimTo(slot.object);
+slot.object.visible = false;
+playerHolder.add(slot.object);
+playerArchetypes[key] = slot;
+}
 for (const k of Object.keys(playerArchetypes)) {
 playerArchetypes[k].object.visible = (playerArchetypes[k] === slot);
 }
 activePlayerSlot = slot;
-if (slot && slot.material) {
-if (UNMODIFIED_HERO_SPECIES.has(currentSpeciesKey)) {
-slot.material.color.set('#FFFFFF');
-} else {
-slot.material.color.set(sp.colors.hi || sp.colors.body).lerp(new THREE.Color('#FFFFFF'), 0.28);
-}
-if (sp.key === 'lantern' || sp.key === 'cookie') {
-slot.material.emissive.set('#1C6F9C');
-slot.material.emissiveIntensity = 0.24;
-} else {
-slot.material.emissive.set('#000000');
-slot.material.emissiveIntensity = 0;
-}
-}
+lastPlayerScale = -1;
 }
 function initFromAssets(force = false) {
 if (initialized && !force) return;
 if (initialized && force) clearBuiltEntities();
 initialized = true;
 const gwTpl = assetLoader ? assetLoader.getModel('shark_great_white') : null;
-for (const archKey of ARCHETYPE_KEYS) {
-const tpl = (assetLoader && assetLoader.getModel(archKey)) || gwTpl;
-let built;
-if (tpl) {
-built = cloneTemplateWithSwim(tpl, {
-mode: SWIM_MODE_BY_KIND.player_shark,
-swimSpeed: archKey === 'shark_whale' ? 3.8 : 5.5,
-swimAmp: archKey === 'shark_thresher' ? 0.16 : 0.12,
-});
-} else {
-const fb = assetLoader.createProceduralFallback('shark', 'white');
-const fu = attachSwimToGroup(fb.group, fb.lengthM, { mode: SWIM_MODE_BY_KIND.player_shark });
-built = { object: fb.group, lengthM: fb.lengthM, uniforms: fu[0] || null, swimUniforms: fu, material: null, isProcedural: true };
-}
-attachSharkVisionRimTo(built.object);
-built.object.visible = false;
-playerHolder.add(built.object);
-playerArchetypes[archKey] = built;
-}
 applySpeciesLook(currentSpeciesKey || 'white');
 for (const cfg of INST_CONFIGS) {
 const tpl = !cfg.procedural && assetLoader ? assetLoader.getModel(cfg.key) : null;
@@ -513,7 +511,21 @@ const holder = new THREE.Group();
 let baseLenM = 1.0;
 let uniforms = null;
 let itemUniforms = [];
-if (tpl) {
+let rig = null;
+let surfaceProp = null;
+if (['surfer', 'swimmer', 'vessel_sailboat', 'vessel_cargo', 'vessel_tanker'].includes(spec.key)) {
+surfaceProp = (spec.key === 'surfer' || spec.key === 'swimmer') ? createPerson(spec.key, i) : createVessel(spec.key, i);
+holder.add(surfaceProp.object);
+baseLenM = surfaceProp.lengthM;
+} else if (spec.key === 'enemy_shark') {
+const enemyKey = ['white', 'tiger', 'bull', 'megalodon', 'sawshark', 'mako'][i % 6];
+const built = buildArticulatedShark(enemyKey, { swimSpeed: spec.swimSpeed, swimAmp: spec.swimAmp });
+holder.add(built.object);
+baseLenM = built.lengthM;
+uniforms = built.uniforms;
+itemUniforms = built.swimUniforms;
+rig = built;
+} else if (tpl) {
 const built = cloneTemplateWithSwim(tpl, {
 swim: spec.swim,
 mode: SWIM_MODE_BY_KIND[spec.key] || SWIM_MODES.TAIL_S_CURVE,
@@ -543,24 +555,11 @@ uniforms = itemUniforms[0] || null;
 if (SA_RIM_OBJ_POOLS.has(spec.key)) attachSharkVisionRimTo(holder);
 holder.visible = false;
 worldGroup.add(holder);
-items.push({ holder, baseLenM, uniforms, swimUniforms: itemUniforms.length ? itemUniforms : (uniforms ? [uniforms] : []), isProcedural: !tpl });
+items.push({ holder, baseLenM, uniforms, swimUniforms: itemUniforms.length ? itemUniforms : (uniforms ? [uniforms] : []), isProcedural: !tpl || !!rig || !!surfaceProp, rig, surfaceProp });
 }
 objectPools[spec.key] = { items, used: 0 };
 }
 refreshPoolLists();
-if (gwTpl) {
-const built = cloneTemplateWithSwim(gwTpl, { mode: SWIM_MODE_BY_KIND.player_shark, swimSpeed: 3.6, swimAmp: 0.08 });
-titleShark = built.object;
-titleSharkUniforms = built.uniforms;
-titleSharkProcedural = false;
-} else {
-titleShark = assetLoader.createProceduralFallback('shark', 'white').group;
-titleSharkUniforms = null;
-titleSharkProcedural = true;
-}
-titleShark.rotation.set(TITLE_HERO_PITCH, -Math.PI / 2 + TITLE_HERO_YAW_OFF, 0);
-titleShark.position.set(0, -1.6, -2.2);
-titleGroup.add(titleShark);
 }
 function resetTitleAnimation() {
 titleElapsed = 0;
@@ -571,32 +570,12 @@ const safeDt = Math.min(0.05, Math.max(0.001, dt || 1 / 60));
 time += safeDt;
 titleElapsed += safeDt;
 worldGroup.visible = false;
-titleGroup.visible = true;
+// The painted logo is the only shark on the title screen.
+titleGroup.visible = false;
 const aspect = camera.aspect || 1.77;
 const camDist = aspect < 1.0 ? (11.5 / Math.max(0.45, aspect)) * 0.65 : 10.5;
 camera.position.set(0, -1.1, camDist);
 camera.lookAt(0, -1.3, 0);
-if (titleShark) {
-const introT = Math.min(1, titleElapsed / 1.4);
-const easeOut = 1 - Math.pow(1 - introT, 3);
-const zPos = -7.5 + easeOut * 5.6;
-const yaw = -Math.PI * 0.25 - easeOut * (Math.PI * 0.25 - TITLE_HERO_YAW_OFF);
-const idleBob = Math.sin(time * 1.8) * 0.14;
-titleShark.position.set(Math.sin(time * 0.9) * 0.12, -0.7 + idleBob, zPos);
-titleShark.rotation.set(TITLE_HERO_PITCH + Math.sin(time * 1.3) * 0.03, yaw, Math.sin(time * 1.1) * 0.04);
-titleShark.scale.setScalar(0.88 + easeOut * 0.34);
-if (titleSharkUniforms) {
-titleSharkUniforms.uSwimTime.value = time;
-let chomp = 0.65;
-if (titleElapsed > 1.4 && titleElapsed < 1.95) {
-const snapPhase = (titleElapsed - 1.4) / 0.55;
-chomp = 0.85 - Math.sin(snapPhase * Math.PI) * 0.72;
-} else if (titleElapsed >= 1.95) {
-chomp = 0.72 + Math.sin(time * 2.2) * 0.06;
-}
-titleSharkUniforms.uChomp.value = chomp;
-}
-}
 }
 function classifyEntity(e) {
 const raw = String(e.kind || e.type || e.asset || 'small_fish').toLowerCase();
@@ -722,7 +701,8 @@ if (activePlayerSlot && activePlayerSlot.uniforms) {
 const spdN = Math.min(1, speedMag / Math.max(1, playerLenM * 4.0));
 const swimSpeed = p.boost ? 10.5 : (4.2 + 3.6 * spdN);
 const swimAmp = (p.boost ? 0.19 : 0.085) + 0.055 * spdN;
-const chomp = Math.max(0, Math.min(1, p.chomp ?? p.bite ?? 0));
+const chomp = Math.max(0, Math.min(1, p.jawVisual ?? p.chomp ?? p.bite ?? 0));
+if (activePlayerSlot.setJaw) activePlayerSlot.setJaw(chomp);
 const us = activePlayerSlot.swimUniforms && activePlayerSlot.swimUniforms.length ? activePlayerSlot.swimUniforms : [activePlayerSlot.uniforms];
 for (let u = 0; u < us.length; u++) {
 us[u].uSwimTime.value = time;
@@ -731,6 +711,7 @@ us[u].uSwimAmp.value = swimAmp;
 us[u].uChomp.value = chomp;
 }
 }
+updateBuoys(gameState);
 syncFrame += 1;
 fallbackUsed.clear();
 for (const k of Object.keys(instancedPools)) {
@@ -819,6 +800,15 @@ const sc = lenM / Math.max(0.05, item.baseLenM);
 item.holder.position.set(ex, ey, ez);
 item.holder.rotation.order = 'YXZ';
 item.holder.rotation.set(roll, yaw, swimming ? pitchOut : ePitch);
+if (item.surfaceProp) {
+const phase = time * 1.8 + (Number(e.id) || i) * 1.31;
+const amp = cls.pool === 'surfer' ? 0.10 : cls.pool === 'swimmer' ? 0.045 : lenM * 0.004;
+item.holder.position.y = Math.sin(phase) * amp + (cls.pool === 'surfer' ? 0.055 * sc : 0);
+if (cls.pool === 'surfer') item.holder.position.z = Math.max(ez, 0.35);
+// Turn surface objects slightly toward the camera to reveal their depth.
+item.holder.rotation.set(Math.sin(phase * 0.8) * 0.025, yaw + (left ? 0.20 : -0.20), Math.sin(phase) * 0.035);
+if (item.surfaceProp.animate) item.surfaceProp.animate(time, cls.pool === 'surfer' ? phase : null);
+}
 item.holder.scale.setScalar(sc);
 item.holder.visible = true;
 recordCandidate(1, pool, pool.used - 1, cls.pool, ex, ey, ez, px, py, pz, playerLenM);
@@ -830,7 +820,12 @@ const un = item.swimUniforms[u];
 un.uSwimTime.value = time + i * 0.7;
 un.uSwimSpeed.value = (un.baseSpeed ?? (un.baseSpeed = un.uSwimSpeed.value)) * (0.75 + 0.5 * spdN);
 }
-if (item.uniforms) item.uniforms.uChomp.value = e.chomp ?? 0;
+if (item.rig) {
+const near = Math.hypot(ex - px, ey - py) < (lenM + playerLenM) * 0.85;
+const cycle = (time * 1.7 + i * 0.37) % 1;
+const enemyOpen = e.chomp ?? (near ? (cycle < 0.45 ? cycle / 0.45 : cycle < 0.60 ? 1 - (cycle - 0.45) / 0.15 : 0) : 0);
+item.rig.setJaw(enemyOpen);
+}
 }
 }
 }
@@ -974,7 +969,50 @@ if (pool) pool.items[_candSlot[c]].holder.visible = false;
 }
 }
 }
+const buoys = [];
+for (let i = 0; i < 3; i++) {
+const buoy = createBuoy(i);
+buoy.object.visible = false;
+worldGroup.add(buoy.object);
+buoys.push(buoy);
+}
+function updateBuoys(gameState) {
+const p = gameState.player || gameState.shark || {};
+const camX = gameState.camera?.x ?? p.x ?? 0;
+const span = gameState.camera?.horizontalSpanM ?? Math.max(14, (p.lengthM || 2) * 8);
+const vertical = gameState.camera?.verticalSpanM ?? 10;
+const vessels = Array.isArray(gameState.vessels) ? gameState.vessels : [];
+const size = Math.max(0.65, vertical * 0.065);
+for (let i = 0; i < buoys.length; i++) {
+const b = buoys[i];
+const spacing = span * 1.15;
+const offset = i * spacing / buoys.length;
+let x = Math.floor((camX - offset) / spacing + 0.5) * spacing + offset;
+// Keep decorative buoys behind the playable lane and clear of surface craft.
+let blocked = false;
+const buoyZ = -Math.max(1.5, vertical * 0.12);
+const camDist = vertical * 1.123;
+const projectX = (wx, wz) => camX + (wx - camX) * camDist / (camDist - wz);
+const projectedBuoy = projectX(x, buoyZ);
+for (const v of vessels) {
+if (v && v.alive !== false &&
+(Math.abs(v.x - x) < (v.lengthM || 2) * 0.5 + size * 0.85 ||
+Math.abs(projectX(v.x, v.z || 0) - projectedBuoy) < (v.lengthM || 2) * 0.55 + size * 0.85)) {
+blocked = true;
+break;
+}
+}
+const o = b.object;
+o.visible = !blocked && (gameState.camera?.y ?? p.y ?? 0) >= -0.15;
+o.position.set(x, Math.sin(time * 1.7 + i * 2.1) * size * 0.06, -Math.max(1.5, vertical * 0.12));
+o.rotation.set(Math.sin(time * 1.3 + i) * 0.045, 0, Math.sin(time * 1.6 + i * 1.7) * 0.065);
+o.scale.setScalar(size);
+b.lamp.visible = (Math.sin(time * 3.0 + i * 1.4) > -0.35);
+}
+}
 function dispose() {
+for (const b of buoys) { worldGroup.remove(b.object); disposeObjectResources(b.object, true); }
+buoys.length = 0;
 clearBuiltEntities();
 npcHeadings.clear();
 scene.remove(worldGroup);

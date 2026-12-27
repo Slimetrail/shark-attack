@@ -5,8 +5,10 @@ export function createDefaultSave() {
 return {
 version: SAVE_VERSION,
 bestScores: {
-timed: 0,
+freeplay: 0,
 endless: 0,
+challenge: 0,
+timed: 0,
 hunt: 0,
 },
 bestHudSize: 1,
@@ -14,7 +16,9 @@ totalRuns: 0,
 totalEaten: 0,
 tankersDestroyed: 0,
 selectedShark: "white",
-selectedMode: "timed",
+selectedMode: "challenge",
+difficulty: "normal",
+endlessBestWave: 1,
 unlockedSpecies: [...DEFAULT_UNLOCKED_SPECIES],
 huntProgress: {
 currentStage: 1,
@@ -44,7 +48,7 @@ const base = createDefaultSave();
 if (!raw || typeof raw !== "object") return base;
 const out = createDefaultSave();
 if (raw.bestScores && typeof raw.bestScores === "object") {
-for (const k of ["timed", "endless", "hunt"]) {
+for (const k of ["freeplay", "endless", "challenge", "timed", "hunt"]) {
 const v = Number(raw.bestScores[k]);
 out.bestScores[k] = Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
 }
@@ -56,9 +60,15 @@ out.tankersDestroyed = Math.max(0, Math.floor(Number(raw.tankersDestroyed) || 0)
 if (typeof raw.selectedShark === "string" && raw.selectedShark.length > 0) {
 out.selectedShark = raw.selectedShark;
 }
-if (raw.selectedMode === "timed" || raw.selectedMode === "endless" || raw.selectedMode === "hunt") {
+if (raw.selectedMode === "freeplay" || raw.selectedMode === "endless" || raw.selectedMode === "challenge") {
 out.selectedMode = raw.selectedMode;
+} else if (raw.selectedMode === "timed") {
+out.selectedMode = "challenge";
+} else if (raw.selectedMode === "hunt") {
+out.selectedMode = "challenge";
 }
+out.difficulty = ["easy", "normal", "hard"].includes(raw.difficulty) ? raw.difficulty : "normal";
+out.endlessBestWave = Math.max(1, Math.floor(Number(raw.endlessBestWave) || 1));
 const unlocked = new Set(DEFAULT_UNLOCKED_SPECIES);
 if (Array.isArray(raw.unlockedSpecies)) {
 for (const key of raw.unlockedSpecies) {
@@ -136,8 +146,26 @@ this._data.selectedShark = speciesKey;
 this.save();
 }
 setSelectedMode(modeId) {
-if (modeId === "timed" || modeId === "endless" || modeId === "hunt") {
+if (modeId === "freeplay" || modeId === "endless" || modeId === "challenge") {
 this._data.selectedMode = modeId;
+this.save();
+}
+}
+setDifficulty(difficulty) {
+if (["easy", "normal", "hard"].includes(difficulty)) {
+this._data.difficulty = difficulty;
+this.save();
+}
+}
+recordEndlessWave(wave) {
+const w = Math.max(1, Math.floor(Number(wave) || 1));
+if (w > (this._data.endlessBestWave || 1)) this._data.endlessBestWave = w;
+this.save();
+}
+saveEndlessProgress(score) {
+const clean = Math.max(0, Math.floor(Number(score) || 0));
+if (clean > (this._data.bestScores.endless || 0)) {
+this._data.bestScores.endless = clean;
 this.save();
 }
 }

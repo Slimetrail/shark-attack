@@ -95,11 +95,12 @@ renderer.setPixelRatio(currentDpr);
 }
 function resize(width, height) {
 if (disposed) return;
-const targetEl = canvas.parentElement || canvas;
-const rectW = targetEl ? targetEl.clientWidth : 0;
-const rectH = targetEl ? targetEl.clientHeight : 0;
-const w = Math.max(1, Math.round(width || rectW || canvas.width || (typeof window !== 'undefined' ? window.innerWidth : 844)));
-const h = Math.max(1, Math.round(height || rectH || canvas.height || (typeof window !== 'undefined' ? window.innerHeight : 390)));
+const w = Math.max(1, Math.round(width || window.innerWidth || document.documentElement.clientWidth || 844));
+const h = Math.max(1, Math.round(height || window.innerHeight || document.documentElement.clientHeight || 390));
+canvas.style.width = w + 'px';
+canvas.style.height = h + 'px';
+canvas.style.left = '0px';
+canvas.style.top = '0px';
 currentWidth = w;
 currentHeight = h;
 applyPixelRatio();
@@ -170,10 +171,7 @@ const observeTarget = canvas.parentElement || canvas;
 if (observeTarget) {
 ro = new ResizeObserver((entries) => {
 for (const entry of entries) {
-const cr = entry.contentRect;
-if (cr && cr.width > 0 && cr.height > 0) {
-resize(cr.width, cr.height);
-}
+resize();
 }
 });
 ro.observe(observeTarget);
@@ -182,6 +180,7 @@ ro.observe(observeTarget);
 if (typeof window !== 'undefined') {
 window.addEventListener('resize', onWindowResize, { passive: true });
 window.addEventListener('orientationchange', onOrientChange, { passive: true });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', onWindowResize, { passive: true });
 }
 function onQualityChange(fn) {
 qualityListeners.add(fn);
@@ -205,6 +204,7 @@ orientTimer = null;
 if (typeof window !== 'undefined') {
 window.removeEventListener('resize', onWindowResize);
 window.removeEventListener('orientationchange', onOrientChange);
+if (window.visualViewport) window.visualViewport.removeEventListener('resize', onWindowResize);
 }
 qualityListeners.clear();
 resizeListeners.clear();

@@ -931,3 +931,109 @@ left: calc(var(--safe-l) + 128px);
 bottom: calc(var(--safe-b) + 10px);
 }
 }
+
+/* Shark vc5 level challenges: bonus strip under the hunt goal, compact on short landscape phones. */
+.hud-challenge-strip {
+font-size: 10px;
+padding: 3px 10px;
+max-width: 100%;
+}
+.hud-challenge-strip .done {
+color: var(--mint);
+}
+@media (max-height: 420px) {
+.hud-challenge-strip {
+font-size: 9px;
+padding: 2px 8px;
+line-height: 1.2;
+}
+}
+
+/* vc7: Challenge stage boss bar */
+.hud-boss-bar { width: min(280px, 92%); padding: 5px 10px; border: 1px solid rgba(255,112,112,0.75); background: rgba(45,10,16,0.86); }
+.hud-boss-head { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 900; color: #ffd4d4; margin-bottom: 3px; }
+#hudBossHint { color: #ffd56b; font-size: 10px; }
+.hud-boss-fill { height: 100%; background: linear-gradient(90deg, #ff5252, #ff9800); border-radius: 999px; transition: width 0.15s ease; }
+
+/* vc7: mode selection, compact shark selection, and full-window rendering */
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+#c { position: fixed; left: 0; top: 0; width: 100%; height: 100%; max-width: none; max-height: none; }
+.title-options { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 14px; background: rgba(4, 18, 30, 0.76); border: 1px solid rgba(118,198,232,.3); max-width: min(720px, calc(100vw - 20px)); box-sizing: border-box; }
+.option-group { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.option-label { font-size: 12px; font-weight: 800; color: #d8f4ff; margin-right: 2px; }
+.title-mode-info { color: #e4f6ff; font-size: 12px; font-weight: 650; text-align: center; line-height: 1.3; }
+.title-status:empty { display: none; }
+.pick-options { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+.pick-options .option-group { flex: 0 0 auto; flex-wrap: nowrap; }
+.pick-stage-info { flex: 1 1 auto; min-width: 0; font-size: 12px; line-height: 1.3; color: #e4f6ff; font-weight: 700; overflow-wrap: anywhere; }
+.pick-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 10px; }
+.pick-body #pickList { min-width: 0; }
+.pick-preview { display: none; }
+.hud-challenge-strip { font-size: 12px; padding: 5px 12px; background: rgba(4,18,30,.84); }
+.hud-challenge-strip.low-energy { color: #ffb3a7; border-color: #ff806f; }
+.hud-extra { color: #ffd56b; }
+@media (min-width: 1000px) and (min-height: 521px) {
+.pickcard { width: min(1180px, calc(100vw - 40px)); height: auto; max-height: calc(100dvh - 32px); padding: 14px 16px; gap: 10px; }
+.pick-body { flex: 0 0 auto; height: 340px; }
+#pickList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: min-content; align-content: start; gap: 10px; overflow-x: hidden; overflow-y: auto; scroll-snap-type: none; touch-action: pan-y; padding-right: 6px; }
+#pickList .pick-shark { width: 100%; flex: none; align-self: stretch; padding: 7px; }
+#pickList .shark-thumb { aspect-ratio: 2.6 / 1; }
+.pick-preview { display: flex; position: relative; flex: 0 0 300px; flex-direction: column; border-radius: 12px; overflow: hidden; border: 1px solid rgba(118,198,232,.3); background: #0b3850; }
+#pickPreviewCanvas { display: block; width: 100%; height: 100%; min-height: 0; flex: 1; }
+#pickPreviewName { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font-size: 15px; font-weight: 900; color: #fff; text-shadow: 0 1px 4px #000; }
+}
+@media (min-width: 1000px) and (min-height: 521px) and (max-height: 650px) {
+.pick-body { height: 260px; }
+}
+@media (max-height: 520px) {
+.title-emblem-wrap { max-height: 32dvh; }
+.title-emblem { max-height: 30dvh; }
+.title-controls { gap: 4px; }
+.title-options { gap: 4px; padding: 5px 8px; }
+.title-options .mode-tab, .pick-options .mode-tab { min-height: 30px; padding: 3px 10px; font-size: 11px; }
+.title-cta { min-height: 40px; padding: 6px 28px; font-size: 18px; }
+.title-mode-info, .pick-stage-info { font-size: 10px; }
+.title-credits { display: none; }
+.pick-header { flex-wrap: nowrap; gap: 6px; }
+.pick-header .mode-tab { min-height: 32px; padding: 3px 10px; }
+.pick-options { gap: 7px; }
+.pick-mode-info { display: none; }
+#pickBack, #pickStartBtn { min-height: 36px; padding: 5px 14px; }
+#pickList .pick-shark { flex: 0 0 160px; }
+#pickList .shark-thumb { aspect-ratio: 2.7 / 1; }
+.hud-challenge-strip { font-size: 10px; padding: 3px 8px; line-height: 1.25; }
+}
+@media (max-height: 340px) {
+.title-emblem-wrap { max-height: 25dvh; }
+.title-emblem { max-height: 24dvh; }
+}
+
+/* Keep two complete rows of shark cards visible on desktop. */
+@media (min-width: 1000px) and (min-height: 521px) {
+.pick-body { height: 300px; }
+#pickList { grid-template-rows: repeat(2, 140px); grid-auto-rows: 140px; gap: 8px; }
+#pickList .pick-shark { height: 140px; box-sizing: border-box; padding: 5px 6px; gap: 1px; }
+#pickList .shark-thumb { aspect-ratio: auto; height: 76px; flex: 0 0 76px; }
+#pickList .shark-name { margin-top: 0; }
+.pick-preview { flex-basis: 340px; }
+}
+@media (min-width: 1000px) and (min-height: 521px) and (max-height: 650px) {
+.pick-body { height: 260px; }
+#pickList { grid-template-rows: repeat(2, 122px); grid-auto-rows: 122px; }
+#pickList .pick-shark { height: 122px; }
+#pickList .shark-thumb { height: 60px; flex-basis: 60px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+#pickList .pick-shark { flex: 0 0 190px; }
+#pickList .shark-thumb { aspect-ratio: 1.65 / 1; }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+#pickList .pick-shark { flex: 0 0 160px; }
+#pickList .shark-thumb { aspect-ratio: 2.2 / 1; }
+}
+
+@media (orientation: landscape) and (min-height: 341px) and (max-height: 520px) {
+#pickUi #pickList .pick-shark { flex: 0 0 220px !important; }
+#pickUi #pickList .shark-thumb { aspect-ratio: 1.5 / 1 !important; }
+}

@@ -14,6 +14,10 @@ tankerBox: q("#hudTankerBox"),
 tankerStatus: q("#hudTankerStatus"),
 tankerFill: q("#hudTankerFill"),
 huntStrip: q("#hudHuntStrip"),
+challengeStrip: q("#hudChallengeStrip"),
+bossBar: q("#hudBossBar"),
+bossName: q("#hudBossName"),
+bossFill: q("#hudBossFill"),
 breachCue: q("#hudBreachCue"),
 warnBadge: q("#hudWarnBadge"),
 toast: q("#hudToast"),
@@ -31,7 +35,9 @@ if (this.cb && this.cb.onPause) this.cb.onPause();
 });
 }
 if (this._els.huntStrip) this._els.huntStrip.classList.add("hide");
+if (this._els.bossBar) this._els.bossBar.classList.add("hide");
 this._lastHuntText = null;
+this._lastChallengeText = null;
 }
 _setRunControls(visible) {
 if (this._els.boostBtn) this._els.boostBtn.classList.toggle("hide", !visible);
@@ -56,6 +62,7 @@ this._toastTimer = 0;
 }
 if (this._els.toast) this._els.toast.classList.add("hide");
 }
+showToast(text) { this._showToast(text); }
 _showToast(text) {
 const el = this._els.toast;
 if (!el) return;
@@ -125,6 +132,69 @@ e.huntStrip.classList.remove("hide");
 e.huntStrip.hidden = false;
 } else {
 e.huntStrip.classList.add("hide");
+}
+}
+if (e.challengeStrip && hud.modeId !== "challenge") {
+const diffName = String(hud.difficulty || "normal").toUpperCase();
+let text = "";
+if (hud.modeId === "endless") {
+const next = Math.max(1, Math.ceil(30 - ((hud.timeS || 0) % 30)));
+text = "ENDLESS · " + diffName + " · WAVE " + hud.endlessWave + " · Next wave " + next + "s · ENERGY " + Math.ceil(hud.hunger || 0) + "%" +
+(hud.combo > 1 ? " · COMBO " + hud.combo + " (×" + hud.comboMultiplier + ")" : "") +
+" · HIGH SCORE " + Number(hud.endlessBest || 0).toLocaleString();
+} else {
+text = "FREE PLAY · " + diffName + " · Eat and grow · No time limit";
+}
+if (hud.difficulty === "easy") text += " · SHIELDS " + (hud.shields || 0);
+if (text !== this._lastChallengeText) {
+e.challengeStrip.textContent = text;
+this._lastChallengeText = text;
+}
+e.challengeStrip.classList.toggle("low-energy", hud.modeId === "endless" && hud.hunger < 25);
+e.challengeStrip.classList.remove("hide");
+} else if (e.challengeStrip) {
+e.challengeStrip.classList.remove("low-energy");
+const ch = hud.challenges;
+if (Array.isArray(ch) && ch.length) {
+const text = ch.map((c) => c.label + " " + c.current + "/" + c.target + (c.done ? " ✓" : "")).join(" · ") + "|" + hud.difficulty + "|" + hud.shields + "|" + hud.tankerFinale + "|" + Boolean(hud.boss);
+if (text !== this._lastChallengeText) {
+e.challengeStrip.textContent = "";
+const head = document.createElement("span");
+head.textContent = `STAGE ${hud.challengeLevel || 1} GOALS`;
+if (hud.tankerFinale) {
+head.textContent = "FINAL GOAL · Destroy the tanker with a FULL BREACH";
+} else if (hud.boss) {
+head.textContent = "STAGE " + (hud.challengeLevel || 1) + " · Defeat the boss";
+}
+e.challengeStrip.appendChild(head);
+for (const c of ch) {
+e.challengeStrip.appendChild(document.createTextNode(" · "));
+const sp = document.createElement("span");
+if (c.done) sp.className = "done";
+sp.textContent = c.label + " " + c.current + "/" + c.target + (c.done ? " ✓" : "");
+e.challengeStrip.appendChild(sp);
+}
+const extra = document.createElement("span");
+extra.className = "hud-extra";
+extra.textContent = " · " + String(hud.difficulty || "normal").toUpperCase() + (hud.difficulty === "easy" ? " · SHIELDS " + (hud.shields || 0) : "");
+e.challengeStrip.appendChild(extra);
+this._lastChallengeText = text;
+}
+e.challengeStrip.classList.remove("hide");
+} else {
+e.challengeStrip.classList.add("hide");
+}
+}
+if (e.bossBar) {
+const b = hud.boss;
+if (b) {
+if (e.bossName) e.bossName.textContent = `BOSS: ${b.name} (${b.hp}/${b.maxHp})`;
+const hint = document.getElementById("hudBossHint");
+if (hint) hint.textContent = (hud.bossDirection < 0 ? "← " : "") + "BOOST TO RAM" + (hud.bossDirection > 0 ? " →" : "");
+if (e.bossFill) e.bossFill.style.width = `${Math.max(0, Math.round((b.hp / Math.max(1, b.maxHp)) * 100))}%`;
+e.bossBar.classList.remove("hide");
+} else {
+e.bossBar.classList.add("hide");
 }
 }
 if (e.warnBadge) {

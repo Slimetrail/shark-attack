@@ -1,6 +1,6 @@
 export const MODES = Object.freeze({
-timed: Object.freeze({
-id: "timed",
+freeplay: Object.freeze({
+id: "freeplay",
 label: "FREE PLAY",
 shortLabel: "FREE PLAY",
 tagline: "Eat, grow and explore with no time limit",
@@ -12,22 +12,41 @@ endless: Object.freeze({
 id: "endless",
 label: "ENDLESS",
 shortLabel: "ENDLESS",
-tagline: "Survive and grow into the deep abyss",
+tagline: "Survive escalating waves. Keep eating to stay fed!",
 timeLimitS: null,
 incomeMult: 1.0,
 hasStages: false,
 }),
-hunt: Object.freeze({
-id: "hunt",
-label: "OCEAN HUNT",
-shortLabel: "OCEAN HUNT",
-tagline: "Complete stage hunts to unlock all 20 sharks",
+challenge: Object.freeze({
+id: "challenge",
+label: "CHALLENGE",
+shortLabel: "CHALLENGE",
+tagline: "Complete 3 goals, then defeat the boss",
 timeLimitS: null,
-incomeMult: 0.75,
+incomeMult: 1.0,
 hasStages: true,
 }),
 });
-export const MODE_LIST = Object.freeze([MODES.timed, MODES.endless, MODES.hunt]);
+export const MODE_LIST = Object.freeze([MODES.challenge, MODES.endless, MODES.freeplay]);
+export const DIFFICULTIES = Object.freeze({
+easy: Object.freeze({ id: "easy", label: "EASY", growth: 1.35, predatorSpeed: 0.78, damage: 0.55, bossHp: -1, score: 1, shields: 2, description: "Faster growth, slower predators, 2 shields" }),
+normal: Object.freeze({ id: "normal", label: "NORMAL", growth: 1.0, predatorSpeed: 1.0, damage: 1.0, bossHp: 0, score: 1.25, shields: 0, description: "Standard predators and growth · 1.25× score" }),
+hard: Object.freeze({ id: "hard", label: "HARD", growth: 0.85, predatorSpeed: 1.18, damage: 1.4, bossHp: 2, score: 1.5, shields: 0, description: "Faster predators, tougher bosses · 1.5× score" }),
+});
+export function getDifficulty(id) {
+return DIFFICULTIES[id] || DIFFICULTIES.normal;
+}
+export const STAGE_BOSSES = Object.freeze({
+1: Object.freeze({ name: "Reef Alpha Shark", kind: "enemy_shark", scaleMul: 1.45, hp: 3, damage: 24 }),
+2: Object.freeze({ name: "Tidebreaker Orca", kind: "predator_orca", scaleMul: 1.35, hp: 4, damage: 28 }),
+3: Object.freeze({ name: "Twilight Angler", kind: "predator_anglerfish", scaleMul: 1.6, hp: 4, damage: 30 }),
+4: Object.freeze({ name: "Abyssal Ichthyosaur", kind: "predator_ichthyosaur", scaleMul: 1.35, hp: 5, damage: 32 }),
+5: Object.freeze({ name: "Titan Plesiosaur", kind: "predator_plesiosaur", scaleMul: 1.35, hp: 5, damage: 35 }),
+6: Object.freeze({ name: "Mosasaur Sovereign", kind: "predator_mosasaur", scaleMul: 1.35, hp: 6, damage: 38 }),
+});
+export function getStageBoss(stageId) {
+return STAGE_BOSSES[stageId] || STAGE_BOSSES[1];
+}
 export const SPECIES_UNLOCK_LEVEL = Object.freeze({
 white: 1,
 tiger: 1,
@@ -115,7 +134,9 @@ unlockSpecies: Object.freeze(["lantern", "greenland"]),
 }),
 ]);
 export function getMode(modeId) {
-return MODES[modeId] || MODES.timed;
+if (modeId === "timed") return MODES.challenge;
+if (modeId === "hunt") return MODES.challenge;
+return MODES[modeId] || MODES.freeplay;
 }
 export function getHuntStage(stageId) {
 const idx = Math.max(0, Math.min(HUNT_STAGES.length - 1, Math.floor(Number(stageId) || 1) - 1));

@@ -1,5 +1,6 @@
 import { SHARK_SPECIES, SHARK_SPECIES_BY_KEY } from "../config/depth-config.js";
-import { MODE_LIST, SPECIES_UNLOCK_LEVEL, getMode, getHuntStage } from "../game/modes.js";
+import { MODE_LIST, SPECIES_UNLOCK_LEVEL, getMode, getHuntStage, DIFFICULTIES, getDifficulty, getStageBoss } from "../game/modes.js";
+import { evaluateChallenges } from "../game/challenges.js";
 const ZONE_LABELS = ["Sunlit Reef", "Open Water", "Twilight Deep", "Abyss"];
 const PORTRAIT_DIR = "assets-v2/ui/select/";
 // Old shared inline SVG silhouette, kept verbatim as the per-card fallback if a portrait fails to load.
@@ -36,7 +37,7 @@ constructor(root, callbacks = {}) {
 this.root = root;
 this.cb = callbacks;
 this._selectedShark = "white";
-this._selectedMode = "timed";
+this._selectedMode = "freeplay";
 this._unlockedSet = new Set(["white", "tiger", "blacktip"]);
 this._huntStageId = 1;
 this._els = {
@@ -68,10 +69,12 @@ this.cb.onBack && this.cb.onBack();
 });
 }
 }
-show({ selectedShark, selectedMode, unlockedSpecies, huntStageId }) {
+show({ selectedShark, selectedMode, unlockedSpecies, huntStageId, difficulty = "normal", endlessBest = 0 }) {
+this._difficulty = getDifficulty(difficulty).id;
+this._endlessBest = endlessBest;
 this._unlockedSet = new Set(unlockedSpecies || ["white", "tiger", "blacktip"]);
 this._selectedShark = this._unlockedSet.has(selectedShark) ? selectedShark : "white";
-this._selectedMode = selectedMode || "timed";
+this._selectedMode = selectedMode || "freeplay";
 this._huntStageId = huntStageId || 1;
 this._renderModeTabs();
 this._renderList();
@@ -121,7 +124,7 @@ const bellyCol = (sp.colors && sp.colors.belly) || "#eceff1";
 card.innerHTML = `
 <div class="shark-thumb" style="--body:${bodyCol};--hi:${hiCol};--belly:${bellyCol}">
 <img class="shark-portrait" src="${PORTRAIT_DIR}${encodeURIComponent(sp.key)}.webp" alt="${sp.name}" draggable="false" decoding="async">
-${unlocked ? "" : `<span class="lock-pill">LVL ${reqLvl}</span>`}
+${unlocked ? "" : `<span class="lock-pill">Size ${reqLvl}</span>`}
 </div>
 <div class="shark-name">${sp.name}</div>
 <div class="shark-status">${
@@ -169,20 +172,57 @@ if (this._els.barJump) {
 this._els.barJump.style.width = `${((sp.bars && sp.bars.Jump) || 3) * 20}%`;
 }
 if (this._els.modeLabel) {
-if (mode.id === "hunt") {
+if (mode.id === "challenge") {
 const stg = getHuntStage(this._huntStageId);
-this._els.modeLabel.textContent = `OCEAN HUNT · STAGE ${stg.id}`;
+this._els.modeLabel.textContent = `CHALLENGE · STAGE ${stg.id}`;
 } else {
 this._els.modeLabel.textContent = mode.label;
 }
 }
 if (this._els.modeTagline) {
-if (mode.id === "hunt") {
+if (mode.id === "challenge") {
 const stg = getHuntStage(this._huntStageId);
-this._els.modeTagline.textContent = `${stg.name}: ${stg.summary}`;
+this._els.modeTagline.textContent = `${stg.name}: Complete 3 goals & defeat the boss.`;
 } else {
 this._els.modeTagline.textContent = mode.tagline;
 }
 }
+const diff = getDifficulty(this._difficulty || "normal");
+const diffEl = this.root.querySelector("#pickDifficulty");
+if (diffEl) {
+diffEl.innerHTML = '<span class="option-label">Difficulty</span>';
+for (const d of Object.values(DIFFICULTIES)) {
+const b = document.createElement("button");
+b.type = "button";
+b.className = "mode-tab" + (d.id === diff.id ? " active" : "");
+b.textContent = d.label;
+b.setAttribute("data-difficulty", d.id);
+b.setAttribute("aria-pressed", String(d.id === diff.id));
+b.addEventListener("click", () => {
+this._difficulty = d.id;
+this.cb.onSelectDifficulty && this.cb.onSelectDifficulty(d.id);
+this._renderDetail();
+});
+diffEl.appendChild(b);
+}
+}
+const info = this.root.querySelector("#pickStageInfo");
+if (info) {
+if (mode.id === "challenge") {
+const stg = getHuntStage(this._huntStageId);
+const goals = evaluateChallenges(stg.id, null, {}).map(c => c.label).join(" · ");
+info.textContent = stg.name + ": " + goals + " → " + getStageBoss(stg.id).name + (stg.id === 6 ? " → Tanker finale" : "");
+} else if (mode.id === "endless") {
+info.textContent = "High Score: " + Number(this._endlessBest || 0).toLocaleString() + " · New wave every 30 s · Keep eating to refill energy";
+} else {
+info.textContent = diff.description + " · Explore and grow at your own pace";
+}
+}
+if (this._els.startBtn) {
+this._els.startBtn.textContent = mode.id === "challenge" ? "START CHALLENGE" : mode.id === "endless" ? "START ENDLESS" : "START FREE PLAY";
+}
+const previewName = this.root.querySelector("#pickPreviewName");
+if (previewName) previewName.textContent = sp.name;
+this.previewSpecies = sp.key;
 }
 }

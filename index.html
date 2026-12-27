@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="build" content="64.12">
+<meta name="build" content="64.13">
 <title>Shark Attack</title>
-<link rel="stylesheet" href="slimesplash/splash.css?v=64.12">
-<link rel="stylesheet" href="app.css?v=64.12">
+<link rel="stylesheet" href="slimesplash/splash.css?v=64.13">
+<link rel="stylesheet" href="app.css?v=64.13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -157,12 +157,17 @@
     held: function () { return { ctx: pausedCtx.length, media: pausedMedia.length }; }
   };
 })();
-/* WO-AUDIO-PAUSE-ON-BACKGROUND end */</script><script src="slimesplash/splash.js?v=64.12" data-base="slimesplash/" data-sound="1"></script><canvas id="c" aria-label="Shark Attack 3D Ocean"></canvas>
+/* WO-AUDIO-PAUSE-ON-BACKGROUND end */</script><script src="slimesplash/splash.js?v=64.13" data-base="slimesplash/" data-sound="1"></script><canvas id="c" aria-label="Shark Attack 3D Ocean"></canvas>
 <section id="titleUi" class="ui">
 <div class="title-emblem-wrap">
 <img src="assets-v2/ui/title_shark_attack_v2.webp" alt="SHARK ATTACK" class="title-emblem">
 </div>
 <div class="title-controls">
+<div class="title-options">
+<div id="titleModeTabs" class="option-group" role="group" aria-label="Game mode"></div>
+<div id="titleDifficulty" class="option-group" role="group" aria-label="Difficulty"><span class="option-label">Difficulty</span></div>
+<div id="titleModeInfo" class="title-mode-info"></div>
+</div>
 <button id="titlePlayBtn" type="button" class="btn btn-primary title-cta">PLAY</button>
 <div class="title-row">
 <button id="titleSoundBtn" type="button" class="btn btn-sm">Sound: ON</button>
@@ -172,7 +177,7 @@
 </div>
 <div id="titleStatusMsg" class="title-status" aria-live="polite"></div>
 <div class="title-credits">Designed and created by SlimeTrail Productions</div>
-<div id="titleBuildLabel" class="title-build">Build 64 · Version 12</div>
+<div id="titleBuildLabel" class="title-build">Build 64 · Version 13</div>
 </div>
 </section>
 <section id="pickUi" class="ui hide" aria-label="Choose Your Shark">
@@ -182,7 +187,14 @@
 <div id="pickModeTabs" class="pick-modes" role="tablist" aria-label="Game Modes"></div>
 <div id="pickUnlockedBadge" class="unlocked-badge">3 / 20 UNLOCKED</div>
 </header>
+<div class="pick-options">
+<div id="pickDifficulty" class="option-group" role="group" aria-label="Difficulty"><span class="option-label">Difficulty</span></div>
+<div id="pickStageInfo" class="pick-stage-info"></div>
+</div>
+<div class="pick-body">
 <div id="pickList" role="listbox" aria-label="Shark Species"></div>
+<div class="pick-preview"><canvas id="pickPreviewCanvas" aria-label="Selected shark 3D model"></canvas><span id="pickPreviewName">Great White</span></div>
+</div>
 <footer class="pick-footer">
 <div class="pick-detail">
 <div id="pickDetailName" class="pick-detail-title">Great White</div>
@@ -194,12 +206,12 @@
 </div>
 </div>
 <div class="pick-mode-info">
-<strong id="pickModeLabel">OCEAN HUNT</strong>
+<strong id="pickModeLabel">CHALLENGE</strong>
 <small id="pickModeTagline">Complete stage hunts to unlock all 20 sharks</small>
 </div>
 <div class="pick-actions">
 <button id="pickBack" type="button" class="btn">Back</button>
-<button id="pickStartBtn" type="button" class="btn btn-primary">START HUNT</button>
+<button id="pickStartBtn" type="button" class="btn btn-primary">START CHALLENGE</button>
 </div>
 </footer>
 </div>
@@ -237,6 +249,11 @@
 <div id="hudToast" class="hud-toast hide" role="status" aria-live="polite"></div>
 <div id="hudBreachCue" class="hud-breach-cue hide">Swim down, then surge UP fast for a FULL BREACH!</div>
 <div id="hudHuntStrip" class="hud-glass hud-hunt-strip hide"></div>
+<div id="hudChallengeStrip" class="hud-glass hud-hunt-strip hud-challenge-strip hide"></div>
+<div id="hudBossBar" class="hud-glass hud-boss-bar hide" role="status" aria-live="polite">
+<div class="hud-boss-head"><span id="hudBossName">BOSS</span><span id="hudBossHint">BOOST TO RAM!</span></div>
+<div class="mini-track"><div id="hudBossFill" class="hud-boss-fill" style="width:100%"></div></div>
+</div>
 <div id="hudTankerBox" class="hud-glass hud-tanker-box hide">
 <div class="hud-tanker-head">
 <span>TANKER BREACH</span>
@@ -273,7 +290,7 @@
 </section>
 <section id="onboardUi" class="ui modal-backdrop hide" role="dialog" aria-modal="true" aria-label="How to Play">
 <div class="modal-card">
-<h2>HOW TO HUNT</h2>
+<h2>HOW TO PLAY</h2>
 <ul id="onboardList" class="onboard-list"></ul>
 <div class="modal-row">
 <button id="onboardGotItBtn" type="button" class="btn btn-primary">Got it</button>
@@ -310,5 +327,5 @@
 <div id="rot">
 <div>Turn your phone sideways<br><small>Shark Attack plays in landscape</small></div>
 </div>
-<script type="module" src="src/main.js?v=64.12"></script></body>
+<script type="module" src="src/main.js?v=64.13"></script></body>
 </html>
