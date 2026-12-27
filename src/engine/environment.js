@@ -888,6 +888,7 @@ depthScenery.update(safeDt, {
   camX,
   camY,
   camZ: state.camZ,
+  depthRaw,
   verticalSpanM,
   blend,
   fogColor: _cFogOut,

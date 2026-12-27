@@ -576,6 +576,201 @@ export function createDepthScenery(root) {
   updraftInst.name = 'SA_AbyssUpdrafts';
   group.add(updraftInst);
 
+  // =========================================================================
+  // 4. DEEP ABYSS EASTER EGG (t3467u) — Bioluminescent Underwater Mothership
+  //    & Floating Glowing Aliens (smoothly fades in at depthRaw 4.2 -> 5.0,
+  //    ~252m..300m deep, completely invisible in Shallows/Twilight/upper Abyss)
+  // =========================================================================
+  const abyssShipGeo = new THREE.PlaneGeometry(1.0, 1.0, 1, 1);
+  const abyssShipUniforms = {
+    uTime: { value: 0 },
+    uOpacity: { value: 0 },
+  };
+  const abyssShipMat = new THREE.ShaderMaterial({
+    uniforms: abyssShipUniforms,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uOpacity;
+      varying vec2 vUv;
+
+      void main() {
+        if (uOpacity <= 0.005) discard;
+        // Centered coordinates: x in [-1, 1], y in [-1, 1]
+        vec2 p = (vUv - 0.5) * 2.0;
+        float ax = abs(p.x);
+
+        // Sweeping organic-crystalline underwater mothership silhouette (The Abyss aesthetic)
+        // 1. Main broad sweeping wing-hull
+        float wingArch = -0.14 * ax * ax + 0.06 * sin(ax * 4.5);
+        float hullTop = (0.34 - 0.28 * pow(ax, 1.35)) + wingArch;
+        float hullBot = (-0.22 + 0.16 * pow(ax, 1.6)) + wingArch;
+        float inHullX = smoothstep(0.92, 0.78, ax);
+        float hullMask = smoothstep(hullBot - 0.04, hullBot + 0.03, p.y)
+                       * smoothstep(hullTop + 0.04, hullTop - 0.03, p.y)
+                       * inHullX;
+
+        // 2. Upper translucent cathedral spire / dome
+        float domeH = 0.54 * exp(-pow(ax / 0.30, 2.0));
+        float domeMask = smoothstep(0.0, 0.06, p.y)
+                       * smoothstep(domeH + 0.03, domeH - 0.03, p.y)
+                       * smoothstep(0.36, 0.22, ax);
+
+        // 3. Lower crystalline keel / light-bell
+        float keelD = -0.44 * exp(-pow(ax / 0.26, 2.0));
+        float keelMask = smoothstep(0.04, -0.04, p.y)
+                       * smoothstep(keelD - 0.04, keelD + 0.03, p.y)
+                       * smoothstep(0.32, 0.18, ax);
+
+        // 4. Swept translucent outer manta wingtips
+        float finY = -0.06 - 0.10 * ax + 0.03 * sin(uTime * 1.1 + ax * 5.0);
+        float finThick = 0.065 * (1.0 - smoothstep(0.45, 0.96, ax));
+        float finMask = smoothstep(finThick + 0.03, finThick - 0.01, abs(p.y - finY))
+                      * smoothstep(0.35, 0.55, ax)
+                      * smoothstep(0.98, 0.84, ax);
+
+        float body = clamp(max(max(hullMask, domeMask), max(keelMask, finMask * 0.85)), 0.0, 1.0);
+
+        // Internal luminous curved ribs
+        float ribs = pow(sin(ax * 26.0 - abs(p.y) * 9.0 + uTime * 0.7) * 0.5 + 0.5, 4.0) * body;
+        float rimGlow = body * (1.0 - smoothstep(0.0, 0.18, min(abs(p.y - hullTop), abs(p.y - hullBot)))) * 0.85;
+
+        // Pulsing bioluminescent window galleries along central deck & spire
+        float deckBand = exp(-pow((p.y - (wingArch + 0.02)) / 0.042, 2.0)) * smoothstep(0.76, 0.58, ax);
+        float winDots = smoothstep(0.35, 0.85, sin(p.x * 46.0 + uTime * 0.9) * 0.5 + 0.5);
+        float windows = deckBand * winDots;
+
+        float spireBand = exp(-pow((p.y - 0.24) / 0.032, 2.0)) * smoothstep(0.24, 0.14, ax);
+        float spireWins = spireBand * smoothstep(0.3, 0.85, sin(p.x * 38.0 - uTime * 1.2) * 0.5 + 0.5);
+
+        // Central pulsing energy core
+        float coreDist = length(vec2(p.x * 1.5, (p.y - 0.03) * 1.9));
+        float corePulse = 0.78 + 0.22 * sin(uTime * 1.8);
+        float coreGlow = exp(-coreDist * coreDist * 5.2) * corePulse;
+
+        // Ethereal outer bioluminescent aura halo & downward light veil
+        float auraDist = length(vec2(p.x * 0.95, p.y * 1.35));
+        float aura = exp(-auraDist * auraDist * 2.4) * 0.42;
+        float downVeil = exp(-pow(ax / 0.34, 2.0)) * smoothstep(0.0, -0.35, p.y) * smoothstep(-0.98, -0.45, p.y) * 0.24;
+
+        // Palette: translucent deep-sea cyan, luminous magenta-violet, warm bioluminescent gold-white
+        vec3 hullCol = mix(vec3(0.06, 0.42, 0.62), vec3(0.22, 0.82, 0.96), smoothstep(-0.25, 0.38, p.y));
+        vec3 ribCol  = mix(vec3(0.20, 0.95, 1.00), vec3(0.76, 0.38, 1.00), smoothstep(0.15, 0.75, ax));
+        vec3 winCol  = vec3(1.00, 0.88, 0.62);
+        vec3 auraCol = mix(vec3(0.12, 0.78, 0.96), vec3(0.62, 0.30, 0.98), smoothstep(0.0, 0.8, ax));
+
+        vec3 col = auraCol * (aura + downVeil);
+        col = mix(col, hullCol, body * 0.78);
+        col += ribCol * (ribs * 0.62 + rimGlow * 0.48);
+        col += winCol * (windows * 1.05 + spireWins * 0.95);
+        col += vec3(0.65, 0.96, 1.00) * coreGlow * 0.85;
+
+        float alpha = clamp(body * 0.82 + aura * 0.85 + downVeil + coreGlow * 0.45 + (windows + spireWins) * 0.5, 0.0, 1.0) * uOpacity;
+        if (alpha < 0.006) discard;
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const abyssShipMesh = new THREE.Mesh(abyssShipGeo, abyssShipMat);
+  abyssShipMesh.frustumCulled = false;
+  abyssShipMesh.visible = false;
+  abyssShipMesh.renderOrder = -3;
+  abyssShipMesh.name = 'SA_AbyssEasterSpaceship';
+  group.add(abyssShipMesh);
+
+  // 10 Graceful Floating Glowing Aliens orbiting around the Abyss Spaceship
+  const ALIEN_COUNT = 10;
+  const abyssAlienGeo = new THREE.PlaneGeometry(1.0, 1.0, 1, 1);
+  const abyssAlienUniforms = {
+    uTime: { value: 0 },
+    uOpacity: { value: 0 },
+  };
+  const abyssAlienMat = new THREE.ShaderMaterial({
+    uniforms: abyssAlienUniforms,
+    vertexShader: `
+      varying vec2 vUv;
+      varying float vSeed;
+      void main() {
+        vUv = uv;
+        vSeed = instanceMatrix[3][0] * 0.37 + instanceMatrix[3][1] * 0.23;
+        gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      varying float vSeed;
+
+      void main() {
+        if (uOpacity <= 0.005) discard;
+        vec2 p = (vUv - 0.5) * 2.0;
+        float ax = abs(p.x);
+        float sway = sin(uTime * 2.1 + vSeed * 4.0);
+
+        // Luminous alien head (slender translucent oval at top)
+        vec2 hp = vec2(p.x * 2.3, (p.y - 0.44) * 1.9);
+        float head = exp(-dot(hp, hp) * 6.0);
+        // Subtle bright alien eyes
+        float eyes = exp(-dot(vec2((ax - 0.09) * 11.0, (p.y - 0.45) * 14.0), vec2((ax - 0.09) * 11.0, (p.y - 0.45) * 14.0)));
+
+        // Slender glowing torso / core
+        vec2 tp = vec2(p.x * 3.4, (p.y - 0.04) * 1.45);
+        float torso = exp(-dot(tp, tp) * 4.2);
+
+        // Graceful sweeping bioluminescent wing-arms (undulating gently)
+        float wingCurve = 0.16 + 0.14 * sin(ax * 3.4 - sway * 0.55) - 0.22 * ax * ax;
+        float wingThick = 0.14 * (1.0 - smoothstep(0.15, 0.88, ax));
+        float wings = exp(-pow((p.y - wingCurve) / max(0.035, wingThick), 2.0))
+                    * smoothstep(0.92, 0.12, ax) * 0.88;
+
+        // Flowing translucent lower tendrils / tail
+        float tailWiggle = sin(p.y * 9.0 - uTime * 3.2 + vSeed * 3.0) * 0.10 * max(0.0, -p.y);
+        float t1 = exp(-pow((p.x - tailWiggle) / 0.09, 2.0));
+        float t2 = exp(-pow((ax - 0.16 - tailWiggle * 0.5) / 0.06, 2.0)) * 0.65;
+        float tendrils = (t1 + t2) * smoothstep(0.05, -0.18, p.y) * smoothstep(-0.96, -0.35, p.y);
+
+        // Soft surrounding bioluminescent halo
+        float halo = exp(-dot(p, p) * 2.2) * 0.30;
+
+        float body = clamp(head * 1.15 + torso + wings * 0.85 + tendrils * 0.8, 0.0, 1.0);
+        float pulse = 0.78 + 0.22 * sin(uTime * 2.4 + vSeed * 5.0);
+
+        float huePick = fract(abs(vSeed) * 1.37);
+        vec3 colCyan   = vec3(0.24, 0.96, 1.00);
+        vec3 colViolet = vec3(0.78, 0.42, 1.00);
+        vec3 colRose   = vec3(1.00, 0.58, 0.88);
+        vec3 baseCol = huePick < 0.5 ? mix(colCyan, colViolet, huePick * 2.0) : mix(colViolet, colRose, (huePick - 0.5) * 2.0);
+
+        vec3 col = baseCol * (body * 0.95 + halo) + vec3(0.95, 1.0, 1.0) * (head * 0.55 + torso * 0.35 + eyes * 0.8);
+        float alpha = clamp((body * 0.92 + halo * 0.75) * pulse, 0.0, 1.0) * uOpacity;
+        if (alpha < 0.008) discard;
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const abyssAlienInst = new THREE.InstancedMesh(abyssAlienGeo, abyssAlienMat, ALIEN_COUNT);
+  abyssAlienInst.frustumCulled = false;
+  abyssAlienInst.visible = false;
+  abyssAlienInst.renderOrder = -2;
+  abyssAlienInst.name = 'SA_AbyssEasterAliens';
+  group.add(abyssAlienInst);
+
+
   let elapsed = 0;
 
   function halfHAtZ(camZ, z) {
@@ -818,6 +1013,54 @@ export function createDepthScenery(root) {
       }
       updraftInst.instanceMatrix.needsUpdate = true;
     }
+
+    // ---------------------------------------------------------------------
+    // 4. DEEP ABYSS EASTER EGG (t3467u): Bioluminescent Spaceship + Aliens
+    //    Fades in smoothly only when really deep (depthRaw 4.2 -> 5.0, ~252m..300m)
+    // ---------------------------------------------------------------------
+    const depthRaw = Number.isFinite(ctx.depthRaw) ? ctx.depthRaw : Math.max(0, -camY / 60);
+    const eT = Math.max(0, Math.min(1, (depthRaw - 4.2) / 0.8));
+    const easterVis = titleMode ? 0 : (eT * eT * (3 - 2 * eT));
+
+    abyssShipUniforms.uTime.value = elapsed;
+    abyssShipUniforms.uOpacity.value = easterVis;
+    abyssShipMesh.visible = easterVis > 0.01;
+
+    abyssAlienUniforms.uTime.value = elapsed;
+    abyssAlienUniforms.uOpacity.value = easterVis;
+    abyssAlienInst.visible = easterVis > 0.01;
+
+    if (easterVis > 0.01) {
+      const zShip = -34.0;
+      const hhShip = halfHAtZ(camZ, zShip);
+      // Gentle slow horizontal parallax & majestic distant hover
+      const shipOffsetX = Math.sin(camX * 0.008 + elapsed * 0.08) * hhShip * 0.45;
+      const shipX = camX + shipOffsetX;
+      const shipY = camY + hhShip * 0.14 + Math.sin(elapsed * 0.45) * hhShip * 0.06;
+      const shipW = hhShip * 2.15;
+      const shipH = hhShip * 1.18;
+      abyssShipMesh.position.set(shipX, shipY, zShip);
+      abyssShipMesh.scale.set(shipW, shipH, 1);
+
+      // 10 floating glowing aliens orbiting gracefully around the spaceship
+      for (let i = 0; i < ALIEN_COUNT; i++) {
+        const ang = (i / ALIEN_COUNT) * Math.PI * 2 + elapsed * (0.16 + (i % 3) * 0.05) * (i % 2 === 0 ? 1 : -1);
+        const orbitRx = shipW * (0.36 + (i % 4) * 0.10);
+        const orbitRy = shipH * (0.34 + ((i + 1) % 3) * 0.14);
+        const ax = shipX + Math.cos(ang) * orbitRx;
+        const ay = shipY + Math.sin(ang) * orbitRy + Math.sin(elapsed * 1.1 + i * 1.7) * hhShip * 0.04;
+        const az = -26.0 - (i % 4) * 1.8;
+        const aSize = hhShip * (0.20 + (i % 3) * 0.055);
+        _pos.set(ax, ay, az);
+        _euler.set(0, 0, Math.sin(elapsed * 0.9 + i * 1.3) * 0.16);
+        _quat.setFromEuler(_euler);
+        _scl.set(aSize, aSize * 1.25, 1);
+        _mat4.compose(_pos, _quat, _scl);
+        abyssAlienInst.setMatrixAt(i, _mat4);
+      }
+      abyssAlienInst.instanceMatrix.needsUpdate = true;
+    }
+
   }
 
   function dispose() {
@@ -830,6 +1073,8 @@ export function createDepthScenery(root) {
     monolithGeo.dispose(); monolithMat.dispose();
     orbGeo.dispose(); orbMat.dispose();
     updraftGeo.dispose(); updraftMat.dispose();
+    abyssShipGeo.dispose(); abyssShipMat.dispose();
+    abyssAlienGeo.dispose(); abyssAlienMat.dispose();
     root.remove(group);
   }
 
