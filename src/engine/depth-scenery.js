@@ -48,6 +48,7 @@ function buildKelpGeometry() {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  g.userData.kelpVerts = pos;
   return g;
 }
 
@@ -133,6 +134,7 @@ export function createDepthScenery(root) {
   const kelpGeo = buildKelpGeometry();
   const kelpMidUniforms = {
     uTime: { value: 0 },
+    uKelpMaxY: { value: -0.6 },
     uOpacity: { value: 1 },
     uFogColor: { value: new THREE.Color('#4FA9CF') },
     uBaseColor: { value: new THREE.Color('#094246') },
@@ -144,12 +146,14 @@ export function createDepthScenery(root) {
       uniform float uTime;
       varying vec2 vUv;
       varying float vFogDepth;
+      varying float vWorldY;
       void main() {
         vUv = uv;
         vec3 p = position;
         float h = clamp(uv.y, 0.0, 1.0);
         float instSeed = instanceMatrix[3][0] * 0.17 + instanceMatrix[3][2] * 0.31;
         p.x += sin(uTime * 1.35 + instSeed + h * 4.5) * 0.28 * h * h;
+        vWorldY = (modelMatrix * instanceMatrix * vec4(p, 1.0)).y;
         vec4 mv = modelViewMatrix * instanceMatrix * vec4(p, 1.0);
         vFogDepth = -mv.z;
         gl_Position = projectionMatrix * mv;
@@ -162,8 +166,11 @@ export function createDepthScenery(root) {
       uniform vec3 uTipColor;
       varying vec2 vUv;
       varying float vFogDepth;
+      varying float vWorldY;
+      uniform float uKelpMaxY;
       void main() {
         if (uOpacity <= 0.01) discard;
+        if (vWorldY > uKelpMaxY) discard;
         float h = clamp(vUv.y, 0.0, 1.0);
         vec3 col = mix(uBaseColor, uTipColor, pow(h, 0.85));
         float rim = smoothstep(0.45, 1.0, vUv.x);
@@ -188,6 +195,7 @@ export function createDepthScenery(root) {
   const KELP_FG_COUNT = 8;
   const kelpFgUniforms = {
     uTime: { value: 0 },
+    uKelpMaxY: { value: -0.6 },
     uOpacity: { value: 1 },
     uColor: { value: new THREE.Color('#052836') },
   };
@@ -196,12 +204,14 @@ export function createDepthScenery(root) {
     vertexShader: `
       uniform float uTime;
       varying vec2 vUv;
+      varying float vWorldY;
       void main() {
         vUv = uv;
         vec3 p = position;
         float h = clamp(uv.y, 0.0, 1.0);
         float instSeed = instanceMatrix[3][0] * 0.23;
         p.x += sin(uTime * 1.15 + instSeed + h * 3.8) * 0.24 * h * h;
+        vWorldY = (modelMatrix * instanceMatrix * vec4(p, 1.0)).y;
         gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0);
       }
     `,
@@ -209,8 +219,11 @@ export function createDepthScenery(root) {
       uniform float uOpacity;
       uniform vec3 uColor;
       varying vec2 vUv;
+      varying float vWorldY;
+      uniform float uKelpMaxY;
       void main() {
         if (uOpacity <= 0.01) discard;
+        if (vWorldY > uKelpMaxY) discard;
         float a = smoothstep(1.0, 0.80, vUv.y) * 0.36 * uOpacity;
         gl_FragColor = vec4(uColor, a);
       }
@@ -771,6 +784,33 @@ export function createDepthScenery(root) {
   group.add(abyssAlienInst);
 
 
+
+  // t3487u: kelp must never poke above the water surface. Exact top of an instance:
+  // local vertex -> non-uniform scale (width, height) -> rotation about Z -> + anchorY.
+  const kelpVerts = kelpGeo.userData.kelpVerts;
+  function kelpInstanceTop(anchorY, width, height, theta) {
+    const c = Math.cos(theta), sn = Math.sin(theta);
+    let top = -Infinity;
+    for (let k = 0; k < kelpVerts.length; k += 3) {
+      // Three.js Rz: y' = x*sin(theta) + y*cos(theta); sway shifts local x by up to 0.28.
+      const sx = width * kelpVerts[k] * sn;
+      const sw = width * 0.28 * Math.abs(sn);
+      const y = height * kelpVerts[k + 1] * c + Math.abs(sx) + sw;
+      if (y > top) top = y;
+    }
+    return anchorY + top;
+  }
+  // Largest height whose instance top stays <= maxY (bisection); 0 if even a flat instance would exceed it.
+  function kelpHeightBelow(anchorY, width, height, theta, maxY) {
+    if (kelpInstanceTop(anchorY, width, height, theta) <= maxY) return height;
+    if (kelpInstanceTop(anchorY, width, 0, theta) > maxY) return 0;
+    let lo = 0, hi = height;
+    for (let it = 0; it < 18; it++) {
+      const mid = (lo + hi) * 0.5;
+      if (kelpInstanceTop(anchorY, width, mid, theta) <= maxY) lo = mid; else hi = mid;
+    }
+    return lo;
+  }
   let elapsed = 0;
 
   function halfHAtZ(camZ, z) {
@@ -783,6 +823,13 @@ export function createDepthScenery(root) {
     const vSpan = Math.max(10, verticalSpanM || 16);
     const camZ = Math.max(8, ctx.camZ || (vSpan * 0.5) / TAN_HALF_FOV);
     const hSpan = vSpan * 2.25;
+
+    // Water surface is the plane y = 0; its vertex waves dip to -(0.025 + 0.020) * uScale.
+    // Keep every kelp top below the deepest trough with comfortable clearance.
+    const waterWaveScale = Math.max(1.0, vSpan / 12.0);
+    const kelpMaxY = -(0.045 * waterWaveScale) - Math.max(0.6, vSpan * 0.03);
+    kelpMidUniforms.uKelpMaxY.value = kelpMaxY;
+    kelpFgUniforms.uKelpMaxY.value = kelpMaxY;
 
     // ---------------------------------------------------------------------
     // 1. SUNLIT SHALLOWS (Rooted Kelp + Pier Pilings + Full-Width Reef)
@@ -809,10 +856,11 @@ export function createDepthScenery(root) {
         const hh = halfHAtZ(camZ, z);
         // Rooted strictly BELOW the bottom of the camera frustum at depth z (zero floating!)
         const anchorY = camY - hh * 1.12;
-        const height = hh * (0.95 + hash * 0.72);
         const width = Math.max(1.2, hh * (0.14 + hash2 * 0.08));
+        const tilt = (hash - 0.5) * 0.14;
+        const height = kelpHeightBelow(anchorY, width, hh * (0.95 + hash * 0.72), tilt, kelpMaxY);
         _pos.set(parallaxX, anchorY, z);
-        _euler.set(0, 0, (hash - 0.5) * 0.14);
+        _euler.set(0, 0, tilt);
         _quat.setFromEuler(_euler);
         _scl.set(width, height, 1);
         _mat4.compose(_pos, _quat, _scl);
@@ -833,10 +881,14 @@ export function createDepthScenery(root) {
         const hw = hh * 2.15;
         const edgeOff = hw * (0.82 + rank * 0.07);
         const drift = Math.sin(camX * 0.05 + i * 1.9) * hh * 0.06;
-        _pos.set(camX + side * edgeOff + drift, camY - hh * 1.12, z);
-        _euler.set(0, 0, -side * (0.10 + rank * 0.04));
+        const fgAnchorY = camY - hh * 1.12;
+        const fgTilt = -side * (0.10 + rank * 0.04);
+        const fgWidth = hh * 0.22;
+        const fgHeight = kelpHeightBelow(fgAnchorY, fgWidth, hh * (0.82 + (rank % 3) * 0.18), fgTilt, kelpMaxY);
+        _pos.set(camX + side * edgeOff + drift, fgAnchorY, z);
+        _euler.set(0, 0, fgTilt);
         _quat.setFromEuler(_euler);
-        _scl.set(hh * 0.22, hh * (0.82 + (rank % 3) * 0.18), 1);
+        _scl.set(fgWidth, fgHeight, 1);
         _mat4.compose(_pos, _quat, _scl);
         kelpFgInst.setMatrixAt(i, _mat4);
       }
